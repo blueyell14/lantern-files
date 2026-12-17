@@ -1,0 +1,403 @@
+{
+ "topic": "Flannan Isles lighthouse keepers vanish, December 1900",
+ "category": "historical mystery",
+ "hook_type": "impossible image",
+ "hook_text": "THE KEEPERS\nARE GONE",
+ "cover_title": "THE EMPTY\nLIGHTHOUSE",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "lighthouse",
+  "args": {
+   "lit": true
+  }
+ },
+ "caption": "1900: the lamp was ready to light, but all three lighthouse keepers were gone. What happened? 👇",
+ "hashtags": [
+  "#flannanisles",
+  "#lighthouse",
+  "#unsolvedmysteries",
+  "#scottishhistory"
+ ],
+ "keywords": [
+  "Flannan Isles",
+  "lighthouse keepers",
+  "unsolved history mystery",
+  "Eilean Mor",
+  "Scotland 1900"
+ ],
+ "pinned_comment": "The official theory is one huge wave. Does that explain the oilskins left behind?",
+ "cta": "Comment your theory, and send this to someone who'd take the lighthouse job.",
+ "sources": [
+  "https://blog.nrscotland.gov.uk/2023/12/12/flannan-isles-lighthouse-keepers-the-disappearance/",
+  "https://nrscotland.gov.uk/learning-and-events/research-guides/lighthouses/the-mystery-of-the-flannan-islands-lighthouse",
+  "https://en.wikipedia.org/wiki/Flannan_Isles_Lighthouse"
+ ],
+ "lines": [
+  {
+   "say": "The lamp is ready to *light.* But the keepers are *gone.*",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "lamproom",
+     "camera": "in"
+    },
+    {
+     "scene": "lighthouse",
+     "camera": "close"
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "December, *1900.* A lighthouse on a Scottish island, twenty-one miles west of Lewis.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "right",
+     "args": {
+      "lit": true
+     }
+    },
+    {
+     "scene": "lighthouse",
+     "camera": "out",
+     "args": {
+      "lit": true
+     }
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "Three men keep it: James Ducat, Thomas Marshall, Donald McArthur.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "close",
+     "args": {
+      "lit": true
+     }
+    },
+    {
+     "scene": "keepers",
+     "camera": "in",
+     "args": {
+      "names": [
+       "DUCAT",
+       "MARSHALL",
+       "MCARTHUR"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "say": "Around midnight on the *fifteenth,* a passing steamer sees no light.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "left",
+     "args": {
+      "steamer": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "But that warning *never* reaches the authorities.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "out",
+     "args": {
+      "fog": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "say": "Eleven days later, a relief ship arrives. It sounds its horn. It fires a rocket.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "in",
+     "args": {
+      "steamer": true
+     }
+    },
+    {
+     "scene": "lighthouse",
+     "camera": "rise",
+     "args": {
+      "steamer": true,
+      "rocket": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "*Nobody* answers.",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "close"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Relief keeper Joseph Moore goes inside. The kitchen is tidy. The lens is clean.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lighthouse",
+     "camera": "in"
+    },
+    {
+     "scene": "lamproom",
+     "camera": "rise"
+    }
+   ],
+   "ambience": "interior",
+   "cue": {
+    "sound": "steps",
+    "at": "The"
+   }
+  },
+  {
+   "say": "But the beds are *unmade,* and the clock has *stopped.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "quarters",
+     "camera": "in"
+    },
+    {
+     "scene": "quarters",
+     "camera": "close",
+     "args": {
+      "focus": "clock"
+     }
+    }
+   ]
+  },
+  {
+   "say": "The last notes are on a slate: the morning of December *fifteenth.* Then, nothing.",
+   "speed": 0.95,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "slate",
+     "camera": "in",
+     "args": {
+      "text": [
+       "15 December",
+       "1900",
+       "9 a.m."
+      ]
+     }
+    },
+    {
+     "scene": "slate",
+     "camera": "close",
+     "args": {
+      "text": [
+       "15 December",
+       "1900",
+       "9 a.m."
+      ],
+      "done": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Two sets of outdoor clothing are missing. But one set of oilskins was left *behind.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "quarters",
+     "camera": "left",
+     "args": {
+      "focus": "oilskins"
+     }
+    },
+    {
+     "scene": "quarters",
+     "camera": "close",
+     "args": {
+      "focus": "oilskins"
+     }
+    }
+   ],
+   "cue": {
+    "sound": "creak",
+    "at": "behind"
+   }
+  },
+  {
+   "say": "So did one man go out into December *without* them?",
+   "speed": 0.98,
+   "pause": 0.4,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "At the west landing, iron railings are *twisted.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "landing",
+     "camera": "right"
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "A stone block weighing about a *ton* has moved.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "landing",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "And a life buoy, *110* feet above the sea, has been torn from its ropes.",
+   "speed": 0.95,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "landing",
+     "camera": "in",
+     "args": {
+      "buoy": true
+     }
+    },
+    {
+     "scene": "landing",
+     "camera": "rise",
+     "args": {
+      "buoy": true
+     }
+    }
+   ],
+   "cue": {
+    "sound": "rope",
+    "at": "torn"
+   },
+   "hush": true
+  },
+  {
+   "say": "The official *theory:* they went to secure gear, and one unexpected *wave* swept them away.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "landing",
+     "camera": "left",
+     "args": {
+      "men": true
+     }
+    },
+    {
+     "scene": "landing",
+     "camera": "in",
+     "args": {
+      "wave": true
+     },
+     "shake": true
+    }
+   ],
+   "ambience": "storm"
+  },
+  {
+   "say": "But no bodies were *ever* found.",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "keepers",
+     "camera": "out",
+     "args": {
+      "fade": true
+     }
+    }
+   ],
+   "ambience": "sea",
+   "hush": true
+  },
+  {
+   "say": "And the famous uneaten meal? That comes from a *poem,* published in 1912.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "pantry",
+     "camera": "left"
+    },
+    {
+     "scene": "logbook",
+     "camera": "in",
+     "args": {
+      "text": [
+       "A poem",
+       "1912"
+      ]
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "So what made the *third* man step outside? Tell me your theory.",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "ambience": "sea"
+  }
+ ],
+ "pace": 1.1,
+ "ambience": "wind",
+ "status": "draft",
+ "youtube_title": "The Lighthouse Where Three Keepers Vanished | Flannan Isles"
+}

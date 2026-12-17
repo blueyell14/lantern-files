@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-17-flannan-isles.json
 category: historical mystery
 topic: The three lighthouse keepers who vanished from the Flannan Isles, Scotland, in December 1900
 hook: The lamp is cleaned, filled and ready to light, but all three lighthouse keepers are gone.

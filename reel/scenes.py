@@ -476,5 +476,207 @@ def space(a, rng):
             ImageDraw.Draw(c).ellipse([970 - 260 * p - r / 2, 380 + 260 * p - r / 2, 970 - 260 * p + r / 2, 380 + 260 * p + r / 2], fill=(150, 90, 70))
     return Shot(bg, draw, "dust")
 
+# --- lighthouse stories ---
+def _tower():
+    """Lighthouse with a keepers' house, 560x700; the lamp sits at (280, 92)."""
+    def f(p):
+        stone, dark = (84, 92, 106, 255), (14, 17, 26, 255)
+        p.rect((330, 520, 550, 690), stone); p.poly([(318, 526), (350, 462), (530, 462), (562, 526)], dark)
+        p.poly([(228, 150), (332, 150), (352, 690), (208, 690)], (112, 120, 134, 255))
+        p.poly([(296, 150), (332, 150), (352, 690), (304, 690)], (70, 78, 92, 255))
+        p.rect((206, 140, 354, 158), dark); p.rect((236, 52, 324, 142), (30, 36, 48, 255))
+        for x in (236, 280, 324): p.line([(x, 52), (x, 142)], dark, 7)
+        p.poly([(224, 56), (280, 8), (336, 56)], dark)
+        for y in (260, 400): p.rect((262, y, 288, y + 46), dark, 6)
+        p.rect((256, 610, 304, 690), dark, 8)
+        for x in (380, 470): p.rect((x, 570, x + 40, 620), dark, 4)
+    return rim(smooth((560, 700), f))
+
+def _steamer():
+    def f(p):
+        c = (9, 11, 18, 255)
+        p.poly([(20, 190), (500, 180), (455, 270), (70, 270)], c); p.rect((170, 120, 350, 190), c)
+        p.rect((235, 40, 285, 125), c); p.line([(110, 190), (110, 50)], c, 9); p.line([(415, 190), (415, 50)], c, 9)
+        for x in (190, 235, 280, 325): p.oval((x - 8, 144, x + 8, 160), (255, 196, 100, 255))
+    return rim(smooth((520, 280), f), (130, 170, 210), 4, 3)
+
+def lighthouse(a, rng):
+    """Island lighthouse. lit: beam sweeps; steamer: a ship passes; rocket: the ship fires a signal."""
+    bg = sky(NIGHT, 101, .28)
+    if not a.get("lit"): moon(bg, 220, 420, 56)
+    tower, ship_ = _tower(), _steamer()
+    def draw(c, t, p):
+        if a.get("lit"):
+            ang = math.sin(t * .9) * .5
+            beam = Image.new("L", c.size, 0); b = ImageDraw.Draw(beam)
+            for s in (1, -1):
+                for w, v in ((.13, 45), (.07, 70)):
+                    b.polygon([(790, 602)] + [(790 + s * 1500 * math.cos(ang * .4 + k), 602 + 1500 * math.sin(ang * .4 + k)) for k in (-w, w)], fill=v)
+            c.paste(Image.new("RGB", c.size, (255, 214, 140)), (0, 0), beam)
+        d = ImageDraw.Draw(c)
+        d.polygon([(330, 1330), (400, 1240), (520, 1200), (590, 1180), (1010, 1180), (1110, 1230), (CW, 1260), (CW, 1500), (300, 1500)], fill=(13, 18, 26))
+        d.line([(330, 1330), (400, 1240), (520, 1200), (590, 1180), (1010, 1180), (1110, 1230), (CW, 1260)], fill=(62, 82, 98), width=7)
+        c.paste(tower, (510, 510), tower)
+        if a.get("lit"):
+            glow(c, 790, 602, 330, AMBER, 220); d.ellipse([762, 574, 818, 630], fill=(255, 240, 200))
+        if a.get("steamer"):
+            x = 130 + 230 * p
+            put(c, ship_, x, 1180 + 7 * math.sin(t * 1.3), 1.5 * math.sin(t))
+            for k in range(6):
+                glow(c, x - 18 * k, 1050 - 32 * k, 50 + 14 * k, (112, 120, 132), 80 - 11 * k)
+        waves(c, t, 1270, .9)
+        if a.get("rocket"):
+            q = min(1, p * 1.7); rx, ry = 340 + 40 * q, 1080 - 520 * q
+            if q < 1:
+                d.line([(rx - 12, ry + 150), (rx, ry)], fill=(255, 210, 140), width=9); glow(c, rx, ry, 120, AMBER, 210)
+            else:
+                f = (p - 1 / 1.7) / (1 - 1 / 1.7)
+                glow(c, rx, ry, 420, (255, 150, 90), 190 * (1 - f * .7))
+                for k in range(12):
+                    an, r = k * math.pi / 6, 60 + 130 * f
+                    x, y = rx + r * math.cos(an), ry + r * math.sin(an) + 60 * f * f
+                    d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=(255, 214, 150))
+    return Shot(bg, draw, "mist", a.get("fog", .45))
+
+def lamproom(a, rng):
+    """The great lens: clean, ready and unlit. Moonlit windows behind."""
+    bg = sky(NIGHT, 103, .25); moon(bg, 250, 560, 60)
+    d = ImageDraw.Draw(bg)
+    for x in (20, 400, 790, 1168): d.rectangle([x - 14, 0, x + 14, 1500], fill=(11, 13, 20))
+    for y in (330, 1000): d.rectangle([0, y - 10, CW, y + 10], fill=(11, 13, 20))
+    planks(bg, 1480, (44, 34, 32), 9)
+    def art(p):
+        brass, glass = (150, 108, 56, 255), (112, 156, 172, 235)
+        p.poly([(170, 20), (430, 20), (560, 250), (560, 530), (430, 760), (170, 760), (40, 530), (40, 250)], (30, 52, 68, 240))
+        for i in range(5):
+            h, k = 34, i * 46
+            p.poly([(172 - k * .55, 40 + k), (428 + k * .55, 40 + k), (440 + k * .55, 40 + k + h), (160 - k * .55, 40 + k + h)], glass)
+            p.poly([(160 - k * .55, 706 - k), (440 + k * .55, 706 - k), (428 + k * .55, 740 - k), (172 - k * .55, 740 - k)], glass)
+        for r, col in ((130, glass), (104, (30, 52, 68, 255)), (82, glass), (56, (200, 226, 230, 255))):
+            p.oval((300 - r, 390 - r, 300 + r, 390 + r), col)
+        for x0, x1 in ((170, 40), (430, 560)): p.line([(x0, 20), (x1, 250), (x1, 530), (x0, 760)], brass, 14)
+        p.rect((150, 4, 450, 28), brass, 6); p.rect((150, 752, 450, 786), brass, 6)
+        p.poly([(220, 786), (380, 786), (440, 980), (160, 980)], (26, 30, 40, 255)); p.rect((130, 972, 470, 1010), brass, 8)
+    lens = rim(smooth((600, 1010), art), (170, 210, 235), 7, 5)
+    def draw(c, t, p):
+        c.paste(lens, (294, 520), lens)
+        x = 380 + 430 * p                                    # a glint of moonlight crosses the glass
+        glow(c, x, 800, 170, (205, 232, 245), 120); glow(c, 594, 910, 300, (120, 170, 200), 45)
+    return Shot(bg, draw, "dust", .1)
+
+def keepers(a, rng):
+    """Three figures on the cliff top; names appear, or they fade one by one."""
+    bg = sky(((0, (10, 14, 28)), (.5, (58, 78, 96)), (.62, (120, 112, 104)), (1, (6, 10, 18))), 107, .3)
+    d = ImageDraw.Draw(bg)
+    d.polygon([(0, 1250), (300, 1215), (900, 1225), (CW, 1260), (CW, CH), (0, CH)], fill=(10, 14, 20))
+    far = _tower().resize((240, 300), Image.LANCZOS); bg.paste(far, (640, 930), far)
+    man = person("man"); names = a.get("names", [])
+    def draw(c, t, p):
+        for i, x in enumerate((260, 594, 928)):
+            q = min(1, max(0, p * 3.6 - i - .3)) if a.get("fade") else 0
+            s = man
+            if q:
+                s = man.copy(); s.putalpha(s.getchannel("A").point(lambda v: int(v * (1 - q))))
+            if q < 1: put(c, s, x, 1010 - 40 * q + 3 * math.sin(t * 1.5 + i))
+            if i < len(names) and p > .22 * i:
+                ImageDraw.Draw(c).text((x, 650), names[i], font=font(60), fill=AMBER, anchor="mm", stroke_width=6, stroke_fill=INK)
+    return Shot(bg, draw, "mist", .5)
+
+def quarters(a, rng):
+    """Keepers' room: unmade bunk and a stopped clock. focus: 'clock', 'bed' or 'oilskins'."""
+    bg = _room(109, (44, 44, 48)); d = ImageDraw.Draw(bg)
+    focus = a.get("focus", "bed")
+    def clock(p):
+        p.oval((10, 10, 410, 410), (70, 44, 28, 255)); p.oval((42, 42, 378, 378), (222, 210, 178, 255))
+        for k in range(12):
+            an = k * math.pi / 6
+            p.line([(210 + 130 * math.cos(an), 210 + 130 * math.sin(an)), (210 + 152 * math.cos(an), 210 + 152 * math.sin(an))], INK, 9)
+        p.line([(210, 210), (150, 150)], INK, 17); p.line([(210, 210), (250, 92)], INK, 11); p.oval((194, 194, 226, 226), INK)
+    def bunk(p):
+        wood = (92, 60, 38, 255)
+        p.rect((0, 40, 44, 470), wood, 6); p.rect((836, 130, 880, 470), wood, 6); p.rect((20, 300, 860, 372), wood, 6)
+        p.rect((44, 236, 836, 306), (176, 170, 156, 255), 26); p.rect((62, 178, 262, 258), (206, 200, 184, 255), 34)
+        p.poly([(330, 240), (400, 168), (500, 214), (590, 150), (700, 206), (830, 190), (846, 400), (740, 352), (640, 440), (560, 340), (420, 330)], (62, 80, 104, 255))
+        for q in ([(400, 180), (450, 320)], [(590, 164), (600, 330)], [(700, 214), (740, 340)]): p.line(q, (38, 50, 68, 255), 8)
+    def coat(p):
+        oil, deep = (164, 128, 56, 255), (104, 78, 34, 255)
+        p.line([(210, 0), (210, 60)], (30, 28, 30, 255), 14)
+        p.poly([(130, 70), (290, 70), (350, 160), (390, 450), (326, 460), (300, 260), (330, 720), (90, 720), (120, 260), (94, 460), (30, 450), (70, 160)], oil)
+        p.line([(210, 80), (210, 715)], deep, 9); p.poly([(150, 70), (270, 70), (210, 140)], deep)
+        for y in (220, 340, 460, 580): p.oval((224, y, 246, y + 22), deep)
+    if focus == "oilskins":
+        d.rectangle([150, 560, 1040, 600], fill=(80, 54, 36))
+        for x in (330, 594, 858): d.rectangle([x - 10, 590, x + 10, 650], fill=(26, 26, 32))
+        s = rim(smooth((420, 730), coat), AMBER); pos = (384, 630)
+    elif focus == "clock":
+        s = rim(smooth((420, 420), clock), AMBER); s = s.resize((620, 620), Image.LANCZOS); pos = (284, 600)
+    else:
+        small = smooth((420, 420), clock).resize((230, 230), Image.LANCZOS); bg.paste(small, (200, 560), small)
+        s = rim(smooth((880, 480), bunk), AMBER); pos = (150, 1010)
+    def draw(c, t, p):
+        glow(c, 880, 760, 620, AMBER, 60)
+        c.paste(s, pos, s)
+        candle(c, 1080, 1290, t)
+    return Shot(bg, draw, "dust", .1)
+
+def slate(a, rng):
+    """A chalk slate. text: lines written up as the shot runs (done: already written)."""
+    bg = _room(113, (50, 34, 26)); full = "\n".join(a.get("text", ["15 December", "1900"]))
+    def board(p):
+        p.rect((0, 0, 840, 720), (106, 70, 42, 255), 20); p.rect((42, 42, 798, 678), (34, 42, 48, 255), 6)
+        for y in (190, 330, 470, 610): p.line([(70, y), (770, y)], (54, 64, 70, 255), 4)
+    base = rim(smooth((840, 720), board), AMBER)
+    def draw(c, t, p):
+        im = base.copy(); d = ImageDraw.Draw(im)
+        d.multiline_text((420, 330), full[:int(len(full) * (1 if a.get("done") else min(1, .25 + p * 1.6)))], font=font(84), fill=(222, 226, 220), anchor="mm", align="center", spacing=34)
+        put(c, im, 594, 960, -2); candle(c, 1070, 1300, t)
+    return Shot(bg, draw, "dust")
+
+def landing(a, rng):
+    """Cliff landing: twisted rails, shifted block. buoy: torn ropes high above the sea; men: two keepers on the rocks;
+    wave: the imagined big wave takes them."""
+    bg = sky(STORM if a.get("wave") or a.get("men") else NIGHT, 117, .3)
+    d = ImageDraw.Draw(bg)
+    rock = [(CW, 420), (900, 470), (820, 640), (700, 700), (660, 900), (470, 960), (400, 1130), (330, 1500), (CW, 1500)]
+    d.polygon(rock, fill=(30, 36, 46)); d.line(rock[:-1], fill=(88, 104, 120), width=8)
+    r = random.Random(5)
+    for _ in range(26):
+        x, y = r.randint(720, 1150), r.randint(720, 1400)
+        d.line([x, y, x + r.randint(-60, 40), y + r.randint(40, 130)], fill=(18, 22, 30), width=7)
+    iron = (128, 136, 148)
+    if a.get("buoy"):
+        for x in (900, 1010, 1120): d.line([x, 470, x, 330], fill=iron, width=14)
+        d.line([(890, 345), (CW, 330)], fill=iron, width=12)
+    else:
+        for x, dx, y in ((500, -50, 950), (580, 46, 925), (670, -74, 890), (720, 60, 700), (800, 24, 650)):
+            d.line([(x, y), (x + dx * .3, y - 80), (x + dx, y - 150)], fill=iron, width=16, joint="curve")
+        d.line([(450, 805), (530, 850), (626, 770), (600, 735), (690, 640), (780, 560), (824, 500)], fill=iron, width=13, joint="curve")
+        d.polygon([(760, 1010), (960, 960), (1000, 1110), (800, 1165)], fill=(112, 118, 126)); d.polygon([(760, 1010), (960, 960), (930, 925), (738, 972)], fill=(156, 162, 168))
+        d.line([(700, 1190), (800, 1165)], fill=(150, 158, 166), width=9)
+    man = person("man", light=(150, 190, 215)).resize((120, 248), Image.LANCZOS)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("buoy"):
+            for x in (930, 1060):
+                sw = 26 * math.sin(t * 2 + x)
+                d.line([(x, 345), (x + sw * .5, 430), (x + sw, 530)], fill=(186, 150, 100), width=11)
+            d.line([(560, 470), (560, 1270)], fill=AMBER, width=8)
+            for y, s in ((470, 1), (1270, -1)): d.polygon([(560, y), (538, y + 36 * s), (582, y + 36 * s)], fill=AMBER)
+            d.text((330, 830), "110 FEET", font=font(96), fill=AMBER, anchor="mm", stroke_width=8, stroke_fill=INK)
+        if a.get("men") or (a.get("wave") and p < .62):
+            for x in (760, 870): put(c, man, x, 590 if x > 800 else 600)
+        if a.get("wave"):
+            q = min(1, p * 1.35); e = q * q * (3 - 2 * q)
+            top, x0 = 1250 - 900 * e, -500 + 780 * e
+            crest = [(0, CH), (0, top + 160), (x0 * .4 + 120, top + 40), (x0 + 330, top), (x0 + 560, top + 70), (x0 + 660, top + 210),
+                     (x0 + 560, top + 170), (x0 + 480, top + 260), (x0 + 560, top + 520), (x0 + 860, 1330), (CW, 1400), (CW, CH)]
+            d.polygon(crest, fill=(24, 62, 84)); d.line(crest[1:10], fill=(196, 216, 224), width=16, joint="curve")
+            for k in range(26):
+                x = x0 + 380 + (k * 53 % 420); y = top - 20 + (k * 37 % 260) - 50 * math.sin(t * 5 + k)
+                s = 6 + k % 5 * 4; d.ellipse([x - s, y - s, x + s, y + s], fill=(206, 224, 230))
+        waves(c, t, 1290, 2 if a.get("wave") or a.get("men") else 1.1)
+    return Shot(bg, draw, "rain" if a.get("wave") or a.get("men") else "mist", .35)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
-                                  logbook, chart, lifeboat, narrator, theories, forest, house, space)}
+                                  logbook, chart, lifeboat, narrator, theories, forest, house, space,
+                                  lighthouse, lamproom, keepers, quarters, slate, landing)}

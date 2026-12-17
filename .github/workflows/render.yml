@@ -30,8 +30,9 @@ jobs:
           need=false
           for f in scripts/*.json; do
             id=$(basename "$f" .json)
+            if [ -n "$FORCE" ]; then [ "$id" = "$FORCE" ] && need=true; continue; fi
             [ "$(jq -r '.status // "checked"' "$f")" = checked ] || continue
-            if [ -n "$FORCE" ] || ! gh release view "$id" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$id-package.zip"; then need=true; fi
+            if ! gh release view "$id" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$id-package.zip"; then need=true; fi
           done
           echo "need=$need" >> "$GITHUB_OUTPUT"
           echo "Render needed: $need"

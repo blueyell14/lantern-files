@@ -30,7 +30,8 @@
  "sources": [
   "https://blog.nrscotland.gov.uk/2023/12/12/flannan-isles-lighthouse-keepers-the-disappearance/",
   "https://nrscotland.gov.uk/learning-and-events/research-guides/lighthouses/the-mystery-of-the-flannan-islands-lighthouse",
-  "https://en.wikipedia.org/wiki/Flannan_Isles_Lighthouse"
+  "https://en.wikipedia.org/wiki/Flannan_Isles_Lighthouse",
+  "https://nrscotland.gov.uk/learning-and-events/for-the-safety-of-all-scotlands-lighthouses/the-flannan-islands-lighthouse-a-disappearance/"
  ],
  "lines": [
   {
@@ -111,7 +112,7 @@
    ]
   },
   {
-   "say": "But that warning *never* reaches the authorities.",
+   "say": "Bad weather holds the relief ship *back.*",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -125,7 +126,7 @@
    ]
   },
   {
-   "say": "Eleven days later, a relief ship arrives. It sounds its horn. It fires a rocket.",
+   "say": "On the *twenty-sixth,* it finally arrives. It sounds its horn. It fires a rocket.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -246,11 +247,7 @@
       "focus": "oilskins"
      }
     }
-   ],
-   "cue": {
-    "sound": "creak",
-    "at": "behind"
-   }
+   ]
   },
   {
    "say": "So did one man go out into December *without* them?",
@@ -398,6 +395,6 @@
  ],
  "pace": 1.1,
  "ambience": "wind",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "The Lighthouse Where Three Keepers Vanished | Flannan Isles"
 }

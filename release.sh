@@ -7,7 +7,9 @@ mkdir -p logs; failed=0
 for f in scripts/*.json; do
   id=$(basename "$f" .json); tag="$id"
   status=$(jq -r '.status // "checked"' "$f")
-  if [[ "$status" != "checked" ]]; then echo "skip $id: status is $status (only fact-checked scripts are rendered)"; continue; fi
+  # a manual re-render (FORCE) may also redo an already-posted story; it is saved as a new version and never auto-posted
+  if [[ "$status" != "checked" && ! ( -n "${FORCE:-}" && "$id" == "$FORCE" && "$status" == "posted" ) ]]; then
+    echo "skip $id: status is $status (only fact-checked scripts are rendered)"; continue; fi
   if [[ -n "${FORCE:-}" ]]; then
     [[ "$id" == "$FORCE" ]] || continue
     n=2; while gh release view "$id-v$n" >/dev/null 2>&1; do n=$((n+1)); done; tag="$id-v$n"

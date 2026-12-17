@@ -1,0 +1,71 @@
+name: Render Reels
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["scripts/*.json"]
+  schedule:
+    - cron: "20 20 * * *"   # daily 12:20 pm Pacific: retries any approved video not yet scheduled
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Script id to re-render as a new version (optional)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything to render?
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          need=false
+          for f in scripts/*.json; do
+            id=$(basename "$f" .json)
+            [ "$(jq -r '.status // "checked"' "$f")" = checked ] || continue
+            if [ -n "$FORCE" ] || ! gh release view "$id" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$id-package.zip"; then need=true; fi
+          done
+          echo "need=$need" >> "$GITHUB_OUTPUT"
+          echo "Render needed: $need"
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.need == 'true'
+        with: { python-version: "3.12", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        if: steps.plan.outputs.need == 'true'
+      - run: pip install -r requirements.txt
+        if: steps.plan.outputs.need == 'true'
+      - uses: actions/cache@v4
+        if: steps.plan.outputs.need == 'true'
+        id: voice
+        with: { path: models, key: kokoro-v1.0 }
+      - name: Download free voice model
+        if: steps.plan.outputs.need == 'true' && steps.voice.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p models
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -fL --retry 3 -o models/kokoro-v1.0.onnx $base/kokoro-v1.0.onnx
+          curl -fL --retry 3 -o models/voices-v1.0.bin $base/voices-v1.0.bin
+      - name: Render, quality-check and save drafts
+        if: steps.plan.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+        run: bash release.sh
+      - name: Schedule approved videos on Buffer
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: bash publish_pending.sh
+      - name: Keep error logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: render-logs, path: logs/, retention-days: 7, if-no-files-found: ignore }

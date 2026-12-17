@@ -1,0 +1,440 @@
+{
+ "topic": "Mary Celeste ghost ship crew disappearance",
+ "category": "historical mystery",
+ "hook_type": "impossible image",
+ "hook_text": "NO ONE\nON BOARD",
+ "cover_title": "THE GHOST\nSHIP",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "fogship",
+  "args": {
+   "start": 1.0
+  }
+ },
+ "caption": "1872: a ship found sailing with no one on board. Ten people gone. What happened? 👇",
+ "hashtags": [
+  "#maryceleste",
+  "#ghostship",
+  "#unsolvedmysteries"
+ ],
+ "keywords": [
+  "Mary Celeste",
+  "ghost ship",
+  "unsolved history mystery",
+  "lost at sea",
+  "1872"
+ ],
+ "pinned_comment": "Which do you believe: the fumes, the broken pump, or your own theory?",
+ "cta": "Comment your theory, and send this to the friend who'd never leave the ship.",
+ "sources": [
+  "https://www.smithsonianmag.com/history/abandoned-ship-the-mary-celeste-174488104/",
+  "https://www.rmg.co.uk/stories/maritime-history/mystery-mary-celeste",
+  "https://www.history.com/articles/what-happened-to-the-mary-celeste",
+  "https://en.wikipedia.org/wiki/Mary_Celeste"
+ ],
+ "lines": [
+  {
+   "say": "This ship is still sailing. But *nobody* is on board.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "fogship",
+     "camera": "in",
+     "args": {
+      "start": 0.95
+     }
+    },
+    {
+     "scene": "deck",
+     "camera": "close",
+     "args": {
+      "wheel": true
+     }
+    }
+   ],
+   "ambience": "sea",
+   "cue": {
+    "sound": "creak",
+    "at": "board"
+   }
+  },
+  {
+   "say": "December, *1872.* Sailors far out in the Atlantic spot the Mary Celeste, moving strangely.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sea",
+     "camera": "right",
+     "args": {
+      "moon_x": 300,
+      "x": 640
+     }
+    },
+    {
+     "scene": "fogship",
+     "camera": "in",
+     "args": {
+      "start": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "say": "So they climb aboard.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "deck",
+     "camera": "rise",
+     "args": {
+      "sailors": true
+     }
+    }
+   ],
+   "cue": {
+    "sound": "steps",
+    "at": "aboard"
+   }
+  },
+  {
+   "say": "They call out. No answer. There's no one at the wheel.",
+   "speed": 0.92,
+   "pause": 0.8,
+   "shots": [
+    {
+     "scene": "deck",
+     "camera": "left",
+     "args": {
+      "sailors": true
+     }
+    },
+    {
+     "scene": "deck",
+     "camera": "in",
+     "args": {
+      "wheel": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Weeks earlier, she left New York, bound for Italy,",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "chart",
+     "camera": "in"
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "carrying a captain, his wife, their *two* year old daughter, and seven crew.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "family",
+     "camera": "in"
+    },
+    {
+     "scene": "sea",
+     "camera": "out",
+     "args": {
+      "dusk": true,
+      "x": 560
+     }
+    }
+   ]
+  },
+  {
+   "say": "Now all *ten* are gone.",
+   "speed": 0.88,
+   "pause": 0.8,
+   "shots": [
+    {
+     "scene": "vanish",
+     "camera": "in"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "And here's the strange part. Their belongings are still here.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "cabin",
+     "camera": "right"
+    },
+    {
+     "scene": "cabin",
+     "camera": "close"
+    }
+   ],
+   "ambience": "interior",
+   "cue": {
+    "sound": "creak",
+    "at": "here"
+   }
+  },
+  {
+   "say": "There's food and water for *six* *months.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "pantry",
+     "camera": "left"
+    }
+   ]
+  },
+  {
+   "say": "The cargo, seventeen hundred barrels of alcohol, is mostly untouched.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "hold",
+     "camera": "right"
+    },
+    {
+     "scene": "hold",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "But the *lifeboat* is missing.",
+   "speed": 0.88,
+   "pause": 0.8,
+   "shots": [
+    {
+     "scene": "davits",
+     "camera": "in"
+    }
+   ],
+   "ambience": "wind",
+   "cue": {
+    "sound": "rope",
+    "at": "lifeboat"
+   },
+   "hush": true
+  },
+  {
+   "say": "So are the captain's navigation instruments.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "logbook",
+     "camera": "close",
+     "args": {
+      "text": [
+       "MISSING:",
+       "chronometer",
+       "sextant"
+      ]
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "Below deck, one *pump* has been taken apart, and water is sloshing in the hold.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "pump",
+     "camera": "in"
+    },
+    {
+     "scene": "pump",
+     "camera": "close"
+    }
+   ],
+   "cue": {
+    "sound": "drip",
+    "at": "water"
+   }
+  },
+  {
+   "say": "The last log entry is more than a week old. It puts them within sight of an *island.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "logbook",
+     "camera": "in",
+     "args": {
+      "text": [
+       "Ship's log",
+       "25 November",
+       "1872",
+       "",
+       "Land in sight"
+      ]
+     }
+    },
+    {
+     "scene": "chart",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "So why would an experienced captain leave a ship that could still sail?",
+   "speed": 0.98,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "Theory *one:* leaking alcohol fumes made him fear an *explosion.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "hold",
+     "camera": "rise",
+     "args": {
+      "fumes": true
+     }
+    },
+    {
+     "scene": "hold",
+     "camera": "close",
+     "args": {
+      "fumes": true
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "Theory *two:* with a broken pump, he believed she was *sinking.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "pump",
+     "camera": "left"
+    },
+    {
+     "scene": "sea",
+     "camera": "in",
+     "args": {
+      "storm": true,
+      "x": 560
+     },
+     "shake": true,
+     "ambience": "storm"
+    }
+   ]
+  },
+  {
+   "say": "Either way, they may have climbed into one small boat, hoping to stay close.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lifeboat",
+     "camera": "in",
+     "shake": true
+    },
+    {
+     "scene": "lifeboat",
+     "camera": "close"
+    }
+   ],
+   "ambience": "storm"
+  },
+  {
+   "say": "But if that line *broke,* all they could do was watch her sail away.",
+   "speed": 0.9,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "lifeboat",
+     "camera": "out",
+     "args": {
+      "adrift": true
+     },
+     "shake": true
+    },
+    {
+     "scene": "fogship",
+     "camera": "out",
+     "args": {
+      "start": 0.85,
+      "fade": 1
+     },
+     "ambience": "wind"
+    }
+   ],
+   "cue": {
+    "sound": "rope",
+    "at": "broke"
+   }
+  },
+  {
+   "say": "None of them were ever found.",
+   "speed": 0.86,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "sea",
+     "camera": "out",
+     "args": {
+      "scale": 0.4,
+      "y": 1080,
+      "fog": 0.9
+     }
+    }
+   ],
+   "ambience": "sea",
+   "hush": true
+  },
+  {
+   "say": "Would *you* have left the ship? Tell me which theory you believe.",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ]
+  }
+ ],
+ "pace": 1.09,
+ "ambience": "sea",
+ "status": "posted",
+ "youtube_title": "The Ghost Ship With No One On Board | Mary Celeste"
+}

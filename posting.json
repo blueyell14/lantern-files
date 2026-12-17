@@ -1,0 +1,9 @@
+{
+  "note": "Posting slots in Pacific time. Starting points from Buffer (9.6M posts), Sprout Social and PostFast studies, centred on US afternoons/evenings. The Analyst may change them only with evidence from at least 3 posts per slot.",
+  "timezone": "America/Los_Angeles",
+  "organizationId": "6b232841a0fbad71df740ab5",
+  "channels": {"instagram": "6b232d9eb77058c040f1631d", "youtube": null},
+  "slots": {"mon": "15:00", "tue": "14:00", "wed": "15:00", "thu": "12:00", "fri": "18:00", "sat": "18:00", "sun": "18:00"},
+  "min_lead_minutes": 45,
+  "mode": "live"
+}

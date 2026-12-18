@@ -2,7 +2,7 @@
 import math, random
 from dataclasses import dataclass
 from functools import lru_cache
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from .art import *
 
 @dataclass
@@ -677,6 +677,200 @@ def landing(a, rng):
         waves(c, t, 1290, 2 if a.get("wave") or a.get("men") else 1.1)
     return Shot(bg, draw, "rain" if a.get("wave") or a.get("men") else "mist", .35)
 
+# --- ring stories (what if Earth had rings) ---
+RING = (226, 218, 198)
+
+def _ring_band(size, cx, cy, rx, ry, width, seed, alpha=1.0):
+    """A banded, grainy ring drawn as concentric ellipses on a transparent layer."""
+    im = Image.new("RGBA", size, (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    r = random.Random(seed)
+    for k in range(int(width)):
+        f = k / width
+        a = (70 + 120 * abs(math.sin(f * 11.0 + 1.3)) * (1 - abs(f - .45) * 1.2)) * alpha
+        if .62 < f < .67: a *= .15                                 # a gap in the ring
+        col = tuple(int(v * (.82 + .18 * math.sin(f * 7))) for v in RING) + (int(max(0, a)),)
+        e = rx + k, ry + k * ry / rx
+        d.ellipse([cx - e[0], cy - e[1], cx + e[0], cy + e[1]], outline=col, width=2)
+    px = im.load()
+    for _ in range(int(rx * 6)):                                   # rubble grain
+        an = r.random() * 2 * math.pi; k = r.random() * width
+        x, y = int(cx + (rx + k) * math.cos(an)), int(cy + (ry + k * ry / rx) * math.sin(an))
+        if 0 <= x < size[0] and 0 <= y < size[1]: px[x, y] = (250, 244, 228, int(200 * alpha))
+    return im
+
+def _hills(d, ice=False):
+    far, near = ((150, 170, 190), (196, 210, 222)) if ice else ((16, 22, 34), (6, 9, 16))
+    d.polygon([(0, 1330), (180, 1250), (420, 1300), (640, 1220), (900, 1290), (CW, 1240), (CW, CH), (0, CH)], fill=far)
+    d.polygon([(0, 1460), (260, 1390), (560, 1450), (820, 1380), (CW, 1440), (CW, CH), (0, CH)], fill=near)
+    if not ice:                                                    # a small village for scale
+        for x, h in ((300, 70), (380, 90), (470, 64), (760, 80), (850, 60)):
+            d.rectangle([x, 1420 - h, x + 66, 1440], fill=near); d.polygon([(x - 8, 1420 - h), (x + 33, 1380 - h), (x + 74, 1420 - h)], fill=near)
+
+def ringsky(a, rng):
+    """Imagined: Earth's ring arching across the sky over hills and a village.
+    day: daylight; shadow: the ring's shade sweeps over the land; fall: pieces streak down; ice: a frozen world."""
+    day, ice = a.get("day"), a.get("ice")
+    if day: stops = ((0, (58, 110, 170)), (.6, (150, 190, 220)), (1, (40, 60, 80)))
+    elif ice: stops = ((0, (12, 20, 40)), (.6, (70, 98, 130)), (1, (20, 30, 46)))
+    else: stops = ((0, (4, 6, 18)), (.58, (24, 40, 70)), (1, (4, 8, 16)))
+    bg = sky(stops, 121, .18 if day else .22)
+    d = ImageDraw.Draw(bg)
+    if not day:
+        for _ in range(300):
+            x, y, s = rng.randrange(CW), rng.randrange(1250), rng.choice([1, 2, 2, 3, 5])
+            d.ellipse([x, y, x + s, y + s], fill=(230, 232, 250))
+    band = _ring_band((CW, CH), 700, 1560, 980, 900, 130, 7, .75 if day else 1)
+    bg.paste(band, (0, 0), band)
+    if not day:
+        for k in range(30): glow(bg, 700 + 1045 * math.cos(-2.6 + k * .06), 1560 + 960 * math.sin(-2.6 + k * .06), 90, RING, 26)
+    _hills(d, ice)
+    if not day and not ice:
+        for x, h in ((300, 70), (380, 90), (760, 80)):
+            d.rectangle([x + 22, 1440 - h + 26, x + 44, 1440 - h + 50], fill=AMBER)
+    def draw(c, t, p):
+        if a.get("shadow"):
+            edge = -300 + 1700 * min(1, p * 1.2)
+            m = Image.new("L", c.size, 0); md = ImageDraw.Draw(m)
+            md.polygon([(-200, 0), (edge, 0), (edge - 420, CH), (-200, CH)], fill=195)
+            m = m.filter(ImageFilter.GaussianBlur(40))
+            c.paste(Image.new("RGB", c.size, (4, 6, 14)), (0, 0), m)
+        if a.get("fall"):
+            d = ImageDraw.Draw(c)
+            for k in range(5):
+                q = (t * .55 + k * .37) % 1.6
+                if q > 1: continue
+                x0, y0 = 120 + k * 230, 620 + 60 * (k % 3)
+                x, y = x0 + 200 * q, y0 + 600 * q
+                d.line([(x - 70, y - 220), (x, y)], fill=(255, 214, 160), width=6)
+                glow(c, x, y, 60, (255, 170, 90), 200)
+    return Shot(bg, draw, "mist" if ice else "dust", .35 if ice else .15)
+
+@lru_cache(None)
+def _globe(ancient=False):
+    def art(p):
+        p.oval((10, 10, 690, 690), (40, 92, 140, 255))
+        blobs = ((90, 150, 330, 300), (300, 330, 520, 470), (420, 120, 600, 260), (140, 430, 300, 590)) if ancient else \
+                ((120, 140, 330, 260), (300, 320, 500, 450), (150, 420, 260, 520), (430, 160, 590, 300))
+        for b in blobs: p.oval(b, (98, 120, 86, 255))
+    g = smooth((700, 700), art)
+    y, x = np.mgrid[0:700, 0:700] / 700
+    shade = np.clip((x * .8 + y * .5 - .55) * 2.2, 0, .85)          # night side, lower right
+    dark = Image.fromarray((shade * 255).astype("uint8"))
+    g.paste(Image.new("RGB", g.size, (4, 6, 14)), (0, 0), ImageChops.multiply(dark, g.getchannel("A")))
+    return rim(g, (170, 220, 255), -10, -8)
+
+def ringworld(a, rng):
+    """Earth from space. ring: the full ring; shadow: its shade on the globe; approach: an asteroid closes in and cracks;
+    form: debris spreads into a ring; rain: pieces fall back to the surface. tilt: degrees (default 20)."""
+    bg = sky(((0, (3, 3, 12)), (.6, (18, 14, 40)), (1, (4, 4, 14))), 131, .4)
+    d = ImageDraw.Draw(bg)
+    for _ in range(380):
+        x, y, s = rng.randrange(CW), rng.randrange(CH), rng.choice([1, 2, 2, 3, 5])
+        d.ellipse([x, y, x + s, y + s], fill=(232, 234, 255))
+    globe, tilt = _globe(a.get("ancient", False)), a.get("tilt", 20)
+    G = (594, 980)
+    if a.get("shadow"):
+        globe = globe.copy(); m = Image.new("L", globe.size, 0)
+        ImageDraw.Draw(m).ellipse([-160, 420, 860, 560], fill=170)
+        m = ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(14)), globe.getchannel("A"))
+        globe.paste(Image.new("RGB", globe.size, (3, 4, 10)), (0, 0), m)
+    ring = None
+    if a.get("ring") or a.get("shadow") or a.get("rain"):
+        full = _ring_band((1400, 1400), 700, 700, 450, 92, 120, 11)
+        back = full.copy(); back.paste((0, 0, 0, 0), (0, 700, 1400, 1400))
+        front = full.copy(); front.paste((0, 0, 0, 0), (0, 0, 1400, 700))
+        ring = [im.rotate(tilt, Image.BICUBIC) for im in (back, front)]
+    def rock(c, x, y, s, ang):
+        im = smooth((s * 2, s * 2), lambda p: p.poly([(s * .2, s * .7), (s * .9, s * .1), (s * 1.8, s * .5), (s * 1.6, s * 1.6), (s * .6, s * 1.8)], (120, 92, 76, 255)))
+        put(c, rim(im, (255, 200, 150), 3, 2), x, y, ang)
+    def draw(c, t, p):
+        cosT, sinT = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+        def ell(an, r=1.0):
+            x, y = 520 * r * math.cos(an), 108 * r * math.sin(an)
+            return G[0] + x * cosT + y * sinT, G[1] - x * sinT + y * cosT
+        if ring: c.paste(ring[0], (G[0] - 700, G[1] - 700), ring[0])
+        n = 70; frags = []
+        if a.get("form"):
+            sweep = 2 * math.pi * min(1, .15 + p * 1.1)
+            for i in range(n):
+                an = -1.0 + sweep * i / n; x, y = ell(an, .95 + .1 * ((i * 37) % 10) / 10)
+                frags.append((math.sin(an), x, y, 5 + (i * 13) % 9))
+            for s_, x, y, r in frags:
+                if s_ < 0: glow(c, x, y, r * 2.2, RING, 150); ImageDraw.Draw(c).ellipse([x - r / 2, y - r / 2, x + r / 2, y + r / 2], fill=RING)
+        put(c, globe, G[0], G[1], 0)
+        if ring: c.paste(ring[1], (G[0] - 700, G[1] - 700), ring[1])
+        for s_, x, y, r in frags:
+            if s_ >= 0: glow(c, x, y, r * 2.2, RING, 150); ImageDraw.Draw(c).ellipse([x - r / 2, y - r / 2, x + r / 2, y + r / 2], fill=RING)
+        if a.get("approach"):
+            q = min(1, p * 1.3); x, y = 1080 - 420 * q, 260 + 360 * q
+            if q < .8: rock(c, x, y, int(70 + 30 * q), t * 20)
+            else:
+                f = (q - .8) / .2 + (p - 1 / 1.3) * 2 * (p > 1 / 1.3)
+                for k in range(7):
+                    an = k * 2 * math.pi / 7 + .4
+                    rock(c, x + 90 * f * math.cos(an), y + 70 * f * math.sin(an), 26 + (k * 7) % 18, t * 30 + k * 40)
+                glow(c, x, y, 160, (255, 150, 90), int(160 * (1 - min(1, f))))
+        if a.get("rain"):
+            d = ImageDraw.Draw(c)
+            for k in range(9):
+                q = (t * .7 + k * .29) % 1.4
+                if q > 1: continue
+                sx, sy = ell(-.4 + k * .35)
+                x, y = sx + (G[0] - sx) * .5 * q, sy + (G[1] + 120 - sy) * .5 * q
+                d.line([(sx + (x - sx) * .6, sy + (y - sy) * .6), (x, y)], fill=(255, 210, 150), width=5)
+                glow(c, x, y, 36, (255, 160, 90), 190)
+    return Shot(bg, draw, "dust")
+
+def craters(a, rng):
+    """Map of an ancient Earth: the 30-degree band around the equator and 21 craters that pop up inside it.
+    band: shade the band; far: mark the land farther out as empty."""
+    bg = sky(((0, (14, 30, 52)), (1, (10, 22, 40))), 141, .2)
+    d = ImageDraw.Draw(bg)
+    r = random.Random(17)
+    lands = [[(80, 520), (420, 470), (520, 700), (460, 1000), (520, 1250), (380, 1500), (140, 1420), (60, 1000)],
+             [(640, 380), (1060, 430), (1120, 760), (980, 980), (1100, 1290), (900, 1660), (700, 1520), (760, 1120), (620, 800)]]
+    for poly in lands:
+        d.polygon(poly, fill=(92, 104, 78)); d.line(poly + [poly[0]], fill=(140, 150, 110), width=6)
+    for y in range(300, 1800, 150): d.line([0, y, CW, y], fill=(40, 60, 84), width=2)
+    for x in range(0, CW, 150): d.line([x, 300, x, 1800], fill=(40, 60, 84), width=2)
+    EQ, BAND = 1040, 300
+    pts = []
+    while len(pts) < 21:
+        x, y = r.randint(90, 1110), r.randint(EQ - BAND + 30, EQ + BAND - 30)
+        if any(_inside(x, y, poly) for poly in lands): pts.append((x, y))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c, "RGBA")
+        if a.get("band"):
+            q = min(1, p * 2)
+            d.rectangle([0, EQ - BAND * q, CW, EQ + BAND * q], fill=(255, 190, 92, 46))
+            for y in (EQ - BAND * q, EQ + BAND * q): d.line([0, y, CW, y], fill=AMBER + (220,), width=6)
+            if q >= 1:
+                d.text((40, EQ - BAND - 50), "30° NORTH", font=font(54), fill=AMBER, anchor="lm", stroke_width=5, stroke_fill=INK)
+                d.text((40, EQ + BAND + 50), "30° SOUTH", font=font(54), fill=AMBER, anchor="lm", stroke_width=5, stroke_fill=INK)
+        if a.get("far"):
+            for y0, y1 in ((300, EQ - BAND), (EQ + BAND, 1800)):
+                d.rectangle([0, y0, CW, y1], fill=(4, 8, 16, int(120 * min(1, p * 2))))
+            d.text((594, 560), "NO CRATERS", font=font(110), fill=(235, 235, 240), anchor="mm", stroke_width=8, stroke_fill=INK)
+            d.text((594, 1530), "NO CRATERS", font=font(110), fill=(235, 235, 240), anchor="mm", stroke_width=8, stroke_fill=INK)
+        d.line([0, EQ, CW, EQ], fill=(240, 230, 210, 230), width=5)
+        d.text((CW - 40, EQ - 34), "EQUATOR", font=font(48), fill=(240, 230, 210), anchor="rm", stroke_width=5, stroke_fill=INK)
+        shown = 21 if a.get("done") else min(21, int(p * 1.4 * 21) + 1)
+        for i, (x, y) in enumerate(pts[:shown]):
+            s = 22
+            d.ellipse([x - s, y - s, x + s, y + s], fill=(40, 26, 20), outline=(255, 150, 90), width=6)
+            if i == shown - 1 and not a.get("done"): glow(c, x, y, 90, (255, 150, 90), 150)
+        if a.get("count", True):
+            d.text((594, 1940), f"{shown} CRATERS", font=font(96), fill=AMBER, anchor="mm", stroke_width=8, stroke_fill=INK)
+    return Shot(bg, draw, "dust")
+
+def _inside(x, y, poly):
+    n, ok = len(poly), False
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: ok = not ok
+    return ok
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
-                                  lighthouse, lamproom, keepers, quarters, slate, landing)}
+                                  lighthouse, lamproom, keepers, quarters, slate, landing,
+                                  ringsky, ringworld, craters)}

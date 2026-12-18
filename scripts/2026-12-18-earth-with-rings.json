@@ -1,0 +1,410 @@
+{
+ "topic": "What if Earth had rings like Saturn, and the 466 million year old ring hypothesis",
+ "category": "what-if",
+ "hook_type": "impossible image",
+ "hook_text": "A RING\nACROSS THE SKY",
+ "cover_title": "EARTH'S\nLOST RING",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "ringsky",
+  "args": {}
+ },
+ "caption": "What if Earth had rings? The sky is imagined, but scientists think Earth may really have had one. Would you live under it?",
+ "hashtags": [
+  "#whatif",
+  "#earthrings",
+  "#space",
+  "#science"
+ ],
+ "keywords": [
+  "what if Earth had rings",
+  "Earth ring 466 million years ago",
+  "Roche limit",
+  "Ordovician",
+  "ring like Saturn"
+ ],
+ "pinned_comment": "The ancient ring is still a hypothesis. Do 21 craters near the equator convince you?",
+ "cta": "Comment your answer, and send this to the friend who'd move under the ring.",
+ "sources": [
+  "https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago",
+  "https://lens.monash.edu/@science/2024/09/26/1387020/hidden-craters-reveal-earth-may-once-have-had-a-ring-like-saturn"
+ ],
+ "lines": [
+  {
+   "say": "Look up at midnight. A pale band of broken *rock* stretches across the whole sky.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "ringsky",
+     "camera": "in"
+    },
+    {
+     "scene": "ringsky",
+     "camera": "close"
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "This is an *imagined* Earth, with rings like Saturn.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "out",
+     "args": {
+      "ring": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "By day, it's a bright arch from horizon to horizon.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringsky",
+     "camera": "rise",
+     "args": {
+      "day": true
+     }
+    },
+    {
+     "scene": "ringsky",
+     "camera": "right",
+     "args": {
+      "day": true
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "But Earth is *tilted.* So the ring casts a *shadow* across part of the planet.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "in",
+     "args": {
+      "shadow": true
+     }
+    },
+    {
+     "scene": "ringsky",
+     "camera": "left",
+     "args": {
+      "shadow": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "That shade could cool the *whole* world.",
+   "speed": 0.9,
+   "pause": 0.85,
+   "shots": [
+    {
+     "scene": "ringsky",
+     "camera": "out",
+     "args": {
+      "ice": true
+     }
+    }
+   ],
+   "hush": true,
+   "ambience": "wind"
+  },
+  {
+   "say": "And now and then, pieces of the ring fall *down.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringsky",
+     "camera": "in",
+     "args": {
+      "fall": true
+     }
+    },
+    {
+     "scene": "ringsky",
+     "camera": "close",
+     "args": {
+      "fall": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Here's the strange part. This may have *already* happened.",
+   "speed": 0.9,
+   "pause": 0.85,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "close",
+     "args": {
+      "ring": true,
+      "ancient": true
+     }
+    },
+    {
+     "scene": "ringworld",
+     "camera": "rise",
+     "args": {
+      "ring": true,
+      "ancient": true
+     }
+    }
+   ],
+   "hush": true,
+   "ambience": "none"
+  },
+  {
+   "say": "In 2024, scientists proposed Earth had a ring about *466 million* years ago.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "out",
+     "args": {
+      "ring": true,
+      "ancient": true
+     }
+    },
+    {
+     "scene": "craters",
+     "camera": "in",
+     "args": {
+      "count": false
+     }
+    }
+   ]
+  },
+  {
+   "say": "Their clue: *twenty-one* impact craters from that time.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "craters",
+     "camera": "close"
+    },
+    {
+     "scene": "craters",
+     "camera": "in",
+     "args": {
+      "done": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Every one lay within thirty degrees of the *equator* back then.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "craters",
+     "camera": "out",
+     "args": {
+      "band": true,
+      "done": true
+     }
+    },
+    {
+     "scene": "craters",
+     "camera": "close",
+     "args": {
+      "band": true,
+      "done": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Yet about seventy percent of the suitable land lay *farther* out.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "craters",
+     "camera": "rise",
+     "args": {
+      "band": true,
+      "far": true,
+      "done": true
+     }
+    },
+    {
+     "scene": "craters",
+     "camera": "close",
+     "args": {
+      "band": true,
+      "far": true,
+      "done": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Random hits should have landed there too. They *didn't.*",
+   "speed": 0.9,
+   "pause": 0.85,
+   "shots": [
+    {
+     "scene": "craters",
+     "camera": "in",
+     "args": {
+      "band": true,
+      "far": true,
+      "done": true
+     }
+    },
+    {
+     "scene": "craters",
+     "camera": "out",
+     "args": {
+      "band": true,
+      "far": true,
+      "done": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Their theory: a large asteroid came too *close.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "in",
+     "args": {
+      "approach": true,
+      "ancient": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Inside the Roche limit, Earth's tidal pull tore it *apart.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "close",
+     "args": {
+      "approach": true,
+      "ancient": true
+     }
+    },
+    {
+     "scene": "ringworld",
+     "camera": "out",
+     "args": {
+      "form": true,
+      "ancient": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "The debris settled into a ring around the equator, then rained down for *tens of millions* of years.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "in",
+     "args": {
+      "form": true,
+      "ancient": true
+     }
+    },
+    {
+     "scene": "ringworld",
+     "camera": "close",
+     "args": {
+      "rain": true,
+      "ancient": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "By 445 million years ago, Earth was in one of its *coldest* periods in 500 million years.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringsky",
+     "camera": "out",
+     "args": {
+      "ice": true
+     }
+    },
+    {
+     "scene": "ringsky",
+     "camera": "rise",
+     "args": {
+      "ice": true
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "Did the ring's *shadow* help freeze the planet? Nobody knows yet.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "hush": true,
+   "ambience": "sea"
+  },
+  {
+   "say": "Would *you* want to live under a sky like that? Tell me below.",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ]
+  }
+ ],
+ "pace": 1.06,
+ "ambience": "wind",
+ "status": "draft",
+ "youtube_title": "What If Earth Had Rings Like Saturn? | It May Have Once"
+}

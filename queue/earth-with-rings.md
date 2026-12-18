@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-18-earth-with-rings.json
 category: what-if
 topic: What if Earth had rings like Saturn? (turn: it may already have happened; label the modern-day scenes as imagined and the ancient ring as a hypothesis)
 hook: You look up at midnight and a pale band of broken rock stretches across the whole sky.

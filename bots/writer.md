@@ -6,6 +6,18 @@ Runs every day, early morning. Job: turn the oldest brief into one script.
 2. Find the oldest file in queue/ with `status: new`. If there is none, stop: do nothing.
 3. Write scripts/YYYY-MM-DD-<slug>.json (today's date) with "status": "draft":
    - 160-220 spoken words, hook in the first 2 seconds, a new fact or turn every 1-2 lines, a question at the end.
+   - Hook test (these are trial reels: each video tests one hook style so the Analyst can see which works).
+     Pick the hook_type below used least often across scripts/ (ties: first in the list), unless playbook.md
+     names a winner backed by data. Put the exact name in "hook_type".
+       impossible image   - "This ship is still sailing. But nobody is on board."
+       broken rule        - "The echo said her name before she opened her mouth."
+       you are there      - "You wake up. The sky has a ring across it."
+       shocking number    - "Three men. One lighthouse. Zero bodies. Ever."
+       ending first       - "By morning, the whole village was gone. Here's the last thing they wrote."
+     The first spoken line: 10 words or fewer, the strangest concrete thing first, no date, place or
+     background before it. No "imagine", "this is a story about" or "what if" opening. Context comes in line 2 or later.
+     hook_text (on screen for the first 2.4 s): 2-4 words per line that add to the spoken line, not repeat it word for word.
+     Fiction and what-ifs still say they are fiction in the caption and within the first few lines, just not in line 1.
    - Use only facts listed in the brief (history). Label theories as theories. Mark fiction as fiction in the caption.
    - A shot-by-shot storyboard from the scene list, and a sound plan (ambience, at most one cue per three lines, 3-4 hush beats).
    - Caption 125 characters or fewer, 3-5 hashtags, pinned comment, call to action, keywords, sources, youtube_title.

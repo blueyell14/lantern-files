@@ -173,11 +173,7 @@
      "camera": "rise"
     }
    ],
-   "ambience": "interior",
-   "cue": {
-    "sound": "steps",
-    "at": "The"
-   }
+   "ambience": "interior"
   },
   {
    "say": "But the beds are *unmade,* and the clock has *stopped.*",

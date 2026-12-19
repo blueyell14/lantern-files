@@ -1,2 +1,1 @@
-# Playbook
-Not enough data yet.
+Not enough data yet

@@ -863,6 +863,91 @@ def craters(a, rng):
             d.text((594, 1940), f"{shown} CRATERS", font=font(96), fill=AMBER, anchor="mm", stroke_width=8, stroke_fill=INK)
     return Shot(bg, draw, "dust")
 
+
+# --- echo story (original fiction) ---
+def _rings(c, x, y, p, inward=False, n=4, color=AMBER, reach=760, start=0.0):
+    """Sound rings: spread out from (x, y), or close in on it (inward). start: progress at which they begin."""
+    if p < start: return
+    q = (p - start) / max(.01, 1 - start)
+    lay = layer(); d = ImageDraw.Draw(lay)
+    for i in range(n):
+        k = (q * 1.6 + i / n) % 1
+        if inward: k = 1 - k
+        r = 60 + reach * k; al = int(245 * (1 - k) ** .6 * min(1, q * 5))
+        d.arc([x - r, y - r * .55, x + r, y + r * .55], -70, 70,
+              fill=color + (al,), width=14)
+    lay = lay.filter(ImageFilter.GaussianBlur(2)); c.paste(lay, (0, 0), lay)
+
+def _treeline(d, rng, base, col, hmin, hmax, step=70):
+    for x in range(-40, CW + 80, step):
+        h, xx = rng.randint(hmin, hmax), x + rng.randint(-20, 20)
+        for k in range(4):
+            y = base - h + k * h / 5; w = 12 + k * 14
+            d.polygon([(xx, y - 30), (xx - w - 16, y + h / 4), (xx + w + 16, y + h / 4)], fill=col)
+        d.rectangle([xx - 6, base - 40, xx + 6, base + 40], fill=col)
+
+def echo(a, rng):
+    """A girl on a ledge calls across a valley to the woods. call: rings go out from her; answer: rings come back
+    from the trees; early: the answer arrives before her call. text: a word in the trees; label: big words at top."""
+    night = a.get("night")
+    bg = sky(NIGHT if night else DUSK, 131, .22)
+    if night: moon(bg, 860, 420, 64)
+    d = ImageDraw.Draw(bg)
+    d.polygon([(0, 1000), (260, 930), (520, 980), (820, 900), (CW, 960), (CW, 1300), (0, 1300)], fill=(26, 30, 48))
+    _treeline(d, random.Random(133), 1010, (14, 20, 30), 150, 300)
+    d.polygon([(0, 1240), (CW, 1180), (CW, CH), (0, CH)], fill=(10, 14, 22))
+    near = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    _treeline(ImageDraw.Draw(near), random.Random(137), 1300, (6, 9, 15, 255), 380, 620, 130)
+    bg.paste(near.crop((760, 0, CW, CH)), (760, 0), near.crop((760, 0, CW, CH)))
+    d.polygon([(0, 1400), (300, 1370), (700, 1390), (CW, 1420), (CW, CH), (0, CH)], fill=(5, 7, 12))
+    girl = person("woman", light=AMBER).resize((250, 516), Image.LANCZOS)
+    gx, gy, tx, ty = 380, 1150, 640, 820
+    def draw(c, t, p):
+        if a.get("girl", True): put(c, girl, gx, gy + 3 * math.sin(t * 1.3))
+        if a.get("early"):
+            _rings(c, gx + 60, gy - 170, p, inward=True, color=(200, 220, 255))
+            _rings(c, gx + 60, gy - 170, p, start=.6)
+        else:
+            if a.get("call"): _rings(c, gx + 60, gy - 170, p)
+            if a.get("answer"): _rings(c, gx + 60, gy - 170, p, inward=True, color=(200, 220, 255))
+        dd = ImageDraw.Draw(c)
+        if a.get("text") and p > .15:
+            al = min(1, (p - .15) * 3)
+            col = tuple(int(v * al + 20 * (1 - al)) for v in (200, 220, 255))
+            dd.text((tx, ty), a["text"], font=font(80), fill=col, anchor="mm", stroke_width=5, stroke_fill=INK)
+        if a.get("label"):
+            dd.multiline_text((594, 520), a["label"], font=font(96), fill=AMBER, anchor="mm", align="center",
+                              spacing=20, stroke_width=7, stroke_fill=INK)
+    return Shot(bg, draw, "mist", .55 if night else .35)
+
+def window(a, rng):
+    """Her bedroom at night: a window onto the dark trees. girl: she stands at the glass; voice: rings come out of
+    the trees toward the window; text: words outside in the trees."""
+    bg = _room(141, (40, 36, 46))
+    d = ImageDraw.Draw(bg)
+    wx0, wy0, wx1, wy1 = 254, 420, 934, 1260
+    out = sky(NIGHT, 143, .2, size=(wx1 - wx0, wy1 - wy0)); moon(out, 520, 180, 54)
+    od = ImageDraw.Draw(out)
+    _treeline(od, random.Random(145), 640, (12, 20, 28), 220, 420, 90)
+    od.rectangle([0, 640, out.width, out.height], fill=(10, 16, 22))
+    _treeline(od, random.Random(147), 840, (5, 9, 13), 300, 520, 150)
+    bg.paste(out, (wx0, wy0))
+    frame = (70, 50, 40)
+    d.rectangle([wx0 - 30, wy0 - 30, wx1 + 30, wy1 + 30], outline=frame, width=30)
+    d.line([(594, wy0), (594, wy1)], fill=frame, width=18); d.line([(wx0, 840), (wx1, 840)], fill=frame, width=18)
+    d.rectangle([wx0 - 80, wy1 + 20, wx1 + 80, wy1 + 70], fill=(84, 60, 46))
+    girl = person("woman", light=(150, 180, 230)).resize((260, 537), Image.LANCZOS)
+    def draw(c, t, p):
+        if a.get("voice"): _rings(c, 700, 900, p, inward=True, color=(200, 220, 255), reach=420)
+        if a.get("text") and p > .2:
+            al = min(1, (p - .2) * 3)
+            col = tuple(int(v * al + 12 * (1 - al)) for v in (200, 220, 255))
+            ImageDraw.Draw(c).text((594, 700), a["text"], font=font(78), fill=col, anchor="mm", stroke_width=5, stroke_fill=INK)
+        glow(c, 594, 700, 520, (120, 150, 210), 40)
+        if a.get("girl"): put(c, girl, 594, 1330 + 3 * math.sin(t * 1.2))
+        candle(c, 1060, 1330, t)
+    return Shot(bg, draw, "dust", .15)
+
 def _inside(x, y, poly):
     n, ok = len(poly), False
     for i in range(n):
@@ -873,4 +958,4 @@ def _inside(x, y, poly):
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
-                                  ringsky, ringworld, craters)}
+                                  ringsky, ringworld, craters, echo, window)}

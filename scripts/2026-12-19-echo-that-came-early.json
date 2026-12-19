@@ -1,0 +1,381 @@
+{
+ "topic": "Original scary story: a girl's forest echo starts answering before she calls",
+ "category": "original scary story",
+ "hook_type": "broken rule",
+ "hook_text": "THE ECHO\nCAME FIRST",
+ "cover_title": "THE EARLY\nECHO",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "echo",
+  "args": {
+   "early": true,
+   "night": true,
+   "text": "NELL..."
+  }
+ },
+ "caption": "Original fiction: her echo starts answering before she calls. If the trees said your name first, would you answer?",
+ "hashtags": [
+  "#scarystories",
+  "#horrorstory",
+  "#creepy",
+  "#shortstory"
+ ],
+ "keywords": [
+  "original scary story",
+  "echo horror story",
+  "forest horror",
+  "creepy short story",
+  "animated horror"
+ ],
+ "pinned_comment": "This one is original fiction. Rewatch the start: whose voice was the echo copying?",
+ "cta": "Comment your answer, and send this to the friend who always shouts into the woods.",
+ "sources": [
+  "original fiction"
+ ],
+ "lines": [
+  {
+   "say": "The echo said her *name* before she opened her mouth.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "in",
+     "args": {
+      "early": true,
+      "text": "NELL..."
+     }
+    },
+    {
+     "scene": "echo",
+     "camera": "close",
+     "args": {
+      "early": true
+     }
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "Every evening, Nell shouted across the valley from the edge of the woods.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "right",
+     "args": {
+      "call": true
+     }
+    },
+    {
+     "scene": "forest",
+     "camera": "out"
+    }
+   ]
+  },
+  {
+   "say": "And every evening, the trees shouted back. Her own voice. One second late.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "forest",
+     "camera": "left"
+    },
+    {
+     "scene": "echo",
+     "camera": "in",
+     "args": {
+      "call": true,
+      "answer": true,
+      "text": "NELL..."
+     }
+    }
+   ]
+  },
+  {
+   "say": "That's the rule. You call first. The echo answers.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "out",
+     "args": {
+      "call": true,
+      "label": "1. YOU CALL"
+     }
+    },
+    {
+     "scene": "echo",
+     "camera": "rise",
+     "args": {
+      "answer": true,
+      "label": "2. IT ANSWERS"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Then one evening, it answered *first.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "close",
+     "args": {
+      "early": true,
+      "night": true,
+      "text": "NELL..."
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Half a second before she called. The next day, a whole second.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "in",
+     "args": {
+      "early": true,
+      "night": true,
+      "label": "0.5 SECONDS\nEARLY"
+     }
+    },
+    {
+     "scene": "echo",
+     "camera": "right",
+     "args": {
+      "early": true,
+      "night": true,
+      "label": "1 SECOND\nEARLY"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Then it called her name while she was still climbing the hill.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "forest",
+     "camera": "rise"
+    },
+    {
+     "scene": "echo",
+     "camera": "left",
+     "args": {
+      "night": true,
+      "answer": true,
+      "text": "NELL..."
+     }
+    }
+   ],
+   "cue": {
+    "sound": "steps",
+    "at": "climbing"
+   }
+  },
+  {
+   "say": "So Nell stopped calling. The echo *didn't.*",
+   "speed": 0.94,
+   "pause": 0.4,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "close",
+     "args": {
+      "night": true,
+      "answer": true,
+      "text": "NELL..."
+     }
+    }
+   ]
+  },
+  {
+   "say": "It called from the trees at breakfast. And at night, right outside her window.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "forest",
+     "camera": "in"
+    },
+    {
+     "scene": "window",
+     "camera": "in",
+     "args": {
+      "voice": true,
+      "text": "NELL..."
+     },
+     "ambience": "interior"
+    }
+   ]
+  },
+  {
+   "say": "On the last day, she walked back to the edge of the woods and waited.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "forest",
+     "camera": "right"
+    },
+    {
+     "scene": "echo",
+     "camera": "out",
+     "args": {
+      "night": true
+     }
+    }
+   ],
+   "cue": {
+    "sound": "steps",
+    "at": "walked"
+   }
+  },
+  {
+   "say": "The echo spoke slowly, in her own voice.",
+   "speed": 0.94,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "close",
+     "args": {
+      "night": true,
+      "answer": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "*Don't* answer me.",
+   "speed": 0.85,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "in",
+     "args": {
+      "night": true,
+      "girl": true,
+      "text": "DON'T ANSWER ME"
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "That night, a small voice drifted out of the trees. A child. Calling *hello.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "window",
+     "camera": "out",
+     "args": {
+      "voice": true
+     }
+    },
+    {
+     "scene": "window",
+     "camera": "close",
+     "args": {
+      "voice": true,
+      "text": "HELLO?"
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "Nell went to the window, ready to shout back.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "window",
+     "camera": "in",
+     "args": {
+      "girl": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Then, from deep in the woods, she heard *herself* scream: Don't answer me!",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "forest",
+     "camera": "close"
+    },
+    {
+     "scene": "window",
+     "camera": "rise",
+     "args": {
+      "girl": true,
+      "voice": true,
+      "text": "DON'T ANSWER ME!"
+     },
+     "ambience": "interior"
+    }
+   ],
+   "hush": true,
+   "ambience": "forest"
+  },
+  {
+   "say": "Her voice was out there now. Warning the next one.",
+   "speed": 0.92,
+   "pause": 0.85,
+   "shots": [
+    {
+     "scene": "echo",
+     "camera": "out",
+     "args": {
+      "night": true,
+      "girl": false,
+      "text": "DON'T ANSWER ME"
+     }
+    },
+    {
+     "scene": "forest",
+     "camera": "out"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "So if the trees ever call your name first... would *you* answer?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 2
+     }
+    }
+   ],
+   "ambience": "none"
+  }
+ ],
+ "pace": 1.04,
+ "ambience": "forest",
+ "status": "draft",
+ "youtube_title": "The Echo That Answered Before She Called | Scary Story"
+}

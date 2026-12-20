@@ -948,6 +948,174 @@ def window(a, rng):
         candle(c, 1060, 1330, t)
     return Shot(bg, draw, "dust", .15)
 
+# --- lost colony stories ---
+def _post(p, x, top, base, col, w=22):
+    p.poly([(x - w, base), (x - w, top + 30), (x, top), (x + w, top + 30), (x + w, base)], col)
+
+def settlement(a, rng):
+    """A clearing by the woods. people: houses standing, windows lit, settlers in the yard; baby: a mother holding a
+    newborn (lit); default: empty, the houses taken apart into bare frames and plank piles. palisade: the log wall
+    behind. label: big words at top."""
+    lived = a.get("people") or a.get("baby")
+    bg = sky(DUSK if lived else NIGHT, 151, .2)
+    if not lived: moon(bg, 880, 430, 60)
+    d = ImageDraw.Draw(bg)
+    _treeline(d, random.Random(153), 1040, (12, 20, 26), 200, 380, 80)
+    d.polygon([(0, 1060), (CW, 1030), (CW, CH), (0, CH)], fill=(24, 26, 24) if lived else (14, 17, 20))
+    if a.get("palisade", True):
+        def wall(p):
+            for i, x in enumerate(range(20, CW, 48)):
+                _post(p, x, 40 + (i * 37) % 30, 300, (44, 34, 28, 255) if lived else (26, 24, 26, 255), 22)
+            p.line([(0, 150), (CW, 150)], (20, 14, 12, 255), 10)
+        wl = smooth((CW, 300), wall); bg.paste(wl, (0, 800), wl)
+    houses = ((250, 1150), (860, 1120), (560, 1250))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        for i, (x, y) in enumerate(houses):
+            s = 1 + (y - 1120) / 600
+            hw, hh = 170 * s, 170 * s
+            if lived:
+                d.polygon([(x - hw - 30, y - hh), (x, y - hh - 140 * s), (x + hw + 30, y - hh)], fill=(40, 28, 22))
+                d.rectangle([x - hw, y - hh, x + hw, y], fill=(56, 40, 30))
+                wx = x - 60 * s
+                glow(c, wx + 30 * s, y - hh / 2, 150 * s, AMBER, 90)
+                d.rectangle([wx, y - hh / 2 - 35 * s, wx + 60 * s, y - hh / 2 + 35 * s], fill=(255, 190, 90))
+                d.rectangle([x + 40 * s, y - 110 * s, x + 100 * s, y], fill=(24, 16, 12))
+            else:
+                for dx in (-hw, -hw / 3, hw / 3, hw):
+                    d.line([(x + dx, y), (x + dx, y - hh * (.55 + .4 * ((i + dx) % 2)))], fill=(72, 60, 52), width=int(16 * s))
+                d.line([(x - hw, y - hh * .55), (x + hw * .2, y - hh * .55)], fill=(72, 60, 52), width=int(12 * s))
+                for k in range(4):
+                    yy = y + 40 * s - k * 18 * s
+                    d.line([(x + hw * .2 - k * 8, yy), (x + hw + 120 * s - k * 14, yy - 10)], fill=(84, 66, 52), width=int(14 * s))
+        if a.get("people"):
+            for k, (x, kind) in enumerate(((150, "man"), (420, "woman"), (720, "man"), (1010, "woman"))):
+                put(c, _settler(kind), x, 1420 + 4 * math.sin(t * 1.4 + k), 0)
+        if a.get("baby"):
+            put(c, _settler("woman", 1.3), 594, 1390 + 3 * math.sin(t * 1.2))
+            glow(c, 600, 1240, 140, (255, 225, 170), 200)
+            d.ellipse([560, 1215, 640, 1265], fill=(236, 220, 196))
+        if a.get("label") and p > .1:
+            d.multiline_text((594, 560), a["label"], font=font(96), fill=AMBER, anchor="mm", align="center",
+                             spacing=20, stroke_width=7, stroke_fill=INK)
+    return Shot(bg, draw, "embers" if lived else "mist", .2 if lived else .6)
+
+@lru_cache(None)
+def _settler(kind, k=1.0):
+    return person(kind).resize((int(190 * k), int(393 * k)), Image.LANCZOS)
+
+def carving(a, rng):
+    """Letters carved into wood, lit by a lantern. on: wall (the log palisade) or tree (one big trunk, letters
+    stacked). text: the word, cut in as the shot runs (done: already cut). cross: a carved cross beside it
+    (the agreed distress sign). nocross: an empty dashed space where the cross would be. label: words at top."""
+    tree = a.get("on") == "tree"
+    bg = sky(NIGHT, 161, .2)
+    d = ImageDraw.Draw(bg)
+    if tree:
+        _treeline(d, random.Random(163), 1300, (10, 16, 22), 300, 600, 110)
+        def trunk(p):
+            p.poly([(130, 0), (470, 0), (500, 1500), (100, 1500)], (58, 44, 34, 255))
+            r = random.Random(5)
+            for _ in range(40):
+                x = r.randint(140, 460); y = r.randint(0, 1450)
+                p.line([(x, y), (x + r.randint(-6, 6), y + r.randint(60, 200))], (38, 28, 22, 255), 5)
+        tr = rim(smooth((600, 1500), trunk), (120, 150, 190)); bg.paste(tr, (294, 300), tr)
+    else:
+        def wall(p):
+            r = random.Random(9)
+            for x in range(0, CW + 140, 132):
+                col = (62 + r.randint(-8, 8), 46, 34, 255)
+                _post(p, x + 60, 320 + r.randint(-30, 30), 1700, col, 62)
+                for _ in range(10):
+                    gx, gy = x + r.randint(20, 100), r.randint(400, 1650)
+                    p.line([(gx, gy), (gx + r.randint(-4, 4), gy + r.randint(60, 180))], (40, 30, 22, 255), 4)
+            p.line([(0, 600), (CW, 600)], (26, 18, 14, 255), 14)
+        wl = rim(smooth((CW, 1700), wall), (120, 150, 190)); bg.paste(wl, (0, 200), wl)
+    word = a.get("text", "CRO" if tree else "CROATOAN")
+    lines = "\n".join(word) if tree else word
+    size = 150 if tree else 175
+    def draw(c, t, p):
+        n = len(word) if a.get("done") else min(len(word), int(len(word) * min(1, .15 + p * 1.5)) + 1)
+        shown = "\n".join(word[:n]) if tree else word[:n]
+        glow(c, 594, 1000, 700, AMBER, 90)
+        d = ImageDraw.Draw(c)
+        x, y = 594, 1000
+        kw = dict(font=font(size), anchor="mm", align="center", spacing=10)
+        d.multiline_text((x + 5, y + 6), shown, fill=(196, 150, 104), **kw)
+        d.multiline_text((x, y), shown, fill=(22, 14, 10), **kw)
+        if a.get("cross") or a.get("nocross"):
+            cx, cy = 594, 1430 if not tree else 1560
+            if a.get("cross"):
+                for an in (0, 90, 180, 270):
+                    r_ = math.radians(an); s_ = .38
+                    pts = [(cx, cy), (cx + 110 * math.cos(r_ - s_), cy + 110 * math.sin(r_ - s_)),
+                           (cx + 110 * math.cos(r_ + s_), cy + 110 * math.sin(r_ + s_))]
+                    d.polygon([(px + 4, py + 5) for px, py in pts], fill=(196, 150, 104)); d.polygon(pts, fill=(22, 14, 10))
+            elif p > .2:
+                for k in range(16):
+                    an = k * math.pi / 8
+                    d.arc([cx - 120, cy - 120, cx + 120, cy + 120], math.degrees(an), math.degrees(an) + 12,
+                          fill=(255, 220, 160), width=8)
+        if a.get("label") and p > .1:
+            d.multiline_text((594, 430), a["label"], font=font(96), fill=AMBER, anchor="mm", align="center",
+                             spacing=20, stroke_width=7, stroke_fill=INK)
+        candle(c, 1040, 1700, t)
+    return Shot(bg, draw, "dust", .25)
+
+def coastmap(a, rng):
+    """Old map of the Carolina coast: mainland, Roanoke, the long island of Croatoan (Hatteras).
+    route: croatoan | inland | england draws a red path from Roanoke. patch: a paper patch on the mainland;
+    lift: the patch peels away to show a small fort sign."""
+    bg = sky(((0, (172, 146, 104)), (1, (140, 112, 78))), 167, .22)
+    d = ImageDraw.Draw(bg)
+    for x in range(0, CW, 160): d.line([x, 0, x, CH], fill=(132, 106, 76), width=3)
+    for y in range(0, CH, 160): d.line([0, y, CW, y], fill=(132, 106, 76), width=3)
+    land, dark = (92, 80, 52), (52, 36, 24)
+    d.polygon([(0, 300), (420, 340), (520, 560), (470, 760), (560, 900), (500, 1120), (560, 1330), (430, 1600),
+               (0, 1680)], fill=land)
+    d.ellipse([600, 820, 700, 1010], fill=land)                                   # Roanoke
+    d.polygon([(880, 420), (910, 430), (900, 1000), (1000, 1300), (980, 1330), (870, 1020)], fill=land)
+    d.polygon([(1000, 1300), (1020, 1320), (760, 1560), (740, 1545)], fill=land)  # Croatoan / Hatteras
+    for x, y, s, sz in ((700, 760, "ROANOKE", 48), (1010, 1430, "CROATOAN", 48), (1010, 1490, "(HATTERAS)", 38),
+                        (230, 1000, "MAINLAND", 52), (980, 1800, "ATLANTIC", 52)):
+        d.text((x, y), s, font=font(sz), fill=dark, anchor="mm")
+    cx, cy = 260, 1850
+    for i in range(8):
+        an = i * math.pi / 4; r = 110 if i % 2 == 0 else 55
+        d.line([cx, cy, cx + r * math.cos(an), cy + r * math.sin(an)], fill=(70, 44, 30), width=9)
+    start = (650, 915)
+    ends = {"croatoan": ((800, 1180), (960, 1310)), "inland": ((470, 700), (180, 640)),
+            "england": ((900, 860), (1180, 700))}
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        px, py = 180, 640
+        if a.get("patch"):
+            q = min(1, max(0, (p - .25) * 2)) if a.get("lift") else 0
+            if a.get("lift") or q == 0:
+                d.rectangle([px - 50, py - 50, px + 50, py + 50], outline=(120, 30, 26), width=8)
+                d.line([px - 40, py + 40, px, py - 45, px + 40, py + 40, px - 40, py + 40], fill=(120, 30, 26), width=8)
+            if q < 1:
+                lay = layer(); ld = ImageDraw.Draw(lay)
+                ld.rectangle([px - 95, py - 95 - 240 * q, px + 95, py + 95 - 240 * q], fill=(214, 194, 150, int(255 * (1 - q))),
+                             outline=(120, 96, 66, int(255 * (1 - q))), width=6)
+                c.paste(lay, (0, 0), lay)
+            if q >= 1 or not a.get("lift"):
+                glow(c, px, py, 160, (255, 220, 160), 60 if q < 1 else 120)
+        r = a.get("route")
+        if r in ends:
+            (mx, my), (ex, ey) = ends[r]
+            end = min(1, p * 1.3)
+            pt = lambda u: ((1 - u) ** 2 * start[0] + 2 * u * (1 - u) * mx + u * u * ex,
+                            (1 - u) ** 2 * start[1] + 2 * u * (1 - u) * my + u * u * ey)
+            for k in range(int(end * 24)):
+                x0, y0 = pt(k / 24); x1, y1 = pt((k + .55) / 24)
+                d.line([x0, y0, x1, y1], fill=(140, 30, 26), width=11)
+            if end >= 1:
+                rr = 55 + 14 * math.sin(t * 5)
+                d.ellipse([ex - rr, ey - rr, ex + rr, ey + rr], outline=(150, 28, 24), width=9)
+        d.ellipse([start[0] - 16, start[1] - 16, start[0] + 16, start[1] + 16], fill=(150, 28, 24))
+    return Shot(bg, draw, "dust")
+
 def _inside(x, y, poly):
     n, ok = len(poly), False
     for i in range(n):
@@ -958,4 +1126,5 @@ def _inside(x, y, poly):
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
-                                  ringsky, ringworld, craters, echo, window)}
+                                  ringsky, ringworld, craters, echo, window,
+                                  settlement, carving, coastmap)}

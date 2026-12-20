@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-20-roanoke-croatoan.json
 category: historical mystery
 topic: The Lost Colony of Roanoke and the single word carved at the empty settlement, 1590
 hook: An entire settlement is empty, and the only message is one word carved into the wood: CROATOAN.

@@ -1,0 +1,456 @@
+{
+ "topic": "The Lost Colony of Roanoke and the word CROATOAN carved at the empty settlement, 1590",
+ "category": "historical mystery",
+ "hook_type": "you are there",
+ "hook_text": "THE LOST\nCOLONY",
+ "cover_title": "ONE WORD\nLEFT",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "carving",
+  "args": {
+   "text": "CROATOAN",
+   "done": true
+  }
+ },
+ "caption": "1590: a governor returns to his colony. 110+ people gone. One word carved in wood. Where did they go? 👇",
+ "hashtags": [
+  "#roanoke",
+  "#lostcolony",
+  "#unsolvedmysteries",
+  "#historymystery"
+ ],
+ "keywords": [
+  "Lost Colony of Roanoke",
+  "Croatoan",
+  "Virginia Dare",
+  "John White",
+  "unsolved history mystery",
+  "1590"
+ ],
+ "pinned_comment": "Two theories, no proof. Did they go to Croatoan island, or 50 miles inland? Tell me which.",
+ "cta": "Comment your theory, and send this to the friend who'd carve a message before they left.",
+ "sources": [
+  "https://home.nps.gov/fora/learn/historyculture/1587-the-lost-colony.htm",
+  "https://www.dncr.nc.gov/blog/2016/08/18/origins-lost-colony-mystery",
+  "https://www.nps.gov/fora/learn/historyculture/1590-voyage.htm",
+  "https://nps.gov/fora/learn/historyculture/major-theories-of-the-lost-colony.htm"
+ ],
+ "lines": [
+  {
+   "say": "You sail back. Everyone's *gone.* One carved word remains.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "close",
+     "args": {
+      "text": "CROATOAN",
+      "done": true
+     }
+    },
+    {
+     "scene": "settlement",
+     "camera": "out"
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "In *1587,* more than a hundred and ten men, women and children settled here, in today's North Carolina.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sea",
+     "camera": "right",
+     "args": {
+      "dusk": true,
+      "x": 640
+     }
+    },
+    {
+     "scene": "coastmap",
+     "camera": "in"
+    },
+    {
+     "scene": "settlement",
+     "camera": "rise",
+     "args": {
+      "people": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "That August, Virginia Dare was born there. The *first* English child born in the Americas.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "settlement",
+     "camera": "in",
+     "args": {
+      "baby": true
+     }
+    },
+    {
+     "scene": "settlement",
+     "camera": "close",
+     "args": {
+      "baby": true,
+      "label": "VIRGINIA DARE"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Her grandfather, Governor John White, left for England that same month.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "settlement",
+     "camera": "left",
+     "args": {
+      "people": true,
+      "label": "JOHN WHITE\nGOVERNOR"
+     }
+    },
+    {
+     "scene": "coastmap",
+     "camera": "in",
+     "args": {
+      "route": "england"
+     }
+    }
+   ]
+  },
+  {
+   "say": "War with Spain kept him away. On a 1588 try, *pirates* stole his supplies.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sea",
+     "camera": "out",
+     "args": {
+      "x": 560
+     }
+    },
+    {
+     "scene": "hold",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "He made it back on 18 August, 1590. His granddaughter's *third* birthday.",
+   "speed": 0.96,
+   "pause": 0.3,
+   "shots": [
+    {
+     "scene": "logbook",
+     "camera": "in",
+     "args": {
+      "text": [
+       "18 August",
+       "1590",
+       "",
+       "Her 3rd birthday"
+      ]
+     }
+    },
+    {
+     "scene": "sea",
+     "camera": "in",
+     "args": {
+      "x": 600
+     }
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "He walked in. *Nobody* was there.",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "settlement",
+     "camera": "out"
+    }
+   ],
+   "ambience": "wind",
+   "cue": {
+    "sound": "steps",
+    "at": "walked"
+   },
+   "hush": true
+  },
+  {
+   "say": "No graves. No struggle. No sign of haste.",
+   "speed": 0.96,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "settlement",
+     "camera": "close"
+    },
+    {
+     "scene": "forest",
+     "camera": "left"
+    }
+   ]
+  },
+  {
+   "say": "The houses had been taken apart, not destroyed.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "settlement",
+     "camera": "right",
+     "args": {
+      "palisade": false
+     }
+    }
+   ]
+  },
+  {
+   "say": "Carved into a tree: C. R. O.",
+   "speed": 0.96,
+   "pause": 0.3,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "rise",
+     "args": {
+      "on": "tree"
+     }
+    }
+   ]
+  },
+  {
+   "say": "On the wooden palisade, the whole word. *Croatoan.*",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "in",
+     "args": {
+      "text": "CROATOAN"
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "The plan: if they moved, carve where they went.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "left",
+     "args": {
+      "text": "CROATOAN",
+      "done": true
+     }
+    },
+    {
+     "scene": "coastmap",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "If forced out, add a *cross.*",
+   "speed": 0.96,
+   "pause": 0.3,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "in",
+     "args": {
+      "text": "CROATOAN",
+      "done": true,
+      "cross": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "White found *no* cross.",
+   "speed": 0.86,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "close",
+     "args": {
+      "text": "CROATOAN",
+      "done": true,
+      "nocross": true,
+      "label": "NO CROSS"
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Croatoan was a nearby island, today's Hatteras. White set out, but a storm forced him back to England.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "coastmap",
+     "camera": "in",
+     "args": {
+      "route": "croatoan"
+     },
+     "ambience": "none"
+    },
+    {
+     "scene": "sea",
+     "camera": "in",
+     "args": {
+      "storm": true,
+      "x": 560
+     },
+     "shake": true,
+     "ambience": "storm"
+    },
+    {
+     "scene": "sea",
+     "camera": "out",
+     "args": {
+      "storm": true,
+      "x": 600,
+      "scale": 0.6
+     },
+     "ambience": "storm"
+    }
+   ]
+  },
+  {
+   "say": "So where did they *go?*",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "Theory *one:* they joined the Croatoan people. English-era objects turned up there, but none are proven theirs.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "theories",
+     "camera": "in",
+     "args": {
+      "items": [
+       "1. CROATOAN",
+       "2. INLAND"
+      ]
+     }
+    },
+    {
+     "scene": "coastmap",
+     "camera": "close",
+     "args": {
+      "route": "croatoan"
+     }
+    },
+    {
+     "scene": "settlement",
+     "camera": "left",
+     "args": {
+      "people": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Theory *two:* about fifty miles inland, where a patch on White's own map hides a fort-like symbol.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "coastmap",
+     "camera": "left",
+     "args": {
+      "route": "inland"
+     }
+    },
+    {
+     "scene": "coastmap",
+     "camera": "in",
+     "args": {
+      "patch": true,
+      "lift": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "But finds there may have come through trade.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "forest",
+     "camera": "in"
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "Nobody has ever *proven* what happened.",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "carving",
+     "camera": "out",
+     "args": {
+      "text": "CROATOAN",
+      "done": true
+     }
+    }
+   ],
+   "ambience": "wind",
+   "hush": true
+  },
+  {
+   "say": "If you were White, where would *you* search first? The island, or inland?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ],
+   "ambience": "none"
+  }
+ ],
+ "pace": 1.1,
+ "ambience": "wind",
+ "status": "draft",
+ "youtube_title": "The Colony That Vanished, Leaving One Word | Roanoke"
+}

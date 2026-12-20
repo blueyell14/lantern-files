@@ -12,7 +12,7 @@
    "done": true
   }
  },
- "caption": "1590: a governor returns to his colony. 110+ people gone. One word carved in wood. Where did they go? 👇",
+ "caption": "1590: a governor returns to his colony. 110+ people gone. One word carved in wood. Where did they go?",
  "hashtags": [
   "#roanoke",
   "#lostcolony",
@@ -33,7 +33,9 @@
   "https://home.nps.gov/fora/learn/historyculture/1587-the-lost-colony.htm",
   "https://www.dncr.nc.gov/blog/2016/08/18/origins-lost-colony-mystery",
   "https://www.nps.gov/fora/learn/historyculture/1590-voyage.htm",
-  "https://nps.gov/fora/learn/historyculture/major-theories-of-the-lost-colony.htm"
+  "https://nps.gov/fora/learn/historyculture/major-theories-of-the-lost-colony.htm",
+  "https://home.nps.gov/fora/forkids/voyage2.htm",
+  "https://www.nationalgeographic.com/magazine/article/lost-colony-roanoke-history-theories-croatoan"
  ],
  "lines": [
   {
@@ -205,7 +207,7 @@
    ]
   },
   {
-   "say": "The houses had been taken apart, not destroyed.",
+   "say": "The houses had been taken down.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -348,7 +350,7 @@
    "ambience": "none"
   },
   {
-   "say": "Theory *one:* they joined the Croatoan people. English-era objects turned up there, but none are proven theirs.",
+   "say": "Theory *one:* they went to Croatoan. Objects from that era turned up there, but none are proven theirs.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -451,6 +453,6 @@
  ],
  "pace": 1.1,
  "ambience": "wind",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "The Colony That Vanished, Leaving One Word | Roanoke"
 }

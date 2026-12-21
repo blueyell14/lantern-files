@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-21-mediterranean-dries-up.json
 category: what-if
 topic: What if the Mediterranean Sea dried up? (turn: it at least partly did, about six million years ago, and the ocean came back; label the modern-day scenes as imagined)
 hook: A ship lies on a white desert of salt, miles below the level of the sea.

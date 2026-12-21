@@ -1123,8 +1123,247 @@ def _inside(x, y, poly):
         if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: ok = not ok
     return ok
 
+# --- dried-up sea stories (what if the Mediterranean dried up) ---
+SALT = (226, 224, 214)
+SEA_BLUE = (34, 92, 128)
+
+def _tag(d, x, y, s, size=64, anchor="mm", fill=AMBER):
+    d.multiline_text((x, y), s, font=font(size), fill=fill, anchor=anchor, align="center", spacing=14,
+                     stroke_width=7, stroke_fill=INK)
+
+def saltbasin(a, rng):
+    """The dry sea floor: a white salt desert between the old shores. ship: a stranded ship; level: the old sea level
+    as a dashed line, with a depth arrow; bones: fish skeletons; lakes: brine pools; thick: a cut through the salt;
+    walker: a small figure with a lantern; flood: a wall of water on the horizon. label: big words at top."""
+    dusk = a.get("dusk")
+    bg = sky(((0, (18, 26, 52)), (.42, (120, 92, 104)), (.55, (226, 160, 112)), (1, (60, 50, 60))) if dusk else
+             ((0, (28, 62, 98)), (.4, (112, 146, 166)), (.55, (206, 206, 196)), (1, (90, 96, 104))), 181, .16)
+    d = ImageDraw.Draw(bg)
+    HZ = 1090
+    for col, pts in (((104, 92, 98), [(0, 760), (150, 780), (240, 900), (380, 940), (470, 1050), (640, HZ), (0, HZ)]),
+                     ((92, 80, 88), [(CW, 720), (1060, 760), (980, 890), (850, 930), (780, 1040), (600, HZ), (CW, HZ)])):
+        d.polygon(pts, fill=col)                                   # the old shores, now cliffs
+        for k in range(1, 4): d.line([(x, y + 34 * k) for x, y in pts[:-2] if y + 34 * k < HZ], fill=tuple(int(v * .8) for v in col), width=6)
+    ground = sky(((0, (238, 232, 216)), (.35, (206, 206, 202)), (1, (112, 122, 138))), 183, .1, (CW, CH - HZ))
+    bg.paste(ground, (0, HZ))
+    r = random.Random(185); rows = []
+    for j in range(9):                                             # cracked salt plates in perspective
+        y = HZ + 14 + 1000 * (j / 8) ** 1.9; w = 60 + 40 * j * 1.6
+        rows.append([(x + (j % 2) * w / 2 + r.uniform(-.16, .16) * w, y + r.uniform(-.1, .1) * w * .5) for x in np.arange(-w, CW + 2 * w, w)])
+    crack = (140, 142, 148)
+    for j, row in enumerate(rows):
+        d.line(row, fill=crack, width=2 + j // 2)
+        if j + 1 < len(rows):
+            for pt in row:
+                q = min(rows[j + 1], key=lambda s: abs(s[0] - 594 - (pt[0] - 594) * 1.25))
+                d.line([pt, q], fill=crack, width=2 + j // 2)
+    if a.get("lakes"):
+        for x, y, w, h in ((330, 1190, 230, 26), (850, 1260, 280, 40), (420, 1440, 330, 66)):
+            d.ellipse([x - w - 14, y - h - 8, x + w + 14, y + h + 8], fill=(246, 242, 230))
+            d.ellipse([x - w, y - h, x + w, y + h], fill=(56, 128, 140))
+            d.ellipse([x - w * .8, y - h * .8, x + w * .5, y + h * .1], fill=(96, 164, 168))
+    if a.get("bones"):
+        def fish(p):
+            c = (92, 86, 88, 255)
+            p.line([(150, 110), (520, 110)], c, 13)
+            p.poly([(30, 112), (110, 40), (170, 70), (170, 150), (110, 180)], c); p.oval((84, 82, 112, 110), SALT + (255,))
+            for i in range(7):
+                x, h = 205 + i * 42, 78 - i * 8
+                p.line([(x, 110), (x + 26, 110 - h)], c, 9); p.line([(x, 110), (x + 26, 110 + h)], c, 9)
+            p.poly([(505, 110), (600, 35), (572, 110), (600, 185)], c)
+        f = smooth((620, 220), fish)
+        for x, y, k, an in ((560, 1250, 1.25, 8), (240, 1130, .4, -12), (930, 1125, .45, 170)):
+            put(bg, f.resize((int(620 * k), int(220 * k)), Image.LANCZOS), x, y, an)
+    if a.get("thick"):
+        d.rectangle([0, 1130, CW, CH], fill=(236, 232, 220))
+        for k in range(9):
+            y = 1160 + k * 50
+            d.line([(x, y + 8 * math.sin(x / 90 + k * 1.7)) for x in range(0, CW + 30, 30)], fill=(188, 190, 192), width=7)
+        d.polygon([(0, 1600), (300, 1580), (700, 1610), (CW, 1585), (CW, CH), (0, CH)], fill=(74, 58, 52))
+    s = None
+    if a.get("ship"):
+        s = ship(sail=(150, 142, 132)).resize((900, 724), Image.LANCZOS).rotate(9, Image.BICUBIC, expand=True)
+        m = Image.new("L", bg.size, 0); ImageDraw.Draw(m).ellipse([170, 1215, 1080, 1345], fill=150)
+        bg.paste(Image.new("RGB", bg.size, (52, 58, 76)), (0, 0), m.filter(ImageFilter.GaussianBlur(16)))
+        put(bg, s, 610, 950)
+        d.polygon([(150, 1350), (240, 1290), (420, 1268), (640, 1262), (860, 1240), (1010, 1262), (1100, 1330)], fill=(224, 220, 208))
+    man = person("man").resize((120, 248), Image.LANCZOS)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("flood"):
+            top = HZ - 40 - 330 * p
+            pts = [(x, top + 26 * math.sin(x / 70 + t * 4) + 12 * math.sin(x / 23 - t * 6)) for x in range(0, CW + 24, 24)]
+            d.polygon(pts + [(CW, HZ + 50 + 60 * p), (0, HZ + 50 + 60 * p)], fill=(26, 74, 104))
+            d.line(pts, fill=(214, 230, 234), width=16, joint="curve")
+            for k in range(46):
+                x = (k * 97 + 20 * math.sin(t * 3 + k)) % CW; y = HZ + 45 + 60 * p + 18 * math.sin(t * 5 + k * 2)
+                g = 18 + k % 5 * 9; d.ellipse([x - g, y - g, x + g, y + g], fill=(212, 226, 230))
+        if a.get("walker"):
+            put(c, man, 230 + 90 * p, 1330 + 4 * math.sin(t * 6)); glow(c, 280 + 90 * p, 1350, 150, AMBER, 170)
+        if a.get("level"):
+            y0 = 640
+            for x in range(0, CW, 74): d.line([x, y0, x + 44, y0], fill=(150, 214, 236), width=10)
+            _tag(d, 594, y0 - 62, "OLD SEA LEVEL", 66, fill=(190, 230, 244))
+            y1 = y0 + 20 + (1210 - y0 - 20) * min(1, p * 1.8)
+            d.line([(594, y0 + 10), (594, y1)], fill=AMBER, width=13)
+            d.polygon([(594, y1 + 30), (560, y1 - 22), (628, y1 - 22)], fill=AMBER)
+            if p > .4: _tag(d, 830, 930, a["level"], 92)
+        if a.get("thick"):
+            d.line([(230, 1150), (230, 1570)], fill=AMBER, width=12)
+            for y, k in ((1140, 1), (1580, -1)): d.polygon([(230, y), (200, y + 40 * k), (260, y + 40 * k)], fill=AMBER)
+        if a.get("label") and p > .05: _tag(d, 594, 560, a["label"], 104)
+    return Shot(bg, draw, "dust", .12)
+
+_MED = [(172, 1008), (232, 960), (330, 925), (372, 845), (430, 790), (520, 765), (590, 785), (640, 880), (700, 950), (748, 1012),
+        (772, 955), (690, 835), (668, 780), (722, 798), (800, 915), (832, 1000), (872, 1042), (880, 940), (920, 888), (962, 925),
+        (952, 1000), (1010, 1032), (1090, 1018), (1112, 1060), (1096, 1165), (1000, 1192), (900, 1180), (800, 1192), (740, 1160),
+        (690, 1172), (640, 1112), (592, 1092), (586, 1010), (556, 985), (430, 1000), (300, 1022), (220, 1052), (172, 1036)]
+_ISLES = [[(655, 1015), (735, 1020), (722, 1058), (690, 1050)], [(548, 880), (580, 880), (578, 945), (552, 945)],
+          [(556, 830), (574, 826), (576, 868), (558, 868)], [(868, 1090), (950, 1092), (948, 1108), (870, 1106)],
+          [(1030, 1078), (1080, 1066), (1072, 1092), (1036, 1098)]]
+
+def medmap(a, rng):
+    """Map of the Mediterranean and its one gateway. closed: a bar drops across Gibraltar; dry: the blue turns to salt as
+    the shot runs (done: already dry); lakes: brine lakes remain; refill: water sweeps back in from the Atlantic.
+    label: big words at top."""
+    up = lambda pts: [(x, 1000 + (y - 1000) * 1.45) for x, y in pts]
+    bg = sky(((0, (150, 128, 92)), (1, (128, 104, 72))), 191, .22)
+    d = ImageDraw.Draw(bg)
+    d.polygon([(0, 0), (90, 0), (120, 520), (60, 760), (110, 930), (174, 1000), (174, 1052), (96, 1140), (40, 1400), (0, 1500)], fill=SEA_BLUE)
+    med, isles = up(_MED), [up(i) for i in _ISLES]
+    mask = Image.new("L", bg.size, 0); md = ImageDraw.Draw(mask)
+    md.polygon(med, fill=255)
+    for i in isles: md.polygon(i, fill=0)
+    blue = Image.new("RGB", bg.size, SEA_BLUE)
+    salt = sky(((0, (236, 232, 220)), (1, (214, 212, 204))), 193, .12)
+    wet = bg.copy(); wet.paste(blue, (0, 0), mask)
+    dry = bg.copy(); dry.paste(salt, (0, 0), mask)
+    if a.get("lakes"):
+        lk = Image.new("L", bg.size, 0); ld = ImageDraw.Draw(lk)
+        for x, y, w, h in ((470, 890, 52, 40), (640, 960, 30, 34), (800, 1160, 74, 40), (985, 1175, 66, 34)): ld.ellipse([x - w, y - h, x + w, y + h], fill=255)
+        dry.paste(Image.new("RGB", bg.size, (56, 128, 140)), (0, 0), ImageChops.multiply(lk, mask))
+    gx, gy = 172, 1032
+    tag = Image.new("RGBA", (260, 70), (0, 0, 0, 0))
+    ImageDraw.Draw(tag).text((130, 35), "ATLANTIC", font=font(44), fill=(200, 222, 232), anchor="mm"); tag = tag.rotate(90, expand=True)
+    for im in (wet, dry):
+        e = ImageDraw.Draw(im)
+        e.line(med + [med[0]], fill=(62, 46, 30), width=6)
+        for i in isles: e.line(i + [i[0]], fill=(62, 46, 30), width=5)
+        for x, y, s, z in ((330, 560, "EUROPE", 74), (520, 1420, "AFRICA", 74)):
+            e.text((x, y), s, font=font(z), fill=(52, 36, 24) if z > 50 else (200, 222, 232), anchor="mm")
+        put(im, tag, 78, 560)
+    far = 1000
+    def draw(c, t, p):
+        if a.get("dry"):
+            c.paste(wet, (0, 0)); q = 1 if a.get("done") else min(1, p * 1.25)
+            c.paste(dry, (0, 0), Image.new("L", c.size, int(255 * q)))
+        elif a.get("refill"):
+            c.paste(dry, (0, 0)); m = Image.new("L", c.size, 0); r = 40 + far * min(1, p * 1.15)
+            ImageDraw.Draw(m).ellipse([gx - r, gy - r, gx + r, gy + r], fill=255)
+            c.paste(wet, (0, 0), m.filter(ImageFilter.GaussianBlur(10)))
+        else: c.paste(wet, (0, 0))
+        d = ImageDraw.Draw(c)
+        if a.get("closed"):
+            q = min(1, p * 3) if not a.get("dry") else 1
+            d.line([(gx + 4, gy - 80), (gx + 4, gy - 80 + 160 * q)], fill=(170, 34, 26), width=26)
+        if a.get("gate") or a.get("closed"):
+            r = 104 + 10 * math.sin(t * 5)
+            d.ellipse([gx - r, gy - r, gx + r, gy + r], outline=AMBER, width=12)
+            _tag(d, 300, 1230, "GIBRALTAR", 62)
+        if a.get("label") and p > .05: _tag(d, 594, 420, a["label"], 104)
+    return Shot(bg, draw, "dust")
+
+def breach(a, rng):
+    """The gateway seen from inside the empty basin: high rock with the Atlantic behind it. Default: the water breaks
+    through as the shot runs. shut: the rock holds; open: already pouring; rise: the basin fills. label: words at top."""
+    bg = sky(((0, (12, 20, 38)), (.4, (74, 98, 118)), (.5, (150, 160, 158)), (1, (18, 24, 36))), 201, .28)
+    r = random.Random(203); streaks = [(r.uniform(-1, 1), r.random()) for _ in range(44)]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        o = 0 if a.get("shut") else 1 if a.get("open") or a.get("rise") else min(1, max(0, (p - .12) * 1.7))
+        d.rectangle([0, 790, CW, 1000], fill=(30, 78, 108))                        # the Atlantic, held high
+        for k in range(4): d.line([(x, 802 + k * 24 + 5 * math.sin(x / 60 + t * 2 + k)) for x in range(0, CW + 30, 30)], fill=(84, 134, 158), width=4)
+        d.polygon([(0, 1560), (CW, 1560), (CW, CH), (0, CH)], fill=(206, 206, 202))    # salt floor
+        sill = 900 + 60 * o; half = 60 + 130 * o
+        rock, edge = (58, 50, 54), (132, 116, 108)
+        d.polygon([(0, 960), (CW, 960), (CW, 1640), (0, 1640)], fill=(46, 40, 46))
+        if o:                                                                      # the fall
+            top, bot = 810, 1580
+            d.polygon([(594 - half, top), (594 + half, top), (594 + half * 1.5, bot), (594 - half * 1.5, bot)], fill=(70, 128, 154))
+            for k, (u, f0) in enumerate(streaks):
+                f = (t * 1.1 + f0) % 1
+                y0 = top + (bot - top) * f; y1 = min(bot, y0 + 170)
+                w = lambda y: half * (1 + .5 * (y - top) / (bot - top)) * .94
+                d.line([(594 + u * w(y0), y0), (594 + u * w(y1), y1)], fill=(206, 226, 232), width=7 + k % 4 * 3)
+        left = [(0, 640), (150, 660), (300, 760), (400, 850), (594 - half, sill - 20), (594 - half * 1.25, 1200), (594 - half * 1.6, 1600), (0, 1640)]
+        right = [(CW, 600), (1040, 640), (900, 750), (800, 850), (594 + half, sill - 20), (594 + half * 1.25, 1200), (594 + half * 1.6, 1600), (CW, 1640)]
+        if not o:
+            d.polygon([(500, 880), (700, 880), (760, 1640), (430, 1640)], fill=rock); d.line([(500, 884), (700, 884)], fill=edge, width=8)
+        for poly in (left, right):
+            d.polygon(poly, fill=rock); d.line(poly[:5], fill=edge, width=9, joint="curve")
+        q = random.Random(205)
+        for _ in range(34):
+            x, y = q.choice([q.randint(20, 340), q.randint(850, 1160)]), q.randint(860, 1540)
+            d.line([(x, y), (x + q.randint(-40, 40), y + q.randint(40, 120))], fill=(40, 34, 40), width=7)
+        if o:
+            lvl = 1580 - (460 * p if a.get("rise") else 0)
+            wet = [(x, lvl + 14 * math.sin(x / 80 + t * 3)) for x in range(0, CW + 30, 30)]
+            if a.get("rise") or a.get("open") or p > .5:
+                d.polygon(wet + [(CW, CH), (0, CH)], fill=(30, 84, 114)); d.line(wet, fill=(150, 196, 210), width=7)
+            for k in range(30):
+                s = (26 + k % 6 * 13) * o; x = 594 + (k * 61 % 520 - 260) * (.6 + .5 * o) + 12 * math.sin(t * 4 + k)
+                y = lvl - 6 + 22 * math.sin(t * 5 + k * 1.7); d.ellipse([x - s, y - s * .7, x + s, y + s * .7], fill=(214, 228, 232))
+            glow(c, 594, lvl - 60, 330, (214, 228, 232), 90 * o)
+        if a.get("label") and p > .05: _tag(d, 594, 470, a["label"], 104)
+    return Shot(bg, draw, "mist", .3)
+
+def gorge(a, rng):
+    """The Nile's lost canyon: layered walls, a thin river far below the sea-level line. depth: words on the arrow."""
+    bg = sky(((0, (40, 52, 84)), (.3, (190, 140, 104)), (.42, (236, 184, 124)), (1, (40, 28, 30))), 211, .18)
+    d = ImageDraw.Draw(bg)
+    TOP, BOT = 720, 1560
+    cols = [(150, 104, 72), (128, 86, 62), (108, 70, 54), (88, 56, 48), (68, 44, 42), (50, 34, 36)]
+    d.polygon([(0, TOP + 40), (420, TOP + 60), (594, TOP + 150), (770, TOP + 60), (CW, TOP + 40), (CW, CH), (0, CH)], fill=(166, 118, 92))   # hazy far wall
+    d.polygon([(0, TOP + 330), (520, TOP + 380), (670, TOP + 370), (CW, TOP + 330), (CW, CH), (0, CH)], fill=(124, 84, 72))
+    for k, col in enumerate(cols):                                 # stepped walls, darker with depth
+        y = TOP + k * (BOT - TOP) / 6; x = 270 + k * 46
+        for s in (1, -1):
+            e = lambda v: v if s == 1 else CW - v
+            d.polygon([(e(0), y), (e(x - 24), y), (e(x + 10), y + 140), (e(x + 10), CH), (e(0), CH)], fill=col)
+            d.line([(e(0), y), (e(x - 24), y)], fill=tuple(v + 34 for v in col), width=8)
+    d.polygon([(480, 1500), (708, 1500), (790, CH), (398, CH)], fill=(44, 110, 128))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        for k in range(9):
+            f = (k / 9 + t * .16) % 1; y = 1500 + 600 * f; w = 60 + 90 * f
+            d.line([(594 - w + 20 * math.sin(k * 3), y), (594 + w * .4, y + 6)], fill=(132, 188, 194), width=int(4 + 7 * f))
+        if a.get("depth"):
+            for x in range(0, CW, 74): d.line([x, TOP - 30, x + 44, TOP - 30], fill=(190, 230, 244), width=10)
+            _tag(d, 594, TOP - 92, "SEA LEVEL", 66, fill=(190, 230, 244))
+            y1 = TOP + (1440 - TOP) * min(1, p * 1.6)
+            d.line([(594, TOP - 20), (594, y1)], fill=AMBER, width=13); d.polygon([(594, y1 + 34), (558, y1 - 20), (630, y1 - 20)], fill=AMBER)
+            if p > .35: _tag(d, 594, 1000, a["depth"], 104)
+        else: _tag(d, 594, 560, "THE NILE", 104)
+    return Shot(bg, draw, "dust", .15)
+
+def shoreline(a, rng):
+    """A house on the coast while the ocean climbs. mark: words beside the rising arrow."""
+    bg = sky(DUSK, 221, .2); d = ImageDraw.Draw(bg)
+    d.polygon([(CW, 860), (980, 880), (800, 960), (620, 1120), (380, 1330), (200, 1560), (CW, 1700)], fill=(40, 34, 44))
+    d.line([(CW, 860), (980, 880), (800, 960), (620, 1120), (380, 1330), (200, 1560)], fill=(150, 100, 84), width=8)
+    d.rectangle([700, 850, 900, 1060], fill=(20, 18, 28)); d.polygon([(674, 854), (800, 740), (926, 854)], fill=(12, 11, 18))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        glow(c, 800, 940, 170, AMBER, 120); d.rectangle([770, 905, 830, 975], fill=(255, 190, 90))
+        lvl = 1400 - 380 * min(1, p * 1.15)
+        waves(c, t, lvl, .9)
+        d.line([(200, 1400), (200, lvl - 10)], fill=AMBER, width=13); d.polygon([(200, lvl - 50), (164, lvl + 4), (236, lvl + 4)], fill=AMBER)
+        _tag(d, 330, 860, a.get("mark", ""), 104)
+    return Shot(bg, draw, "mist", .3)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
                                   ringsky, ringworld, craters, echo, window,
-                                  settlement, carving, coastmap)}
+                                  settlement, carving, coastmap,
+                                  saltbasin, medmap, breach, gorge, shoreline)}

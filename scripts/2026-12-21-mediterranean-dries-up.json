@@ -1,0 +1,429 @@
+{
+ "topic": "What if the Mediterranean Sea dried up, and the ancient salt crisis and megaflood",
+ "category": "what-if",
+ "hook_type": "shocking number",
+ "hook_text": "THE SEA\nIS GONE",
+ "cover_title": "THE SEA\nDRIED UP",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "saltbasin",
+  "args": {
+   "ship": true
+  }
+ },
+ "caption": "What if the Mediterranean dried up? The ship is imagined. But a version of this really happened. Would you walk out there?",
+ "hashtags": [
+  "#whatif",
+  "#mediterranean",
+  "#earthhistory",
+  "#geology"
+ ],
+ "keywords": [
+  "what if the Mediterranean dried up",
+  "Messinian salinity crisis",
+  "Zanclean flood",
+  "Strait of Gibraltar",
+  "Earth history"
+ ],
+ "pinned_comment": "Scientists still debate how sudden the flood was. Two years, or a slow refill: which do you believe?",
+ "cta": "Comment your answer, and send this to the friend who'd walk out to the ship.",
+ "sources": [
+  "https://en.wikipedia.org/wiki/Messinian_salinity_crisis",
+  "https://en.wikipedia.org/wiki/Zanclean_flood",
+  "https://reporter.anu.edu.au/all-stories/study-reveals-salty-secrets-of-mediterranean-megaflood"
+ ],
+ "lines": [
+  {
+   "say": "*Two miles* below sea level. One ship. Zero water.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "in",
+     "args": {
+      "ship": true
+     }
+    },
+    {
+     "scene": "saltbasin",
+     "camera": "close",
+     "args": {
+      "ship": true
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "This is *imagined.* It's the Mediterranean, after its gateway to the Atlantic closes.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "left",
+     "args": {
+      "ship": true,
+      "label": "IMAGINED"
+     }
+    },
+    {
+     "scene": "medmap",
+     "camera": "in",
+     "args": {
+      "closed": true
+     },
+     "ambience": "none"
+    }
+   ]
+  },
+  {
+   "say": "That gateway is the Strait of Gibraltar. Without it, the sea would mostly *evaporate.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "breach",
+     "camera": "rise",
+     "args": {
+      "shut": true
+     }
+    },
+    {
+     "scene": "medmap",
+     "camera": "out",
+     "args": {
+      "dry": true,
+      "closed": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "It would take about a *thousand* years.",
+   "speed": 0.92,
+   "pause": 0.85,
+   "shots": [
+    {
+     "scene": "medmap",
+     "camera": "close",
+     "args": {
+      "dry": true,
+      "done": true,
+      "label": "1,000 YEARS"
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "What's left is *salt,* in a layer tens of meters thick.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "right",
+     "args": {
+      "dusk": true
+     }
+    },
+    {
+     "scene": "saltbasin",
+     "camera": "in",
+     "args": {
+      "thick": true,
+      "label": "SALT"
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "The bottom lies up to *three miles* below the old waves.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "rise",
+     "args": {
+      "level": "UP TO\n3 MILES"
+     }
+    },
+    {
+     "scene": "saltbasin",
+     "camera": "out",
+     "args": {
+      "walker": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "And the missing water? It raises the world's oceans by about *forty feet.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "medmap",
+     "camera": "left",
+     "args": {
+      "dry": true,
+      "done": true
+     }
+    },
+    {
+     "scene": "shoreline",
+     "camera": "in",
+     "args": {
+      "mark": "+40 FT"
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "Now the strange part. Something like this already *happened.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "out",
+     "args": {
+      "ship": true
+     }
+    },
+    {
+     "scene": "ringworld",
+     "camera": "in",
+     "args": {
+      "ancient": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "About *six million* years ago, that gateway closed. The sea partly dried up.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "breach",
+     "camera": "in",
+     "args": {
+      "shut": true,
+      "label": "6 MILLION\nYEARS AGO"
+     }
+    },
+    {
+     "scene": "medmap",
+     "camera": "in",
+     "args": {
+      "dry": true,
+      "closed": true,
+      "lakes": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "*Most* of the life in it died.",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "close",
+     "args": {
+      "bones": true,
+      "dusk": true
+     }
+    }
+   ],
+   "hush": true,
+   "ambience": "wind"
+  },
+  {
+   "say": "The Nile carved a canyon, about *eight thousand* feet below sea level, near today's Cairo.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "gorge",
+     "camera": "rise"
+    },
+    {
+     "scene": "gorge",
+     "camera": "in",
+     "args": {
+      "depth": "8,000 FT"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Did it dry out completely? Scientists don't agree. Salty *lakes* probably remained.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "left",
+     "args": {
+      "dusk": true
+     }
+    },
+    {
+     "scene": "saltbasin",
+     "camera": "in",
+     "args": {
+      "lakes": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Then, more than *five million* years ago, the Atlantic broke back *in.*",
+   "speed": 0.92,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "breach",
+     "camera": "out",
+     "args": {
+      "shut": true
+     }
+    },
+    {
+     "scene": "breach",
+     "camera": "in",
+     "shake": true
+    }
+   ],
+   "hush": true,
+   "ambience": "none"
+  },
+  {
+   "say": "In one estimate, *ninety percent* of the flood came within two years.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "medmap",
+     "camera": "right",
+     "args": {
+      "refill": true
+     }
+    },
+    {
+     "scene": "breach",
+     "camera": "close",
+     "args": {
+      "open": true,
+      "label": "90%"
+     }
+    }
+   ]
+  },
+  {
+   "say": "At times, the water may have climbed *thirty feet* a day.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "breach",
+     "camera": "rise",
+     "args": {
+      "rise": true,
+      "label": "30 FT A DAY"
+     }
+    },
+    {
+     "scene": "saltbasin",
+     "camera": "in",
+     "args": {
+      "flood": true
+     }
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "How sudden it really was is still *debated.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "theories",
+     "camera": "in",
+     "args": {
+      "items": [
+       "SUDDEN FLOOD?",
+       "SLOW REFILL?"
+      ]
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "But clearing out the extra salt took another *twenty-six thousand* years.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "medmap",
+     "camera": "out",
+     "args": {
+      "label": "26,000 YEARS"
+     }
+    },
+    {
+     "scene": "sea",
+     "camera": "right",
+     "args": {
+      "dusk": true,
+      "x": 600
+     }
+    }
+   ]
+  },
+  {
+   "say": "So picture that ship again. Would *you* walk out to it, knowing the ocean once came *back?*",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "saltbasin",
+     "camera": "out",
+     "args": {
+      "ship": true,
+      "walker": true,
+      "dusk": true
+     },
+     "ambience": "wind"
+    },
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ]
+  }
+ ],
+ "pace": 1.06,
+ "ambience": "wind",
+ "status": "draft",
+ "youtube_title": "What If the Mediterranean Dried Up? | It Partly Did Once"
+}

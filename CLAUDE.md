@@ -9,7 +9,8 @@ So "checked" means "post this publicly". Status "posted" marks a video already p
 Never edit another bot's files except to change a status as your steps say.
 
 ## Never
-- Use paid APIs, add keys, buy or sign up for anything, publish or post anything.
+- Use paid APIs, add keys, buy or sign up for anything, publish or post anything. (The owner set up the optional
+  ElevenLabs voice themselves; bots never touch its key, voice id or settings.)
 - Mark your own script checked: only the Fact-checker does that.
 - Invent facts, quotes or sources. Label theories and fiction. No gore, recent tragedies, living people or copied works.
 - Weaken a quality check to make a video pass.
@@ -43,3 +44,5 @@ Scenes: sea fogship deck family vanish cabin pantry hold davits pump logbook cha
 "youtube_title": under 70 characters, e.g. "The Ghost Ship With No One On Board | Mary Celeste".
 Caption: one or two short lines, 125 characters or fewer, ending in a question. 3-5 hashtags. Per-shot "sfx" lists are retired and fail the check.
 "pace" speeds or slows the whole narration (1.0 to 1.12).
+Optional "direction" on a line: ElevenLabs audio tags for the delivery, e.g. "[whispers]", "[slowly] [sad]",
+"[curious]". Only on the 3-5 lines that need it (hook, reveals, ending). Tags only, never words; the free Kokoro voice ignores it.

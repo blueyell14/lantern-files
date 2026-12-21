@@ -88,7 +88,7 @@ def align(voice, sr, words):
     try:
         _decoder.set_align_text(" ".join(tokens))
         _decoder.start_utt(); _decoder.process_raw(pcm, full_utt=True); _decoder.end_utt()
-        segs = [s for s in _decoder.seg() if not s.word.startswith(("<", "["))]
+        segs = [s for s in (_decoder.seg() or []) if not s.word.startswith(("<", "["))]
     except RuntimeError:
         return None
     if len(segs) != len(tokens): return None

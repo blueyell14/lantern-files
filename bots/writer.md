@@ -19,7 +19,8 @@ Runs every day, early morning. Job: turn the oldest brief into one script.
      hook_text (on screen for the first 2.4 s): 2-4 words per line that add to the spoken line, not repeat it word for word.
      Fiction and what-ifs still say they are fiction in the caption and within the first few lines, just not in line 1.
    - Use only facts listed in the brief (history). Label theories as theories. Mark fiction as fiction in the caption.
-   - A shot-by-shot storyboard from the scene list, and a sound plan (ambience, at most one cue per three lines, 3-4 hush beats).
+   - A shot-by-shot storyboard from the scene list, and a sound plan (ambience, at most one cue per three lines, 3-4 hush beats),
+     plus an optional "direction" (audio tags like "[whispers]") on the 3-5 lines that need a special delivery.
    - Caption 125 characters or fewer, 3-5 hashtags, pinned comment, call to action, keywords, sources, youtube_title.
    - Before step 4, run the quick self-check at the end of disney-principles.md and tighten the script.
 4. Run: pip install -r requirements.txt && python render.py --check scripts/<your file>. Fix every error.

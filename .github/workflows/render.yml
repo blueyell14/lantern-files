@@ -54,11 +54,22 @@ jobs:
           base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
           curl -fL --retry 3 -o models/kokoro-v1.0.onnx $base/kokoro-v1.0.onnx
           curl -fL --retry 3 -o models/voices-v1.0.bin $base/voices-v1.0.bin
+      - uses: actions/cache@v4
+        if: steps.plan.outputs.need == 'true'
+        with:
+          path: voice_cache
+          key: elevenlabs-${{ github.run_id }}
+          restore-keys: elevenlabs-
       - name: Render, quality-check and save drafts
         if: steps.plan.outputs.need == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE: ${{ inputs.force }}
+          # optional premium voice; without these the free Kokoro voice is used
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL: ${{ vars.ELEVENLABS_MODEL }}
+          ELEVENLABS_STABILITY: ${{ vars.ELEVENLABS_STABILITY }}
         run: bash release.sh
       - name: Schedule approved videos on Buffer
         if: ${{ !cancelled() }}

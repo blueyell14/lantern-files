@@ -246,7 +246,7 @@
     }
    ],
    "hush": true,
-   "ambience": "wind"
+   "ambience": "none"
   },
   {
    "say": "The Nile carved a canyon, about *eight thousand* feet below sea level, near today's Cairo.",
@@ -301,8 +301,7 @@
     },
     {
      "scene": "breach",
-     "camera": "in",
-     "shake": true
+     "camera": "in"
     }
    ],
    "hush": true,
@@ -351,7 +350,7 @@
      }
     }
    ],
-   "ambience": "sea"
+   "ambience": "none"
   },
   {
    "say": "How sudden it really was is still *debated.*",
@@ -424,6 +423,6 @@
  ],
  "pace": 1.06,
  "ambience": "wind",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "What If the Mediterranean Dried Up? | It Partly Did Once"
 }

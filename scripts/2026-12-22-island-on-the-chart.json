@@ -1,0 +1,451 @@
+{
+ "topic": "Original scary story: a mapmaker finds an island she never drew creeping toward her town on the chart",
+ "category": "original scary story",
+ "hook_type": "ending first",
+ "hook_text": "ERASED FROM\nTHE MAP",
+ "cover_title": "THE ISLAND\nNOBODY DREW",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "harborchart",
+  "args": {
+   "island": 1,
+   "wet": true
+  }
+ },
+ "caption": "Original fiction: an island she never drew crept closer on her map every morning. Is your town still on yours?",
+ "hashtags": [
+  "#scarystories",
+  "#horrorstory",
+  "#creepy",
+  "#shortstory"
+ ],
+ "keywords": [
+  "original scary story",
+  "haunted map story",
+  "creepy island story",
+  "short horror story",
+  "animated horror"
+ ],
+ "pinned_comment": "This one is original fiction. So where did the town go, and what came ashore in its place?",
+ "cta": "Comment your answer, and send this to the friend who still reads paper maps.",
+ "sources": [
+  "original fiction"
+ ],
+ "lines": [
+  {
+   "say": "By the last morning, her whole town was *gone.*",
+   "speed": 0.93,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "harbor",
+     "camera": "in",
+     "args": {
+      "gone": true,
+      "dawn": true
+     }
+    }
+   ],
+   "ambience": "sea",
+   "direction": "[slowly]"
+  },
+  {
+   "say": "Even from her own map. This is a made-up story, and it starts with one *island.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "right",
+     "args": {
+      "fade": true
+     }
+    },
+    {
+     "scene": "harborchart",
+     "camera": "close",
+     "args": {
+      "island": 3,
+      "ink": true,
+      "label": "FICTION"
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "Maren drew the harbor charts for a small fishing town.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "mapdesk",
+     "camera": "in"
+    },
+    {
+     "scene": "harbor",
+     "camera": "right",
+     "args": {
+      "boats": true
+     },
+     "ambience": "sea"
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "One morning, she found a new island inked on her chart. In a hand that wasn't *hers.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "in",
+     "args": {
+      "island": 3,
+      "ink": true
+     }
+    },
+    {
+     "scene": "harborchart",
+     "camera": "close",
+     "args": {
+      "island": 3,
+      "wet": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "Out at sea, three miles past the harbor.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "left",
+     "args": {
+      "island": 3,
+      "label": "3 MILES"
+     }
+    }
+   ]
+  },
+  {
+   "say": "The next morning, it was *closer.*",
+   "speed": 0.92,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "close",
+     "args": {
+      "creep": [
+       3,
+       2
+      ],
+      "wet": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Two miles. Then one. The ink looked fresh every dawn.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "right",
+     "args": {
+      "island": 2,
+      "label": "2 MILES"
+     }
+    },
+    {
+     "scene": "harborchart",
+     "camera": "in",
+     "args": {
+      "creep": [
+       2,
+       1
+      ],
+      "wet": true,
+      "label": "1 MILE"
+     }
+    }
+   ]
+  },
+  {
+   "say": "So the fishermen rowed out to the spot.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "out",
+     "args": {
+      "island": 1,
+      "boat": true
+     }
+    },
+    {
+     "scene": "isle",
+     "camera": "right",
+     "args": {
+      "boat": true,
+      "dawn": true
+     },
+     "ambience": "sea"
+    }
+   ],
+   "cue": {
+    "sound": "creak",
+    "at": "rowed"
+   }
+  },
+  {
+   "say": "They found nothing. Only open *water.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "isle",
+     "camera": "out",
+     "args": {
+      "boat": true,
+      "dawn": true
+     }
+    }
+   ],
+   "ambience": "sea",
+   "hush": true
+  },
+  {
+   "say": "But on the map, the island kept coming. Now it touched the harbor *mouth.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "in",
+     "args": {
+      "creep": [
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "scene": "harborchart",
+     "camera": "close",
+     "args": {
+      "island": 0,
+      "wet": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "Maren scraped it off with a knife. By dawn, it was inked back on.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "mapdesk",
+     "camera": "close",
+     "args": {
+      "knife": true
+     },
+     "ambience": "interior"
+    },
+    {
+     "scene": "harborchart",
+     "camera": "in",
+     "args": {
+      "island": 0,
+      "ink": true,
+      "wet": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "That night, she sat up by the lamp, watching the chart.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "mapdesk",
+     "camera": "in"
+    },
+    {
+     "scene": "harborchart",
+     "camera": "out",
+     "args": {
+      "island": 0,
+      "lamp": true
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "Near dawn, she blinked. And the island was *gone.*",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "mapdesk",
+     "camera": "in",
+     "args": {
+      "dawn": true
+     }
+    },
+    {
+     "scene": "harborchart",
+     "camera": "close",
+     "args": {
+      "island": 0,
+      "erase": true,
+      "lamp": true
+     }
+    }
+   ],
+   "ambience": "none",
+   "hush": true,
+   "direction": "[whispers]"
+  },
+  {
+   "say": "So was the coast. So was the town. Just blank paper, and *open sea.*",
+   "speed": 0.9,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "harborchart",
+     "camera": "in",
+     "args": {
+      "fade": true
+     }
+    },
+    {
+     "scene": "harbor",
+     "camera": "out",
+     "args": {
+      "gone": true,
+      "dawn": true
+     },
+     "ambience": "sea"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "At that same hour, far out at sea, a ship's captain wrote in his log:",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sea",
+     "camera": "right",
+     "args": {
+      "x": 600
+     }
+    },
+    {
+     "scene": "logbook",
+     "camera": "in",
+     "args": {
+      "text": [
+       "Ship's log",
+       "",
+       "New island.",
+       "Not on any chart."
+      ]
+     },
+     "ambience": "interior"
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "New island. Not on any chart. Lights in every *window.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "logbook",
+     "camera": "close",
+     "args": {
+      "text": [
+       "Ship's log",
+       "",
+       "New island.",
+       "Not on any chart.",
+       "Lights in",
+       "every window."
+      ]
+     }
+    },
+    {
+     "scene": "isle",
+     "camera": "in",
+     "args": {
+      "lights": true
+     },
+     "ambience": "sea"
+    }
+   ],
+   "ambience": "interior",
+   "hush": true,
+   "direction": "[slowly]"
+  },
+  {
+   "say": "Maybe the island was never moving. Maybe it was trading *places.*",
+   "speed": 0.95,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "So tonight, find your town on a map. Is it still *there?*",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "isle",
+     "camera": "out",
+     "args": {
+      "lights": true
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    }
+   ],
+   "direction": "[whispers]"
+  }
+ ],
+ "pace": 1.04,
+ "ambience": "sea",
+ "status": "draft",
+ "youtube_title": "The Island That Crept Closer Every Morning | Scary Story"
+}

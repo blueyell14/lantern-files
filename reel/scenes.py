@@ -1361,9 +1361,181 @@ def shoreline(a, rng):
         _tag(d, 330, 860, a.get("mark", ""), 104)
     return Shot(bg, draw, "mist", .3)
 
+# --- the island nobody drew (original scary story) ---
+PAPER, INKC, LANDC = (214, 194, 150), (36, 24, 18), (150, 128, 88)
+ISLE_Y = 960
+
+def _isle_x(miles):
+    return 470 + miles * 180            # 3 miles out at x=1010, 0 = at the harbor mouth
+
+@lru_cache(None)
+def _ink_island(wet=False):
+    def f(p):
+        pts = [(20, 70), (60, 30), (120, 22), (170, 40), (210, 34), (240, 70), (226, 112), (180, 132), (120, 124),
+               (70, 138), (30, 116)]
+        p.poly(pts, INKC + (255,))
+        for x in range(50, 220, 26): p.line([(x, 46), (x - 22, 120)], (70, 50, 38, 255), 4)
+        p.line(pts + [pts[0]], (20, 12, 10, 255), 6)
+        if wet: p.oval((150, 46, 196, 66), (120, 110, 100, 200))
+    return smooth((260, 160), f)
+
+def _paper(seed, coast=True):
+    bg = Image.new("RGB", (CW, CH), INK); planks(bg, CH, (48, 30, 22), seed, vertical=True)
+    sheet = sky(((0, (222, 202, 158)), (1, (196, 172, 128))), seed, .16, size=(1060, 1500))
+    d = ImageDraw.Draw(sheet)
+    for x in range(0, 1060, 150): d.line([x, 0, x, 1500], fill=(176, 152, 112), width=3)
+    for y in range(0, 1500, 150): d.line([0, y, 1060, y], fill=(176, 152, 112), width=3)
+    ox, oy = 64, 300
+    if coast:
+        shore = [(0, 0), (250, 0), (300, 160), (240, 330), (330, 520), (380, 610), (300, 700), (360, 860), (280, 1060),
+                 (330, 1260), (260, 1500), (0, 1500)]
+        d.polygon(shore, fill=LANDC); d.line(shore[1:-1], fill=INKC, width=7)
+        d.arc([300, 560, 460, 760], 250, 20, fill=INKC, width=9)       # breakwater, mouth to the east
+        for i, (x, y) in enumerate(((130, 560), (190, 610), (110, 660), (210, 690), (150, 740), (90, 610), (230, 560))):
+            d.rectangle([x - 18, y - 14, x + 18, y + 14], fill=INKC); d.polygon([(x - 24, y - 12), (x, y - 34), (x + 24, y - 12)], fill=INKC)
+        d.text((150, 840), "THE TOWN", font=font(46), fill=INKC, anchor="mm")
+    d.text((760, 1320), "OPEN SEA", font=font(54), fill=(120, 96, 66), anchor="mm")
+    cx, cy = 860, 260
+    for i in range(8):
+        an = i * math.pi / 4; r = 100 if i % 2 == 0 else 50
+        d.line([cx, cy, cx + r * math.cos(an), cy + r * math.sin(an)], fill=(110, 76, 52), width=8)
+    bg.paste(sheet, (ox, oy))
+    return bg
+
+def harborchart(a, rng):
+    """Maren's harbor chart on her desk. island: miles out (3..0) of the inked island; creep: [from, to] slides it
+    during the shot; ink: it draws itself in; wet: fresh-ink shine; scrape: a knife scrapes it away; erase: it fades out;
+    fade: the coast and town fade off the paper; blank: no coast at all; boat: a dotted route out to the island;
+    lamp: a candle beside the chart; label: words over the map."""
+    full, empty = _paper(171), _paper(171, coast=False)
+    bg = empty if a.get("blank") else full
+    isl, wisl = _ink_island(), _ink_island(True)
+    knife = smooth((420, 60), lambda p: (p.rect((0, 18, 140, 42), (60, 40, 30, 255), 8),
+                                          p.poly([(140, 14), (410, 26), (400, 34), (140, 46)], (200, 206, 214, 255))))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("fade"):
+            q = min(1, max(0, (p - .1) * 1.6))
+            c.paste(Image.blend(full, empty, q).crop((0, 0, CW, CH)), (0, 0))
+            d = ImageDraw.Draw(c)
+        miles = a.get("island")
+        if a.get("creep"):
+            m0, m1 = a["creep"]; e = min(1, p * 1.3); e = e * e * (3 - 2 * e); miles = m0 + (m1 - m0) * e
+        if miles is not None:
+            x = _isle_x(miles); sp = wisl if a.get("wet") else isl
+            alpha = 1.0
+            if a.get("ink"): alpha = min(1, .1 + p * 1.6)
+            if a.get("erase"): alpha = 1 - min(1, max(0, (p - .3) * 2.2))
+            if a.get("scrape"): alpha = 1 - min(1, p * 1.3) * .85
+            if alpha > 0:
+                s2 = sp.copy(); s2.putalpha(sp.getchannel("A").point(lambda v: int(v * alpha)))
+                if a.get("ink") and p < .6:
+                    w = int(s2.width * min(1, .2 + p * 1.6)); s2 = s2.crop((0, 0, w, s2.height)); put(c, s2, x - (sp.width - w) / 2, ISLE_Y)
+                else: put(c, s2, x, ISLE_Y)
+            if a.get("wet"): glow(c, x + 40, ISLE_Y - 30, 60, (255, 250, 230), 70)
+            if a.get("scrape"):
+                r = random.Random(5)
+                for k in range(int(min(1, p * 1.3) * 18)):
+                    yy = ISLE_Y - 60 + r.randint(0, 120); xx = x - 110 + r.randint(0, 60)
+                    d.line([(xx, yy), (xx + 160, yy - 20)], fill=(236, 224, 196), width=5)
+                put(c, knife, x + 60 - 120 * math.sin(p * 9) * .5, ISLE_Y - 10 + 40 * math.sin(p * 4), -12)
+        if a.get("boat") and miles is not None:
+            sx, ex = 450, _isle_x(miles) - 60; end = min(1, p * 1.4)
+            for k in range(int(end * 14)):
+                x0 = sx + (ex - sx) * k / 14; d.line([x0, 1060, x0 + (ex - sx) / 28, 1060], fill=(140, 30, 26), width=10)
+            bx = sx + (ex - sx) * end
+            d.polygon([(bx - 34, 1030), (bx + 34, 1030), (bx + 22, 1052), (bx - 22, 1052)], fill=(140, 30, 26))
+        if a.get("lamp"): candle(c, 1040, 1700, t)
+        if a.get("label") and p > .08: _tag(d, 594, 560, a["label"], 104)
+    return Shot(bg, draw, "dust")
+
+def _townline(d, x0, base, col, lit=None, alpha=255):
+    r = random.Random(9)
+    for i in range(9):
+        x = x0 + i * 74; h = r.randint(90, 170); y = base - (i % 3) * 30
+        d.rectangle([x, y - h, x + 64, y], fill=col); d.polygon([(x - 8, y - h + 2), (x + 32, y - h - 50), (x + 72, y - h + 2)], fill=col)
+        if lit and i % 2 == 0: d.rectangle([x + 20, y - h + 30, x + 42, y - h + 60], fill=lit)
+    d.rectangle([x0 + 300, base - 330, x0 + 350, base - 60], fill=col)          # church tower
+    d.polygon([(x0 + 290, base - 330), (x0 + 325, base - 420), (x0 + 360, base - 330)], fill=col)
+
+def harbor(a, rng):
+    """The fishing town from the water's edge. gone: the town and its hill fade away, leaving open sea; dawn: early light;
+    boats: small rowboats tied at the pier."""
+    stops = DUSK if a.get("dawn") else NIGHT
+    sea_only = sky(stops, 181, .2)
+    town = sea_only.copy(); d = ImageDraw.Draw(town)
+    d.polygon([(0, 760), (420, 820), (760, 960), (900, 1080), (0, 1080)], fill=(14, 16, 26))
+    _townline(d, 40, 900, (14, 16, 26), (255, 190, 90))
+    d.rectangle([600, 1040, 1000, 1062], fill=(40, 30, 26))
+    for x in range(620, 1000, 90): d.rectangle([x, 1040, x + 14, 1120], fill=(30, 22, 20))
+    boat = smooth((200, 70), lambda p: p.poly([(0, 10), (200, 10), (160, 66), (40, 66)], (20, 16, 18, 255)))
+    def draw(c, t, p):
+        if a.get("gone"):
+            q = min(1, max(0, (p - .15) * 1.6)); c.paste(Image.blend(town, sea_only, q), (0, 0))
+        else:
+            c.paste(town, (0, 0))
+            for x, y in ((380, 820), (230, 760), (530, 840)): glow(c, x, y, 120, AMBER, 50)
+        if a.get("boats") and not a.get("gone"):
+            for i, x in enumerate((700, 880)): put(c, boat, x, 1110 + 8 * math.sin(t * 1.6 + i), 2 * math.sin(t + i))
+        waves(c, t, 1080, .8)
+    return Shot(bg=town if not a.get("gone") else sea_only, draw=draw, particles="mist", fog=a.get("fog", .45))
+
+def isle(a, rng):
+    """Out on the water. boat: a rowboat with two fishermen; island: an island on the horizon; lights: its windows lit
+    (the town, far out at sea); dawn: grey early light."""
+    bg = sky(DUSK if a.get("dawn") else NIGHT, 191, .2)
+    if not a.get("dawn"): moon(bg, 880, 420, 56)
+    d = ImageDraw.Draw(bg)
+    if a.get("island") or a.get("lights"):
+        d.polygon([(250, 1000), (380, 900), (560, 870), (760, 900), (900, 1000)], fill=(10, 12, 22))
+        _townline(d, 300, 960, (10, 12, 22), (255, 196, 100) if a.get("lights") else None)
+    def art(p):
+        p.poly([(10, 140), (330, 140), (280, 210), (60, 210)], (24, 18, 18, 255))
+        for x in (110, 230):
+            p.oval((x - 24, 30, x + 24, 78), (10, 12, 20, 255)); p.poly([(x - 40, 142), (x, 70), (x + 40, 142)], (10, 12, 20, 255))
+        p.line([(150, 120), (330, 200)], (110, 84, 60, 255), 8)
+    rowboat = rim(smooth((340, 220), art), (190, 170, 160) if a.get("dawn") else (150, 190, 215))
+    def draw(c, t, p):
+        if a.get("lights"):
+            for x in (330, 480, 630, 780): glow(c, x, 880, 90, AMBER, 70)
+        waves(c, t, 1000, .7)
+        if a.get("boat"): put(c, rowboat, 560 + 40 * p, 1230 + 14 * math.sin(t * 1.8), 3 * math.sin(t * 1.5))
+        waves(c, t + 2, 1330, .9)
+    return Shot(bg, draw, "mist", a.get("fog", .7 if a.get("dawn") else .4))
+
+def mapdesk(a, rng):
+    """Maren's room: a window over the harbor, her desk with the chart, a candle. dawn: grey light in the window;
+    knife: a blade in her hand; empty: she is not there."""
+    bg = _room(201, (46, 34, 30))
+    d = ImageDraw.Draw(bg)
+    wx0, wy0, wx1, wy1 = 300, 380, 890, 980
+    out = sky(DUSK if a.get("dawn") else NIGHT, 203, .2, size=(wx1 - wx0, wy1 - wy0))
+    if not a.get("dawn"): moon(out, 430, 150, 44)
+    od = ImageDraw.Draw(out)
+    od.rectangle([0, 400, out.width, out.height], fill=(16, 36, 56))
+    for y in range(420, out.height, 40): od.line([0, y, out.width, y], fill=(34, 62, 86), width=3)
+    bg.paste(out, (wx0, wy0))
+    frame = (70, 50, 40)
+    d.rectangle([wx0 - 26, wy0 - 26, wx1 + 26, wy1 + 26], outline=frame, width=26)
+    d.line([(595, wy0), (595, wy1)], fill=frame, width=16); d.line([(wx0, 680), (wx1, 680)], fill=frame, width=16)
+    d.rectangle([60, 1220, 1130, 1300], fill=(86, 56, 38)); d.rectangle([90, 1300, 140, 1700], fill=(60, 40, 28))
+    d.rectangle([1050, 1300, 1100, 1700], fill=(60, 40, 28))
+    d.polygon([(380, 1150), (1000, 1150), (1060, 1240), (320, 1240)], fill=PAPER)
+    d.polygon([(380, 1150), (470, 1150), (450, 1240), (320, 1240)], fill=LANDC)
+    d.ellipse([560, 1180, 640, 1214], fill=INKC)
+    her = person("woman", light=AMBER).resize((300, 620), Image.LANCZOS)
+    def draw(c, t, p):
+        if not a.get("empty"): put(c, her, 230, 1180 + 3 * math.sin(t * 1.1))
+        if a.get("knife"):
+            dd = ImageDraw.Draw(c); x = 330 + 30 * math.sin(t * 6)
+            dd.line([(x, 1110), (x + 150, 1160)], fill=(210, 216, 224), width=10); glow(c, x + 120, 1150, 40, (255, 255, 255), 120)
+        candle(c, 900, 1080, t)
+    return Shot(bg, draw, "dust", .1)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
                                   ringsky, ringworld, craters, echo, window,
                                   settlement, carving, coastmap,
-                                  saltbasin, medmap, breach, gorge, shoreline)}
+                                  saltbasin, medmap, breach, gorge, shoreline,
+                                  harborchart, harbor, isle, mapdesk)}

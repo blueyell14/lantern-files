@@ -340,38 +340,6 @@ def render_art_video(stem, data, shots, words, work):
     for p in procs: p.join()
     if any(p.exitcode for p in procs): raise RuntimeError("a shot failed to render (see the error above)")
     probe = Image.new("RGB", (W, H))
-    for g in groups: draw_caption(probe, g, g[0][0] + .2, stats)
-    return segments, stats, groups
-
-def render_art_video(stem, data, shots, words, work):
-    """The engraving look: stills with push-ins, hard cuts, coloured pop-in captions, dark end card."""
-    groups, stats = L.group_words(words), {"max_caption": 0}
-    cards = {i for i, line in enumerate(data["lines"]) if line.get("card")}
-    segments, frame0 = [], 0
-    hook_end = max(2.4, min(3.2, next(w[0] for w in words if w[4] == 1)))
-    for k, spec in enumerate(shots):
-        f1 = round(spec["end"] * FPS); n = f1 - frame0
-        seg = work / f"shot{k:03}.mp4"; segments.append(seg)
-        if not seg.exists():
-            shot, tmp = L.ArtShot(L.art_file(ROOT, stem, spec["img"]), dict(spec, carve=data["art"][spec["img"]].get("carve"))), work / f"tmp{k:03}.mp4"
-            card = spec["line"] in cards; vig = L.vignette(card)
-            ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "eq=contrast=1.05:saturation=1.06,noise=alls=5:allf=t",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-maxrate", "11M", "-bufsize", "20M",
-                "-pix_fmt", "yuv420p", "-g", "60", str(tmp)], stdin=subprocess.PIPE)
-            for i in range(n):
-                t = (frame0 + i) / FPS
-                img = ImageChops.multiply(shot.frame(i / max(1, n - 1)), vig)
-                if t < hook_end: L.hook(img, data["hook_text"], t)
-                live = [g for j, g in enumerate(groups) if g[0][0] - .05 <= t < (groups[j + 1][0][0] - .05
-                        if j + 1 < len(groups) and groups[j + 1][0][0] - g[-1][1] < .6 else g[-1][1] + (2 if j + 1 == len(groups) else .35))]
-                if live: L.caption(img, live[0], t, stats, live[0][0][4] in cards)
-                ff.stdin.write(img.tobytes())
-            ff.stdin.close()
-            if ff.wait(): raise RuntimeError(f"ffmpeg failed on shot {k}")
-            tmp.rename(seg)
-        frame0 = f1
-    probe = Image.new("RGB", (W, H))
     for g in groups: L.caption(probe, g, g[0][0] + .4, stats, g[0][4] in cards)
     return segments, stats, groups
 

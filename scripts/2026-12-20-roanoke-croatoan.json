@@ -2,15 +2,11 @@
  "topic": "The Lost Colony of Roanoke and the word CROATOAN carved at the empty settlement, 1590",
  "category": "historical mystery",
  "hook_type": "you are there",
- "hook_text": "THE LOST\nCOLONY",
+ "hook_text": "ONE WORD\nLEFT BEHIND",
  "cover_title": "ONE WORD\nLEFT",
  "voice": "bm_george",
  "cover": {
-  "scene": "carving",
-  "args": {
-   "text": "CROATOAN",
-   "done": true
-  }
+  "img": "empty_fort"
  },
  "caption": "1590: a governor returns to his colony. 110+ people gone. One word carved in wood. Where did they go?",
  "hashtags": [
@@ -39,420 +35,301 @@
  ],
  "lines": [
   {
-   "say": "You sail back. Everyone's *gone.* One carved word remains.",
+   "say": "You sail back. Everyone's ~gone.~",
    "speed": 0.95,
-   "pause": 0.35,
+   "pause": 0.3,
    "shots": [
     {
-     "scene": "carving",
-     "camera": "close",
-     "args": {
-      "text": "CROATOAN",
-      "done": true
-     }
+     "img": "rowboat",
+     "camera": "in"
     },
     {
-     "scene": "settlement",
-     "camera": "out"
+     "img": "empty_fort",
+     "camera": "in"
     }
    ],
    "ambience": "wind"
   },
   {
-   "say": "In *1587,* more than a hundred and ten men, women and children settled here, in today's North Carolina.",
+   "say": "In *1587,* more than *110* people settled here, in today's North Carolina.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
     {
-     "scene": "sea",
-     "camera": "right",
-     "args": {
-      "dusk": true,
-      "x": 640
-     }
+     "img": "ships",
+     "camera": "left"
     },
     {
-     "scene": "coastmap",
+     "img": "settlers",
      "camera": "in"
     },
     {
-     "scene": "settlement",
-     "camera": "rise",
-     "args": {
-      "people": true
-     }
+     "img": "village",
+     "camera": "in"
     }
    ],
    "ambience": "none"
   },
   {
-   "say": "That August, Virginia Dare was born there. The *first* English child born in the Americas.",
+   "say": "Their governor, John White, left for England.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
     {
-     "scene": "settlement",
-     "camera": "in",
-     "args": {
-      "baby": true
-     }
-    },
-    {
-     "scene": "settlement",
-     "camera": "close",
-     "args": {
-      "baby": true,
-      "label": "VIRGINIA DARE"
-     }
-    }
-   ]
-  },
-  {
-   "say": "Her grandfather, Governor John White, left for England that same month.",
-   "speed": 0.98,
-   "pause": 0.25,
-   "shots": [
-    {
-     "scene": "settlement",
-     "camera": "left",
-     "args": {
-      "people": true,
-      "label": "JOHN WHITE\nGOVERNOR"
-     }
-    },
-    {
-     "scene": "coastmap",
-     "camera": "in",
-     "args": {
-      "route": "england"
-     }
-    }
-   ]
-  },
-  {
-   "say": "War with Spain kept him away. On a 1588 try, *pirates* stole his supplies.",
-   "speed": 0.98,
-   "pause": 0.25,
-   "shots": [
-    {
-     "scene": "sea",
-     "camera": "out",
-     "args": {
-      "x": 560
-     }
-    },
-    {
-     "scene": "hold",
-     "camera": "close"
-    }
-   ]
-  },
-  {
-   "say": "He made it back on 18 August, 1590. His granddaughter's *third* birthday.",
-   "speed": 0.96,
-   "pause": 0.3,
-   "shots": [
-    {
-     "scene": "logbook",
-     "camera": "in",
-     "args": {
-      "text": [
-       "18 August",
-       "1590",
-       "",
-       "Her 3rd birthday"
-      ]
-     }
-    },
-    {
-     "scene": "sea",
-     "camera": "in",
-     "args": {
-      "x": 600
-     }
+     "img": "governor",
+     "camera": "in"
     }
    ],
    "ambience": "sea"
   },
   {
-   "say": "He walked in. *Nobody* was there.",
-   "speed": 0.88,
+   "say": "Then ~war~ with Spain kept him away. For *three* years.",
+   "speed": 0.98,
+   "pause": 0.3,
+   "shots": [
+    {
+     "img": "battle",
+     "camera": "in"
+    },
+    {
+     "img": "governor",
+     "camera": "close"
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "When he returned, ~nobody~ was there.",
+   "speed": 0.92,
    "pause": 0.9,
    "shots": [
     {
-     "scene": "settlement",
-     "camera": "out"
+     "img": "gate",
+     "camera": "in"
+    },
+    {
+     "img": "forest",
+     "camera": "rise"
     }
    ],
    "ambience": "wind",
-   "cue": {
-    "sound": "steps",
-    "at": "walked"
-   },
    "hush": true
   },
   {
-   "say": "No graves. No struggle. No sign of haste.",
-   "speed": 0.96,
+   "say": "No graves. No sign of a ~struggle.~",
+   "speed": 0.98,
    "pause": 0.25,
    "shots": [
     {
-     "scene": "settlement",
-     "camera": "close"
+     "img": "ground",
+     "camera": "in"
     },
     {
-     "scene": "forest",
+     "img": "empty_fort",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "The houses had been taken *down.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "img": "ground",
      "camera": "left"
     }
    ]
   },
   {
-   "say": "The houses had been taken down.",
-   "speed": 0.98,
-   "pause": 0.25,
-   "shots": [
-    {
-     "scene": "settlement",
-     "camera": "right",
-     "args": {
-      "palisade": false
-     }
-    }
-   ]
-  },
-  {
-   "say": "Carved into a tree: C. R. O.",
-   "speed": 0.96,
-   "pause": 0.3,
-   "shots": [
-    {
-     "scene": "carving",
-     "camera": "rise",
-     "args": {
-      "on": "tree"
-     }
-    }
-   ]
-  },
-  {
-   "say": "On the wooden palisade, the whole word. *Croatoan.*",
-   "speed": 0.88,
+   "say": "And one word, carved into the wood. ^Croatoan.^",
+   "speed": 0.92,
    "pause": 0.9,
    "shots": [
     {
-     "scene": "carving",
+     "img": "gate",
+     "camera": "close"
+    },
+    {
+     "img": "carved",
      "camera": "in",
-     "args": {
-      "text": "CROATOAN"
-     }
+     "no_caption": true
     }
    ],
    "hush": true
   },
   {
-   "say": "The plan: if they moved, carve where they went.",
+   "say": "They had a plan. If they moved, carve *where.*",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
     {
-     "scene": "carving",
-     "camera": "left",
-     "args": {
-      "text": "CROATOAN",
-      "done": true
-     }
+     "img": "knife",
+     "camera": "in"
     },
     {
-     "scene": "coastmap",
+     "img": "village",
      "camera": "close"
     }
    ]
   },
   {
-   "say": "If forced out, add a *cross.*",
-   "speed": 0.96,
-   "pause": 0.3,
-   "shots": [
-    {
-     "scene": "carving",
-     "camera": "in",
-     "args": {
-      "text": "CROATOAN",
-      "done": true,
-      "cross": true
-     }
-    }
-   ]
-  },
-  {
-   "say": "White found *no* cross.",
-   "speed": 0.86,
-   "pause": 1.0,
-   "shots": [
-    {
-     "scene": "carving",
-     "camera": "close",
-     "args": {
-      "text": "CROATOAN",
-      "done": true,
-      "nocross": true,
-      "label": "NO CROSS"
-     }
-    }
-   ],
-   "hush": true
-  },
-  {
-   "say": "Croatoan was a nearby island, today's Hatteras. White set out, but a storm forced him back to England.",
+   "say": "If they were ~forced~ out, add a cross.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
     {
-     "scene": "coastmap",
-     "camera": "in",
-     "args": {
-      "route": "croatoan"
-     },
-     "ambience": "none"
-    },
-    {
-     "scene": "sea",
-     "camera": "in",
-     "args": {
-      "storm": true,
-      "x": 560
-     },
-     "shake": true,
-     "ambience": "storm"
-    },
-    {
-     "scene": "sea",
-     "camera": "out",
-     "args": {
-      "storm": true,
-      "x": 600,
-      "scale": 0.6
-     },
-     "ambience": "storm"
-    }
-   ]
-  },
-  {
-   "say": "So where did they *go?*",
-   "speed": 0.94,
-   "pause": 0.45,
-   "shots": [
-    {
-     "scene": "narrator",
+     "img": "crossmark",
      "camera": "in"
     }
-   ],
-   "ambience": "none"
-  },
-  {
-   "say": "Theory *one:* they went to Croatoan. Objects from that era turned up there, but none are proven theirs.",
-   "speed": 0.98,
-   "pause": 0.25,
-   "shots": [
-    {
-     "scene": "theories",
-     "camera": "in",
-     "args": {
-      "items": [
-       "1. CROATOAN",
-       "2. INLAND"
-      ]
-     }
-    },
-    {
-     "scene": "coastmap",
-     "camera": "close",
-     "args": {
-      "route": "croatoan"
-     }
-    },
-    {
-     "scene": "settlement",
-     "camera": "left",
-     "args": {
-      "people": true
-     }
-    }
    ]
   },
   {
-   "say": "Theory *two:* about fifty miles inland, where a patch on White's own map hides a fort-like symbol.",
-   "speed": 0.98,
-   "pause": 0.25,
-   "shots": [
-    {
-     "scene": "coastmap",
-     "camera": "left",
-     "args": {
-      "route": "inland"
-     }
-    },
-    {
-     "scene": "coastmap",
-     "camera": "in",
-     "args": {
-      "patch": true,
-      "lift": true
-     }
-    }
-   ]
-  },
-  {
-   "say": "But finds there may have come through trade.",
-   "speed": 0.98,
-   "pause": 0.25,
-   "shots": [
-    {
-     "scene": "forest",
-     "camera": "in"
-    }
-   ],
-   "ambience": "forest"
-  },
-  {
-   "say": "Nobody has ever *proven* what happened.",
+   "say": "There was *no* cross.",
    "speed": 0.9,
    "pause": 0.9,
    "shots": [
     {
-     "scene": "carving",
-     "camera": "out",
-     "args": {
-      "text": "CROATOAN",
-      "done": true
-     }
+     "img": "bare",
+     "camera": "in"
     }
    ],
-   "ambience": "wind",
    "hush": true
   },
   {
-   "say": "If you were White, where would *you* search first? The island, or inland?",
-   "speed": 0.94,
-   "pause": 0.2,
+   "say": "Croatoan was a nearby island. White sailed for it, but a ~storm~ forced him back.",
+   "speed": 0.98,
+   "pause": 0.25,
    "shots": [
     {
-     "scene": "narrator",
-     "camera": "in",
-     "args": {
-      "pose": 2
-     }
+     "img": "island",
+     "camera": "right"
     },
     {
-     "scene": "narrator",
-     "camera": "close"
+     "img": "map",
+     "camera": "in"
+    },
+    {
+     "img": "storm",
+     "camera": "in",
+     "shake": true
     }
    ],
    "ambience": "none"
+  },
+  {
+   "say": "One theory: they went there. Another: *fifty* miles inland.",
+   "speed": 0.98,
+   "pause": 0.3,
+   "shots": [
+    {
+     "img": "island",
+     "camera": "close"
+    },
+    {
+     "img": "river",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "Neither was ever ^proven.^",
+   "speed": 0.93,
+   "pause": 0.5,
+   "shots": [
+    {
+     "img": "empty_fort",
+     "camera": "rise"
+    }
+   ]
+  },
+  {
+   "say": "So where would *you* look first?",
+   "speed": 0.95,
+   "pause": 0,
+   "shots": [
+    {
+     "img": "stare",
+     "camera": "in"
+    }
+   ],
+   "card": true
   }
  ],
- "pace": 1.1,
- "ambience": "wind",
- "status": "checked",
- "youtube_title": "The Colony That Vanished, Leaving One Word | Roanoke"
+ "pace": 1.13,
+ "ambience": "none",
+ "status": "draft",
+ "youtube_title": "The Colony That Vanished, Leaving One Word | Roanoke",
+ "art": {
+  "carved": {
+   "prompt": "a tall thick square wooden post standing alone in a dark forest clearing, its wide flat front face fills most of the picture, smooth plain wood grain, warm orange firelight glow on the wood, fog, night, 16th century",
+   "seed": 21,
+   "carve": {
+    "text": "CROATOAN",
+    "box": [
+     0.455,
+     0.185,
+     0.15,
+     0.62
+    ],
+    "vertical": true
+   }
+  },
+  "rowboat": {
+   "prompt": "view from behind of an English gentleman of 1590 in a dark cloak and white ruff collar standing in a small rowing boat, approaching a silent misty wooded shore at dawn"
+  },
+  "empty_fort": {
+   "prompt": "wide shot of an abandoned wooden palisade fort in a forest clearing, gate hanging open, fog, nobody there, crows, cold dawn"
+  },
+  "ships": {
+   "prompt": "three English sailing ships of the 1580s with full sails on a dark sea at sunset, dramatic clouds"
+  },
+  "settlers": {
+   "prompt": "Elizabethan English families of 1587, men in doublets, breeches, boots and tall felt hats, women in long gowns, aprons and white bonnets, one child, carrying wooden chests, walking up a sandy beach toward a dark forest"
+  },
+  "village": {
+   "prompt": "a small settlement of simple timber cottages with thatched roofs inside a log palisade, cooking smoke, a few English settlers of the 1580s, forest behind"
+  },
+  "governor": {
+   "prompt": "a bearded English governor of the 1580s with a white ruff collar standing at a ship's rail, looking back at a distant wooded shore, worried face"
+  },
+  "battle": {
+   "prompt": "a sea battle of 1588, tall wooden galleons firing cannons at night, orange fire and smoke on black water"
+  },
+  "gate": {
+   "prompt": "seen from behind, a man in a cloak holding up a lantern in the open gate of a deserted log palisade at dusk, empty clearing ahead, long shadows"
+  },
+  "forest": {
+   "prompt": "a dark silent forest of twisted old trees, an empty path vanishing into fog, purple shadows, nobody there"
+  },
+  "ground": {
+   "prompt": "a flat empty grassy clearing in a forest where a village used to be, one tidy stack of long wooden planks and roof beams lying on the grass, smooth unbroken ground, no buildings, fog, pale dawn, nobody there",
+   "seed": 31
+  },
+  "knife": {
+   "prompt": "close up of a hand carving a mark into a wooden post with a knife, wood shavings, candlelight"
+  },
+  "crossmark": {
+   "prompt": "extreme close up of a flat wooden post filling the frame with one small equal armed cross shape carved into its surface as grooves, blood red torchlight, night"
+  },
+  "bare": {
+   "prompt": "close up of a smooth bare wooden post with empty blank wood, lantern light sweeping across it, night"
+  },
+  "island": {
+   "prompt": "a long flat low sandy barrier island seen from the sea, only low dunes and sea grass, completely flat horizon, no mountains, no hills, dark storm clouds above, orange light",
+   "seed": 31
+  },
+  "storm": {
+   "prompt": "a wooden sailing ship of the 1590s heeling over in a violent storm, huge waves, lightning"
+  },
+  "map": {
+   "prompt": "an old hand drawn coastline map on a wooden table, a small square paper patch glued on it, brass compass, candle, unreadable marks"
+  },
+  "river": {
+   "prompt": "a wide river winding inland into endless dark forest under a huge orange moon"
+  },
+  "stare": {
+   "prompt": "close up portrait of a weathered bearded English governor of 1590 with a white ruff collar staring straight at the viewer, haunted eyes, torchlight from one side"
+  }
+ }
 }

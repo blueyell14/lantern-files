@@ -26,7 +26,7 @@ def get(url, body=None):
 
 def make(job):
     key, art, path = job
-    prompt = art["prompt"] + STYLE + ("" if art.get("lettering") else NO_TEXT)
+    prompt = art["prompt"] + STYLE + NO_TEXT
     seed = int(art.get("seed", 7)); err = ""
     for k in range(3):                                      # failed predictions are not charged
         try:
@@ -54,7 +54,10 @@ def sheet(stem, data):
     for i, k in enumerate(keys):
         x, y = i % cols * w, i // cols * (h + 34)
         p = look.art_file(ROOT, stem, k)
-        if p.exists(): im.paste(Image.open(p).resize((w, h)), (x, y))
+        if p.exists():
+            pic = Image.open(p).convert("RGB")
+            if data["art"][k].get("carve"): pic = look.carve(pic, data["art"][k]["carve"])
+            im.paste(pic.resize((w, h)), (x, y))
         d.text((x + 8, y + h + 2), k, font=font(24), fill="white")
     out = ROOT / "out" / "art"; out.mkdir(parents=True, exist_ok=True)
     im.save(out / f"{stem}.jpg", quality=88); print("contact sheet:", out / f"{stem}.jpg")

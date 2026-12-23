@@ -1,5 +1,5 @@
 """python render.py scripts/<id>.json  ->  out/<id>/ (reel, cover, caption, QC report...)"""
-import hashlib, json, math, os, random, re, shutil, subprocess, sys, zipfile
+import hashlib, json, multiprocessing, math, os, random, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 import numpy as np, soundfile as sf
 from PIL import Image, ImageChops, ImageDraw
@@ -89,6 +89,7 @@ def narrate(data, tts):
             for w in clean:
                 d = len(s) / sr * (len(w) + 2) / total; times.append((t, t + d)); t += d
         s = A.resample(s, sr, A.SR)
+        if getattr(tts, "engine", "kokoro") == "elevenlabs": s = A.level(s)
         s *= .11 * line.get("emphasis", 1) / (np.sqrt(np.mean(s ** 2)) + 1e-9)
         s *= A.env(len(s), .01, .04)
         pause = line.get("pause", .25)
@@ -139,8 +140,8 @@ def sound_plan(data, shots, words):
 def mix(data, voice, shots, words, path):
     total = len(voice) / A.SR
     beds, cues, hushes = sound_plan(data, shots, words)
-    stems = A.mix(voice, beds, cues, hushes, total)
-    mixed, reduction = A.master(stems)
+    stems = A.mix(voice, beds, cues, hushes, total, A.EXPRESSIVE if data.get("_engine") == "elevenlabs" else A.LEVELS)
+    mixed, reduction = A.master(stems, ceiling=-2.6 if data.get("_engine") == "elevenlabs" else -2.0)
     sf.write(path, mixed, A.SR, subtype="PCM_24")
     stats = A.analyse(stems, mixed, [c[0] for c in cues])
     stats.update(limiter_db=reduction, cues=cues, beds=[b for b in beds if b[2] != "none"], hushes=hushes)
@@ -307,13 +308,52 @@ def render_art_video(stem, data, shots, words, work):
     """The engraving look: stills with push-ins, hard cuts, coloured pop-in captions, dark end card."""
     groups, stats = L.group_words(words), {"max_caption": 0}
     cards = {i for i, line in enumerate(data["lines"]) if line.get("card")}
+    segments, frame0, jobs = [], 0, []
+    hook_end = max(2.4, min(3.2, next(w[0] for w in words if w[4] == 1)))
+    def draw(k, spec, frame0, n, seg):
+        shot, tmp = L.ArtShot(L.art_file(ROOT, stem, spec["img"]), dict(spec, carve=data["art"][spec["img"]].get("carve"))), work / f"tmp{k:03}.mp4"
+        card = spec["line"] in cards; vig = L.vignette(card)
+        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "eq=contrast=1.05:saturation=1.06,noise=alls=5:allf=t",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-maxrate", "11M", "-bufsize", "20M",
+            "-pix_fmt", "yuv420p", "-g", "60", "-threads", "2", str(tmp)], stdin=subprocess.PIPE)
+        for i in range(n):
+            t = (frame0 + i) / FPS
+            img = ImageChops.multiply(shot.frame(i / max(1, n - 1)), vig)
+            if t < hook_end: L.hook(img, data["hook_text"], t)
+            live = [g for j, g in enumerate(groups) if g[0][0] - .05 <= t < (groups[j + 1][0][0] - .05
+                    if j + 1 < len(groups) and groups[j + 1][0][0] - g[-1][1] < .6 else g[-1][1] + (2 if j + 1 == len(groups) else .35))]
+            if live and not spec.get("no_caption"): L.caption(img, live[0], t, {"max_caption": 0}, live[0][0][4] in cards)
+            ff.stdin.write(img.tobytes())
+        ff.stdin.close()
+        if ff.wait(): raise RuntimeError(f"ffmpeg failed on shot {k}")
+        tmp.rename(seg)
+    for k, spec in enumerate(shots):
+        f1 = round(spec["end"] * FPS)
+        seg = work / f"shot{k:03}.mp4"; segments.append(seg)
+        if not seg.exists(): jobs.append((k, spec, frame0, f1 - frame0, seg))
+        frame0 = f1
+    lanes = min(4, os.cpu_count() or 1)          # shots are independent, so each core takes every nth one
+    ctx = multiprocessing.get_context("fork")
+    procs = [ctx.Process(target=lambda part: [draw(*j) for j in part], args=(jobs[i::lanes],)) for i in range(lanes) if jobs[i::lanes]]
+    for p in procs: p.start()
+    for p in procs: p.join()
+    if any(p.exitcode for p in procs): raise RuntimeError("a shot failed to render (see the error above)")
+    probe = Image.new("RGB", (W, H))
+    for g in groups: draw_caption(probe, g, g[0][0] + .2, stats)
+    return segments, stats, groups
+
+def render_art_video(stem, data, shots, words, work):
+    """The engraving look: stills with push-ins, hard cuts, coloured pop-in captions, dark end card."""
+    groups, stats = L.group_words(words), {"max_caption": 0}
+    cards = {i for i, line in enumerate(data["lines"]) if line.get("card")}
     segments, frame0 = [], 0
     hook_end = max(2.4, min(3.2, next(w[0] for w in words if w[4] == 1)))
     for k, spec in enumerate(shots):
         f1 = round(spec["end"] * FPS); n = f1 - frame0
         seg = work / f"shot{k:03}.mp4"; segments.append(seg)
         if not seg.exists():
-            shot, tmp = L.ArtShot(L.art_file(ROOT, stem, spec["img"]), spec), work / f"tmp{k:03}.mp4"
+            shot, tmp = L.ArtShot(L.art_file(ROOT, stem, spec["img"]), dict(spec, carve=data["art"][spec["img"]].get("carve"))), work / f"tmp{k:03}.mp4"
             card = spec["line"] in cards; vig = L.vignette(card)
             ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                 "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "eq=contrast=1.05:saturation=1.06,noise=alls=5:allf=t",
@@ -338,7 +378,7 @@ def render_art_video(stem, data, shots, words, work):
 def make_art_cover(stem, data, path):
     c = data.get("cover") or {}
     key = c.get("img") or next(iter(data["art"]))
-    img = ImageChops.multiply(L.ArtShot(L.art_file(ROOT, stem, key), dict(c, camera="in")).frame(0), L.vignette())
+    img = ImageChops.multiply(L.ArtShot(L.art_file(ROOT, stem, key), dict(c, camera="in", carve=data["art"][key].get("carve"))).frame(0), L.vignette())
     rows = [tuple([(t, L.ORANGE if i else L.WHITE)]) for i, t in enumerate(data["cover_title"].split("\n"))]
     y = 760
     for row in rows:

@@ -179,6 +179,25 @@ def voice_chain(v):
     g = np.interp(np.arange(len(v)), np.arange(n) * hop + hop / 2, 10 ** (gain / 20))
     return (v * g).astype("float32")
 
+def level(s):
+    """Evens out an expressive (ElevenLabs) line before mixing: sets the level from the spoken parts only, lifts
+    soft line endings by up to 6 dB and eases loud words, slowly enough that the delivery still sounds natural."""
+    hop = int(.02 * SR); n = len(s) // hop
+    if n < 10: return s
+    rms = np.sqrt(np.mean(s[:n * hop].reshape(n, hop) ** 2, 1) + 1e-12)
+    on = rms > .12 * np.percentile(rms, 95)
+    ref = np.sqrt(np.mean(rms[on] ** 2)); s = s * (VOICE_RMS / ref); rms = rms * (VOICE_RMS / ref)
+    k = 15                                                 # 0.3 s window either side, spoken frames only
+    p = np.where(on, rms ** 2, 0.0); box = np.ones(2 * k + 1)
+    local = np.sqrt(np.convolve(p, box, "same") / np.maximum(np.convolve(on * 1.0, box, "same"), 1))
+    want = np.clip(-.65 * 20 * np.log10(np.maximum(local, 1e-4) / VOICE_RMS), -5, 6)
+    want = np.where(np.convolve(on * 1.0, box, "same") > 0, want, 0)
+    want = np.convolve(np.pad(want, 6, "edge"), np.ones(13) / 13, "valid")
+    g = np.interp(np.arange(len(s)), np.arange(n) * hop + hop / 2, 10 ** (want / 20))
+    s = (s * g).astype("float32")
+    # round off the sharpest syllables here, so the final limiter has little left to do
+    return limiter(np.stack([s, s], 1), 20 * np.log10(VOICE_RMS) + 12.5, .05)[0][:, 0].astype("float32")
+
 # ---------- music: quiet, steady documentary underscore ----------
 def music(sec, seed=11):
     """D minor pad (Dm-Bb-C-A, 8 s per chord), soft filtered strings-like tone, slow crossfades.
@@ -292,6 +311,9 @@ def reverb(x, seconds, wet, seed=3):
 LEVELS = dict(music=-14.0, music_duck=-6.5, music_hush=-14.0,    # dB vs narration level
               bed=-19.5, bed_duck=-5.0, bed_hush=-8.0, cue_duck=-3.0)
 
+# an expressive voice has softer moments, so everything under it sits lower and falls further in the silences
+EXPRESSIVE = dict(LEVELS, music=-15.5, bed=-21.0, music_hush=-19.0, bed_hush=-15.0)
+
 def speech_mask(voice, hop):
     h = int(hop * SR); n = len(voice) // h + 1
     v = np.pad(voice, (0, n * h - len(voice)))
@@ -305,7 +327,7 @@ def dilate(mask, back, fwd):
     for s in range(1, fwd + 1): out[s:] |= mask[:-s]
     return out
 
-def mix(voice, sections, cues, hushes, total):
+def mix(voice, sections, cues, hushes, total, levels=LEVELS):
     """voice: mono narration. sections: [(start, end, kind)]. cues: [(time, name, seed)].
     hushes: [(start, end)]. Returns stereo stems (voice, music, beds, cues)."""
     n = len(voice); hop = .01
@@ -321,9 +343,9 @@ def mix(voice, sections, cues, hushes, total):
         return np.interp(np.arange(n), np.arange(len(g)) * hop * SR, 10 ** (g / 20)).astype("float32")
     ref = VOICE_RMS
     outro = env(n, .6, 2.2)
-    m = music(total)[:n] * ref * (automation(LEVELS["music"], LEVELS["music_duck"], LEVELS["music_hush"], .25, .9) * outro)[:, None]
+    m = music(total)[:n] * ref * (automation(levels["music"], levels["music_duck"], levels["music_hush"], .25, .9) * outro)[:, None]
     beds = np.zeros((n, 2), "float32"); xf = 1.5
-    bed_gain = automation(LEVELS["bed"], LEVELS["bed_duck"], LEVELS["bed_hush"], .3, 1.0) * outro
+    bed_gain = automation(levels["bed"], levels["bed_duck"], levels["bed_hush"], .3, 1.0) * outro
     for i, (a, b, kind) in enumerate(sections):
         if BEDS.get(kind) is None: continue
         s0, s1 = max(0.0, a - xf / 2), min(total, b + xf / 2)
@@ -344,7 +366,7 @@ def mix(voice, sections, cues, hushes, total):
         pan = .5 + .15 * np.random.default_rng(seed).uniform(-1, 1)
         i = int(t * SR); k = min(len(x), n - i)
         if k > 0: fx[i:i + k] += np.stack([x[:k] * np.sqrt(1 - pan), x[:k] * np.sqrt(pan)], 1) * np.sqrt(2)
-    fx *= automation(0.0, LEVELS["cue_duck"], 0.0, .2, .6)[:, None]
+    fx *= automation(0.0, levels["cue_duck"], 0.0, .2, .6)[:, None]
     vs = np.stack([v, v], 1)
     return vs.astype("float32"), m.astype("float32"), beds, fx
 
@@ -364,12 +386,12 @@ def limiter(x, ceiling_db=-2.0, release=.08):
     g = np.minimum(g, need)
     return x * g[:, None], float(-20 * np.log10(g.min()))
 
-def master(stems, target=-14.0):
+def master(stems, target=-14.0, ceiling=-2.0):
     """Sum stems, set integrated loudness to target, true-peak limit. Returns (mix, gain reduction dB)."""
     y = sum(stems)
     gain = target - integrated(y)
     for _ in range(3):
-        out, gr = limiter(y * 10 ** (gain / 20))
+        out, gr = limiter(y * 10 ** (gain / 20), ceiling)
         err = target - integrated(out)
         if abs(err) < .15: break
         gain += err

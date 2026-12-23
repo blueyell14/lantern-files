@@ -31,6 +31,8 @@ def check(root, stem, data):
     for k, a in art.items():
         if not re.fullmatch(r"[a-z0-9_]{2,24}", k): raise ValueError(f"art key '{k}': use a-z, 0-9 and _ only")
         if len(a.get("prompt", "")) < 20: raise ValueError(f"art '{k}' needs a real prompt")
+        if a.get("carve") and not (a["carve"].get("text") and len(a["carve"].get("box", [])) == 4):
+            raise ValueError(f"art '{k}': carve needs text and box [x, y, w, h]")
     used, prev = set(), None
     for i, line in enumerate(data["lines"], 1):
         for s in line["shots"]:
@@ -50,9 +52,26 @@ def split_mark(word):
         if word.startswith(m): return word.replace(m, ""), col
     return word, None
 
+def carve(im, spec):
+    """Letters cut into the picture by code, because the image model misspells words.
+    spec: {"text": "CROATOAN", "box": [x, y, w, h] as 0-1 of the image, "vertical": true}"""
+    x, y, w, h = (v * d for v, d in zip(spec["box"], (im.width, im.height, im.width, im.height)))
+    text = spec["text"].upper(); d = ImageDraw.Draw(im, "RGBA")
+    n = len(text) if spec.get("vertical") else 1
+    size = int((h / n) * (.80 if n > 1 else .9)); probe = max(text, key=lambda c: d.textlength(c, font=font(200))) if n > 1 else text
+    while d.textlength(probe, font=font(size)) > w: size -= 2
+    rng = np.random.default_rng(5)
+    for i, part in enumerate(text if n > 1 else [text]):
+        cx, cy = x + w / 2 + rng.integers(-3, 4), y + h * (i + .5) / n + rng.integers(-3, 4)
+        e = max(2, size // 22)
+        d.text((cx - e, cy - e), part, font=font(size), fill=(12, 5, 10, 255), anchor="mm")       # shadowed upper edge
+        d.text((cx, cy), part, font=font(size), fill=(255, 224, 172, 255), anchor="mm")           # pale, freshly cut wood
+    return im
+
 class ArtShot:
     def __init__(self, path, spec):
         im = Image.open(path).convert("RGB")
+        if spec.get("carve"): im = carve(im, spec["carve"])
         k = max(AW / im.width, AH / im.height)
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         x, y = (im.width - AW) // 2, (im.height - AH) // 2

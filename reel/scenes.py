@@ -1532,10 +1532,219 @@ def mapdesk(a, rng):
         candle(c, 900, 1080, t)
     return Shot(bg, draw, "dust", .1)
 
+# --- Tunguska, 1908 ---
+MORNING = ((0, (52, 82, 120)), (.35, (150, 150, 158)), (.52, (240, 190, 134)), (1, (24, 28, 36)))
+
+def _log(d, x0, y0, x1, y1, w, col, lit):
+    """A fallen trunk with a light top edge and a torn root end at (x0, y0)."""
+    d.line([(x0, y0), (x1, y1)], fill=col, width=w)
+    d.line([(x0, y0 - w * .3), (x1, y1 - w * .3)], fill=lit, width=max(2, w // 5))
+    for k in (-1, 0, 1):
+        s = 1 if x1 > x0 else -1
+        d.line([(x0, y0), (x0 - s * w * 1.3, y0 + k * w)], fill=col, width=max(3, w // 3))
+
+def taiga(a, rng):
+    """Endless Siberian forest under a big sky. fireball: it crosses the sky trailing smoke; flash: a white burst;
+    split: a farmer on his chair as the sky tears open (before: not yet; thrown: he is knocked off it); nightglow: a night sky that will
+    not go dark; burst: an asteroid breaks apart high up; label: words beside the height arrow."""
+    night = a.get("nightglow")
+    stops = ((0, (18, 30, 62)), (.3, (52, 104, 128)), (.52, (196, 206, 150)), (1, (10, 18, 26))) if night else MORNING
+    bg = sky(stops, 231, .2); d = ImageDraw.Draw(bg)
+    d.polygon([(0, 1120), (300, 1040), (620, 1090), (900, 1020), (CW, 1080), (CW, 1400), (0, 1400)], fill=(74, 78, 92) if not night else (36, 56, 66))
+    _treeline(d, random.Random(233), 1230, (40, 50, 58) if not night else (20, 36, 44), 130, 240, 52)
+    d.rectangle([0, 1250, CW, CH], fill=(24, 32, 38) if not night else (12, 22, 28))
+    _treeline(d, random.Random(235), 1450, (14, 20, 26), 200, 330, 84)
+    d.rectangle([0, 1470, CW, CH], fill=(9, 13, 18))
+    farm = a.get("split")
+    if farm:
+        d.polygon([(0, 1290), (CW, 1250), (CW, CH), (0, CH)], fill=(26, 24, 26))
+        d.rectangle([800, 990, 1188, 1300], fill=(44, 32, 28)); d.polygon([(750, 1000), (980, 830), (1188, 960), (1188, 1000)], fill=(28, 22, 24))
+        d.rectangle([900, 1090, 990, 1300], fill=(20, 15, 15))
+    chair = rim(smooth((170, 230), lambda p: (p.line([(30, 10), (30, 220)], (24, 16, 14, 255), 14), p.line([(140, 120), (140, 220)], (24, 16, 14, 255), 14),
+                 p.line([(24, 122), (148, 122)], (24, 16, 14, 255), 16), p.line([(30, 30), (30, 90)], (60, 40, 30, 255), 20))), (255, 200, 140))
+    man = person("man", light=(255, 214, 160)).resize((210, 434), Image.LANCZOS)
+    def sit(p):
+        k = (12, 15, 24, 255)
+        p.poly([(40, 120), (128, 120), (136, 290), (30, 290)], k); p.line([(80, 280), (200, 284)], k, 46); p.line([(196, 284), (200, 420)], k, 34)
+        p.line([(190, 424), (236, 424)], k, 24); p.line([(110, 150), (150, 230), (190, 256)], k, 24)
+        p.oval((44, 30, 132, 118), k); p.poly([(30, 58), (146, 58), (120, 46), (114, 16), (62, 16), (56, 46)], k)
+    seated = rim(smooth((250, 440), sit), (255, 214, 160))
+    def fire(c, x, y, r):
+        glow(c, x, y, r * 4, (255, 170, 80), 220); glow(c, x, y, r * 2, (255, 240, 200), 255)
+        ImageDraw.Draw(c).ellipse([x - r * .6, y - r * .6, x + r * .6, y + r * .6], fill=(255, 250, 232))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if night:
+            for i in range(4):
+                glow(c, 150 + i * 300 + 40 * math.sin(t * .5 + i), 950 - 60 * (i % 2), 420, (222, 232, 160), 60 + 25 * math.sin(t + i))
+        if a.get("fireball"):
+            q = min(1, p * 1.1); x, y = 1080 - 760 * q, 380 + 440 * q
+            for k in range(22):
+                f = k / 22; r = 16 + 46 * f
+                sx, sy = x + (1130 - x) * f, y + (340 - y) * f + 8 * math.sin(k * 2 + t)
+                glow(c, sx, sy, r * 2, (74, 66, 72), 170)
+            fire(c, x, y, 46)
+        if a.get("flash"):
+            q = max(0, 1 - abs(p - .3) * 1.5)
+            glow(c, 400, 760, 1150, (255, 246, 220), 90 + 165 * q); fire(c, 400, 760, 80 + 110 * q)
+        if a.get("burst"):
+            q = min(1, p * 2.6); x, y = 1050 - 456 * q, 330 + 330 * q
+            if q < 1:
+                glow(c, x, y, 190, (255, 150, 70), 220); d.polygon([(x - 50, y + 6), (x - 16, y - 44), (x + 40, y - 36), (x + 54, y + 14), (x + 6, y + 50)], fill=(92, 66, 58))
+            else:
+                k = min(1, (p - .385) * 1.8); fire(c, 594, 660, 90 + 60 * k)
+                for i in range(14):
+                    an = i * 2.4; r = 130 + (190 + 23 * (i % 5)) * k; s = 13 * (1 - .8 * k)
+                    ex, ey = 594 + r * math.cos(an), 660 + r * math.sin(an) * .8
+                    d.ellipse([ex - s, ey - s, ex + s, ey + s], fill=(255, 190, 110))
+            if a.get("wave") and p > .4:
+                k = (p - .4) / .6
+                for i in range(3):
+                    r = 220 + 620 * max(0, k - i * .16)
+                    d.arc([594 - r, 660 - r, 594 + r, 660 + r], 35, 145, fill=(255, 226, 176), width=12)
+            if a.get("label") and p > .3:
+                d.line([(170, 1230), (170, 700)], fill=AMBER, width=12)
+                for yy, s in ((672, -1), (1258, 1)): d.polygon([(170, yy), (138, yy - s * 48), (202, yy - s * 48)], fill=AMBER)
+                _tag(d, 594, 990, a["label"], 120)
+        if farm:
+            q = min(1, p * 2.4)
+            q = 1 if a.get("thrown") else 0 if a.get("before") else min(1, p * 1.8)
+            if q:                                            # a tear of light, wide at the top, opening downward
+                bot = 1060 * q; w = lambda y: 10 + 150 * q * (1 - y / 1120) ** 1.2
+                for y in range(0, int(bot), 110): glow(c, 560, y, 210 + w(y) * 1.4, (255, 190, 100), 105)
+                ys = [y for y in range(0, int(bot), 60)] + [bot]; jag = lambda y, k: 13 * math.sin(y * .045 + k)
+                for col, f in (((255, 206, 120), 1), ((255, 248, 226), .62)):
+                    d.polygon([(560 - w(y) * f + jag(y, 0), y) for y in ys] + [(560 + w(y) * f + jag(y, 2), y) for y in reversed(ys)], fill=col)
+            if a.get("thrown"):
+                k = min(1, p * 2.2); e = 1 - (1 - k) ** 2
+                put(c, chair, 420 - 60 * e, 1310, 80 * e); put(c, man, 470 + 200 * e, 1180 - 110 * math.sin(math.pi * k) + 110 * e, -78 * e)
+            else:
+                put(c, chair, 390, 1290); put(c, seated, 440, 1215 + 2 * math.sin(t * 2))
+    return Shot(bg, draw, "dust", a.get("fog", .15))
+
+def poles(a, rng):
+    """Under the blast: bare trunks still upright like telegraph poles, every other tree flat around them.
+    kulik: an explorer with a lantern-lit pack looks up at them; flat: only fallen trees, no poles."""
+    bg = sky(((0, (38, 48, 70)), (.36, (128, 122, 132)), (.5, (226, 178, 132)), (1, (30, 28, 32))), 241, .24)
+    d = ImageDraw.Draw(bg); r = random.Random(243)
+    d.polygon([(0, 1090), (280, 1020), (640, 1060), (940, 1000), (CW, 1050), (CW, 1300), (0, 1300)], fill=(98, 90, 98))
+    d.polygon([(0, 1150), (CW, 1130), (CW, CH), (0, CH)], fill=(66, 56, 56))
+    for row in range(9):                                     # fallen trunks, bigger toward us
+        y = 1170 + row * row * 9 + row * 26; w = 9 + row * 4
+        for x in range(-100, CW + 160, 100 + row * 22):
+            xx = x + r.randint(-40, 40); s = 1 if xx > 594 else -1; ln = 90 + row * 34
+            v = 52 - row * 4
+            _log(d, xx, y + r.randint(-14, 14), xx + s * ln, y + r.randint(6, 26) + row * 3, w, (v, v - 10, v - 12), (150 - row * 6, 122 - row * 6, 102 - row * 6))
+    if not a.get("flat"):
+        for x, top, base, w in ((330, 800, 1230, 20), (470, 740, 1250, 24), (850, 770, 1240, 22), (990, 850, 1215, 16), (190, 860, 1210, 16),
+                                (640, 660, 1330, 34), (400, 690, 1400, 38), (890, 640, 1420, 42)):
+            lean = r.randint(-12, 12)
+            d.polygon([(x - w / 2 + lean, top), (x + w * .1 + lean, top - 34), (x + w / 2 + lean, top + 14), (x + w * .8, base), (x - w * .8, base)], fill=(30, 24, 28))
+            d.line([(x + w * .38 + lean, top + 16), (x + w * .6, base - 4)], fill=(222, 172, 124), width=max(4, w // 5))
+            for k in range(4):                               # snapped branch stubs
+                y = top + 70 + k * (base - top) / 6; s = 1 if k % 2 else -1
+                d.line([(x + lean * .6, y), (x + lean * .6 + s * w * 1.1, y - 12)], fill=(30, 24, 28), width=max(4, w // 4))
+    man = person("man", light=(255, 200, 140)).resize((190, 393), Image.LANCZOS)
+    def draw(c, t, p):
+        glow(c, 594, 1010, 620, (255, 214, 160), 60)
+        if a.get("kulik"):
+            x = 180 + 330 * p; put(c, man, x, 1290 + 6 * abs(math.sin(t * 5)))
+        if a.get("label") and p > .25: _tag(ImageDraw.Draw(c), 594, 520, a["label"], 120)
+    return Shot(bg, draw, "dust", .35)
+
+def fallmap(a, rng):
+    """The blast zone from straight above: every fallen tree points away from the middle. butterfly: the shape lights up;
+    label: big words; crater: a dashed ring marks where a crater should be."""
+    bg = sky(((0, (58, 66, 54)), (1, (44, 50, 44))), 251, .3); d = ImageDraw.Draw(bg); r = random.Random(253)
+    cx, cy = 594, 980
+    def reach(an):                                           # butterfly outline: two wings, narrow body
+        return 200 + 370 * abs(math.cos(an)) ** .7 * (1 + .25 * math.cos(4 * an + math.pi)) + 40 * math.sin(an)
+    shape = [(cx + reach(k * math.pi / 60) * math.cos(k * math.pi / 60), cy + 1.55 * reach(k * math.pi / 60) * math.sin(k * math.pi / 60)) for k in range(120)]
+    for _ in range(1500):                                    # living forest outside
+        x, y = r.randint(0, CW), r.randint(0, CH)
+        if not _inside(x, y, shape):
+            s = r.randint(12, 24); g = r.randint(0, 16)
+            d.ellipse([x - s, y - s, x + s, y + s], fill=(20 + g, 42 + g, 36 + g)); d.ellipse([x - s * .5, y - s * .6, x + s * .2, y], fill=(40 + g, 66 + g, 52 + g))
+    d.polygon(shape, fill=(112, 92, 72))
+    for _ in range(1100):
+        x, y = r.randint(0, CW), r.randint(200, 1800)
+        dx, dy = x - cx, y - cy; m = math.hypot(dx, dy)
+        if m < 95 or not _inside(x, y, shape): continue
+        ux, uy = dx / m, dy / m; ln = r.randint(34, 58)
+        if not _inside(x + ux * ln, y + uy * ln, shape): continue
+        d.line([(x, y), (x + ux * ln, y + uy * ln)], fill=(52, 38, 32), width=9)
+        d.line([(x, y - 2), (x + ux * ln, y + uy * ln - 2)], fill=(204, 172, 134), width=3)
+    for k in range(14):
+        an = k * 2.4; q = 16 + 5 * k; d.ellipse([cx + q * math.cos(an) - 8, cy + q * math.sin(an) - 8, cx + q * math.cos(an) + 8, cy + q * math.sin(an) + 8], fill=(36, 26, 24), outline=(214, 180, 140), width=3)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("butterfly"):
+            n = max(2, int(120 * min(1, p * 1.7))); d.line((shape + shape[:1])[:n + 1], fill=AMBER, width=14, joint="curve")
+        elif a.get("crater"):
+            for k in range(18):
+                an = k * math.pi / 9 + t * .2
+                d.arc([cx - 190, cy - 190, cx + 190, cy + 190], math.degrees(an), math.degrees(an) + 11, fill=(255, 236, 210), width=13)
+            glow(c, cx, cy, 230, (255, 220, 170), 70)
+        else:
+            for k in range(12):                              # arrows run outward
+                an = k * math.pi / 6; q = 120 + 210 * ((p * 1.5 + (k % 3) * .1) % 1)
+                x, y = cx + q * math.cos(an), cy + q * math.sin(an); px, py = -math.sin(an), math.cos(an)
+                d.polygon([(x + 46 * math.cos(an), y + 46 * math.sin(an)), (x + 24 * px, y + 24 * py), (x - 24 * px, y - 24 * py)], fill=AMBER)
+        if a.get("label"): _tag(d, 594, 430, a["label"], 116)
+    return Shot(bg, draw, "dust", 0)
+
+def bog(a, rng):
+    """A bog cut open from the side. full: brim full of dark water; drain: the water sinks; stump: an old tree stump on the
+    bottom; lake: clear blue lake instead, with rock: a buried chunk (a disputed idea, so it is drawn as a dashed outline)."""
+    lake = a.get("lake")
+    bg = sky(NIGHT if a.get("night") else MORNING, 261, .2); d = ImageDraw.Draw(bg)
+    _treeline(d, random.Random(263), 960, (40, 50, 54), 120, 230, 56)
+    d.polygon([(0, 960), (CW, 960), (CW, CH), (0, CH)], fill=(58, 42, 34))
+    for k, col in enumerate(((78, 84, 54), (70, 52, 40), (54, 40, 34), (42, 32, 30), (32, 26, 28))):
+        y = 950 + (0, 40, 230, 440, 660)[k]
+        d.polygon([(0, y), (300, y + 12), (700, y - 8), (CW, y + 8), (CW, CH), (0, CH)], fill=col)
+    rr = random.Random(265)
+    for _ in range(90):
+        x, y = rr.randint(0, CW), rr.randint(1030, 2080); s = rr.randint(4, 13); d.ellipse([x - s, y - s * .7, x + s, y + s * .7], fill=(92, 74, 60))
+    depth = 1400
+    bowl = [(150, 956), (210, 1120), (330, 1290), (480, depth - 20), (594, depth), (710, depth - 20), (860, 1290), (980, 1120), (1040, 956)]
+    d.polygon(bowl, fill=(30, 26, 28)); d.line(bowl, fill=(128, 98, 72), width=10, joint="curve")
+    mask = Image.new("L", (CW, CH), 0); ImageDraw.Draw(mask).polygon(bowl, fill=255)
+    def art(p):
+        c = (112, 78, 54, 255)
+        p.poly([(110, 60), (230, 50), (245, 210), (310, 280), (30, 280), (92, 210)], c)
+        p.poly([(110, 60), (92, 210), (30, 280), (120, 280)], (76, 52, 40, 255))
+        p.line([(60, 262), (8, 292)], c, 22); p.line([(280, 262), (332, 292)], c, 22)
+        p.oval((106, 28, 234, 82), (204, 164, 116, 255))
+        for k in (12, 26, 40): p.oval((106 + k, 28 + k * .42, 234 - k, 82 - k * .42), None, (126, 88, 60), 4)
+    stump = smooth((340, 300), art)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("stump"):
+            glow(c, 594, 1290, 330, AMBER, 130); put(c, stump, 594, 1262)
+        if lake or a.get("full") or a.get("drain"):
+            lvl = 985 + (400 * min(1, p * 1.15) if a.get("drain") else 0)
+            col = (40, 104, 136) if lake else (46, 58, 48)
+            w = Image.new("L", (CW, CH), 0); wd = ImageDraw.Draw(w)
+            wd.polygon([(x, lvl + 5 * math.sin(x / 60 + t * 2)) for x in range(0, CW + 30, 30)] + [(CW, CH), (0, CH)], fill=215)
+            c.paste(Image.new("RGB", (CW, CH), col), (0, 0), ImageChops.multiply(w, mask))
+            if a.get("drain"):
+                d.line([(1010, 900), (900, 900), (720, min(1370, lvl + 60))], fill=(150, 112, 74), width=24, joint="curve")
+                d.line([(1010, 900), (1188, 920)], fill=(150, 112, 74), width=24)
+        if a.get("rock"):
+            pts = [(500, 1560), (560, 1486), (650, 1500), (704, 1570), (650, 1640), (545, 1640)]
+            glow(c, 600, 1565, 240, (255, 170, 90), 90 + 50 * math.sin(t * 3))
+            for k in range(6):
+                (x0, y0), (x1, y1) = pts[k], pts[(k + 1) % 6]
+                for j in (0, .5): d.line([(x0 + (x1 - x0) * j, y0 + (y1 - y0) * j), (x0 + (x1 - x0) * (j + .3), y0 + (y1 - y0) * (j + .3))], fill=(255, 206, 140), width=11)
+        if a.get("label") and p > .2: _tag(d, 594, 560, a["label"], 116)
+    return Shot(bg, draw, "dust", .1)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
                                   ringsky, ringworld, craters, echo, window,
                                   settlement, carving, coastmap,
                                   saltbasin, medmap, breach, gorge, shoreline,
-                                  harborchart, harbor, isle, mapdesk)}
+                                  harborchart, harbor, isle, mapdesk,
+                                  taiga, poles, fallmap, bog)}

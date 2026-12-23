@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-23-tunguska-no-crater.json
 category: historical mystery
 topic: The 1908 Tunguska explosion: a forest flattened by something that left no crater
 hook: At the center of a flattened forest, the trees are still standing, stripped of every branch.

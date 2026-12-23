@@ -1,0 +1,416 @@
+{
+ "topic": "Tunguska explosion 1908: a flattened Siberian forest and no crater",
+ "category": "historical mystery",
+ "hook_type": "broken rule",
+ "hook_text": "NO BRANCHES\nNO CRATER",
+ "cover_title": "THE BLAST WITH\nNO CRATER",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "poles",
+  "args": {}
+ },
+ "caption": "1908: something flattened a Siberian forest and left no crater. Is a piece of it still down there? 👇",
+ "hashtags": [
+  "#tunguska",
+  "#unsolvedmysteries",
+  "#historymystery",
+  "#asteroid"
+ ],
+ "keywords": [
+  "Tunguska event",
+  "Tunguska explosion 1908",
+  "Siberia mystery",
+  "asteroid airburst",
+  "Lake Cheko"
+ ],
+ "pinned_comment": "Lake Cheko: did a piece of the asteroid make it, or was the lake always there?",
+ "cta": "Comment your answer, and send this to the friend who always looks up.",
+ "sources": [
+  "https://www.nasa.gov/history/115-years-ago-the-tunguska-asteroid-impact-event/",
+  "https://science.nasa.gov/earth/earth-observatory/a-cosmic-explosion-over-siberia-154488/",
+  "https://aps.org/apsnews/2018/06/tunguska-event"
+ ],
+ "lines": [
+  {
+   "say": "The trees right under the explosion are still *standing.*",
+   "speed": 0.94,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "poles",
+     "camera": "in"
+    }
+   ],
+   "ambience": "wind",
+   "direction": "[slowly]"
+  },
+  {
+   "say": "Every branch is gone. Around them, *millions* of trees lie flat.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "poles",
+     "camera": "close"
+    },
+    {
+     "scene": "poles",
+     "camera": "right",
+     "args": {
+      "flat": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Siberia, *1908.* Just after seven on a June morning.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "left"
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "Herders see a fireball trailing smoke. Then a flash, brighter than the *sun.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "in",
+     "args": {
+      "fireball": true
+     }
+    },
+    {
+     "scene": "taiga",
+     "camera": "close",
+     "args": {
+      "flash": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Forty miles away, a farmer sees the sky *split in two.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "right",
+     "args": {
+      "split": true,
+      "before": true
+     }
+    },
+    {
+     "scene": "taiga",
+     "camera": "in",
+     "args": {
+      "split": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "The blast throws him right off his *chair.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "close",
+     "args": {
+      "split": true,
+      "thrown": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "For days afterward, night skies over Europe and Asia *glow.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "right",
+     "args": {
+      "nightglow": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "But this is remote Siberia. No scientist reaches the site for almost *twenty years.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "out"
+    },
+    {
+     "scene": "poles",
+     "camera": "left",
+     "args": {
+      "label": "1927"
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "Leonid Kulik finally gets there, expecting a giant *meteorite.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "poles",
+     "camera": "in",
+     "args": {
+      "kulik": true
+     }
+    },
+    {
+     "scene": "poles",
+     "camera": "rise",
+     "args": {
+      "kulik": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Something that big should leave a hole. There is no *crater.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "fallmap",
+     "camera": "in",
+     "args": {
+      "crater": true
+     }
+    },
+    {
+     "scene": "fallmap",
+     "camera": "close",
+     "args": {
+      "crater": true,
+      "label": "NO CRATER"
+     }
+    }
+   ],
+   "ambience": "none",
+   "hush": true,
+   "direction": "[curious]"
+  },
+  {
+   "say": "The fallen trees all point *away* from one center.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "fallmap",
+     "camera": "out"
+    }
+   ]
+  },
+  {
+   "say": "Eight hundred and thirty square miles, in the shape of a *butterfly.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "fallmap",
+     "camera": "in",
+     "args": {
+      "butterfly": true,
+      "label": "830\nSQUARE MILES"
+     }
+    },
+    {
+     "scene": "fallmap",
+     "camera": "out",
+     "args": {
+      "butterfly": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Kulik suspects a *bog* is hiding it. So he drains it.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "bog",
+     "camera": "in",
+     "args": {
+      "full": true
+     }
+    },
+    {
+     "scene": "bog",
+     "camera": "close",
+     "args": {
+      "drain": true,
+      "stump": true
+     }
+    }
+   ],
+   "ambience": "wind",
+   "cue": {
+    "sound": "drip",
+    "at": "drains"
+   }
+  },
+  {
+   "say": "At the bottom sits an old tree *stump.* This was never a crater.",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "bog",
+     "camera": "in",
+     "args": {
+      "stump": true
+     }
+    },
+    {
+     "scene": "bog",
+     "camera": "close",
+     "args": {
+      "stump": true
+     }
+    }
+   ],
+   "hush": true,
+   "direction": "[slowly]"
+  },
+  {
+   "say": "So what can flatten a forest, and never touch the *ground?*",
+   "speed": 0.96,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "The leading theory: an *asteroid,* blown apart four to six miles up.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "space",
+     "camera": "in",
+     "args": {
+      "approach": true
+     }
+    },
+    {
+     "scene": "taiga",
+     "camera": "out",
+     "args": {
+      "burst": true,
+      "label": "4-6 MILES"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Most of it turned to vapor. Only the *blast* hit the forest.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "taiga",
+     "camera": "in",
+     "args": {
+      "burst": true,
+      "wave": true
+     }
+    },
+    {
+     "scene": "poles",
+     "camera": "out",
+     "args": {
+      "flat": true
+     }
+    }
+   ],
+   "ambience": "wind",
+   "hush": true
+  },
+  {
+   "say": "Some researchers think one piece did land, and carved a nearby *lake.* Others disagree.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "bog",
+     "camera": "right",
+     "args": {
+      "lake": true,
+      "label": "LAKE CHEKO"
+     }
+    },
+    {
+     "scene": "bog",
+     "camera": "close",
+     "args": {
+      "lake": true,
+      "rock": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "So is a piece of it *still* down there?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "bog",
+     "camera": "out",
+     "args": {
+      "lake": true,
+      "rock": true
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    }
+   ],
+   "ambience": "none",
+   "direction": "[whispers]"
+  }
+ ],
+ "pace": 1.09,
+ "ambience": "wind",
+ "status": "draft",
+ "youtube_title": "The Explosion That Left No Crater | Tunguska 1908"
+}

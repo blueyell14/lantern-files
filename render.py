@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from PIL import Image, ImageChops, ImageDraw
 from reel import audio as A
+from reel import look as L
 from reel.art import CW, CH, AMBER, INK, font, noise
 from reel.scenes import SCENES
 
@@ -37,10 +38,11 @@ def check_script(path, data):
     if len(data["caption"]) > 125:
         raise ValueError(f"caption is {len(data['caption'])} characters; keep it to 125 or fewer (one or two short lines)")
     if data.get("ambience", "none") not in A.BEDS: raise ValueError(f"ambience must be one of {list(A.BEDS)}")
+    if L.is_art(data): L.check(ROOT, Path(path).stem, data)
     cues = 0
     for i, line in enumerate(data["lines"], 1):
         for s in line["shots"]:
-            if s["scene"] not in SCENES: raise ValueError(f"unknown scene {s['scene']}")
+            if not L.is_art(data) and s["scene"] not in SCENES: raise ValueError(f"unknown scene {s['scene']}")
             if "sfx" in s:
                 raise ValueError(f"line {i}: per-shot 'sfx' is retired; use the line's 'ambience' and an optional 'cue'")
             if s.get("ambience", "none") not in A.BEDS: raise ValueError(f"line {i}: unknown ambience {s['ambience']}")
@@ -66,11 +68,16 @@ def narrate(data, tts):
     aligned = 0
     for li, line in enumerate(data["lines"]):
         raw = line["say"].split()
-        keys = [w.startswith("*") for w in raw]
-        clean = [w.replace("*", "") for w in raw]
+        if L.is_art(data):
+            clean, keys = map(list, zip(*map(L.split_mark, raw)))       # keys hold the caption colour
+        else:
+            keys = [w.startswith("*") for w in raw]
+            clean = [w.replace("*", "") for w in raw]
         speed = line.get("speed", .98) * data.get("pace", 1.0)
         if getattr(tts, "engine", "kokoro") == "elevenlabs":
-            s, sr = tts.create(A.speakable(" ".join(clean)), speed=speed, direction=line.get("direction", ""))
+            near = lambda k: A.speakable(re.sub(r"[*~^]", "", data["lines"][k]["say"])) if 0 <= k < len(data["lines"]) else ""
+            s, sr = tts.create(A.speakable(" ".join(clean)), speed=speed, direction=line.get("direction", ""),
+                               before=near(li - 1), after=near(li + 1))
         else:
             style, lang = A.voice_style(tts, data.get("voice", "bm_george"))
             s, sr = tts.create(A.speakable(" ".join(clean)), voice=style, speed=speed, lang=lang)
@@ -97,8 +104,9 @@ def narrate(data, tts):
         for i, shot in enumerate(line["shots"]):
             shots.append(dict(shot, start=0 if not shots else cuts[i], end=cuts[i + 1], line=li, say=" ".join(clean)))
         voice.append(seg); start += dur
-    tail = np.zeros(int(1.0 * A.SR), "float32"); voice.append(tail)
-    shots[-1]["end"] = start + 1.0
+    hold = 1.6 if L.is_art(data) else 1.0
+    tail = np.zeros(int(hold * A.SR), "float32"); voice.append(tail)
+    shots[-1]["end"] = start + hold
     return np.concatenate(voice), words, shots, aligned / len(data["lines"])
 
 def sound_plan(data, shots, words):
@@ -295,6 +303,48 @@ def render_video(data, shots, words, work):
     for g in groups: draw_caption(probe, g, g[0][0] + .2, stats)
     return segments, stats, groups
 
+def render_art_video(stem, data, shots, words, work):
+    """The engraving look: stills with push-ins, hard cuts, coloured pop-in captions, dark end card."""
+    groups, stats = L.group_words(words), {"max_caption": 0}
+    cards = {i for i, line in enumerate(data["lines"]) if line.get("card")}
+    segments, frame0 = [], 0
+    hook_end = max(2.4, min(3.2, next(w[0] for w in words if w[4] == 1)))
+    for k, spec in enumerate(shots):
+        f1 = round(spec["end"] * FPS); n = f1 - frame0
+        seg = work / f"shot{k:03}.mp4"; segments.append(seg)
+        if not seg.exists():
+            shot, tmp = L.ArtShot(L.art_file(ROOT, stem, spec["img"]), spec), work / f"tmp{k:03}.mp4"
+            card = spec["line"] in cards; vig = L.vignette(card)
+            ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "eq=contrast=1.05:saturation=1.06,noise=alls=5:allf=t",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-maxrate", "11M", "-bufsize", "20M",
+                "-pix_fmt", "yuv420p", "-g", "60", str(tmp)], stdin=subprocess.PIPE)
+            for i in range(n):
+                t = (frame0 + i) / FPS
+                img = ImageChops.multiply(shot.frame(i / max(1, n - 1)), vig)
+                if t < hook_end: L.hook(img, data["hook_text"], t)
+                live = [g for j, g in enumerate(groups) if g[0][0] - .05 <= t < (groups[j + 1][0][0] - .05
+                        if j + 1 < len(groups) and groups[j + 1][0][0] - g[-1][1] < .6 else g[-1][1] + (2 if j + 1 == len(groups) else .35))]
+                if live: L.caption(img, live[0], t, stats, live[0][0][4] in cards)
+                ff.stdin.write(img.tobytes())
+            ff.stdin.close()
+            if ff.wait(): raise RuntimeError(f"ffmpeg failed on shot {k}")
+            tmp.rename(seg)
+        frame0 = f1
+    probe = Image.new("RGB", (W, H))
+    for g in groups: L.caption(probe, g, g[0][0] + .4, stats, g[0][4] in cards)
+    return segments, stats, groups
+
+def make_art_cover(stem, data, path):
+    c = data.get("cover") or {}
+    key = c.get("img") or next(iter(data["art"]))
+    img = ImageChops.multiply(L.ArtShot(L.art_file(ROOT, stem, key), dict(c, camera="in")).frame(0), L.vignette())
+    rows = [tuple([(t, L.ORANGE if i else L.WHITE)]) for i, t in enumerate(data["cover_title"].split("\n"))]
+    y = 760
+    for row in rows:
+        pic, _ = L.fit(row, 190, 960); L.paste(img, pic, W / 2, y + pic.height / 2, 1); y += pic.height - 40
+    img.save(path, quality=93)
+
 def make_cover(data, path):
     shot, _ = build_shot(data.get("cover", {"scene": "fogship"}), 1)
     img = Painter().frame(shot, {"camera": "close"}, 1.0, .4)
@@ -320,12 +370,14 @@ def quality_control(video, cover, data, shots, words, align_rate, stats, au):
                             "-pix_fmt", "gray", "-"], capture_output=True).stdout
     bright = float(np.frombuffer(first, "uint8").mean())
     longest = max(s["end"] - s["start"] for s in shots)
+    art = L.is_art(data)
+    lo, hi, shot_max, cap_max = (35, 60, L.MAX_SHOT, L.CAP_W) if art else (45, 90, 4.8, CAP_W + 20)
     checks = [
         ("Resolution 1080x1920", f"{v['width']}x{v['height']}", (v["width"], v["height"]) == (W, H)),
         ("Frame rate 30", v["r_frame_rate"], v["r_frame_rate"] == "30/1"),
         ("H.264 yuv420p", f"{v['codec_name']} {v['pix_fmt']}", v["codec_name"] == "h264" and v["pix_fmt"] == "yuv420p"),
         ("AAC audio", f"{a['codec_name']} {a['sample_rate']} Hz", a["codec_name"] == "aac"),
-        ("Duration 45-90 s", f"{dur:.1f} s", 45 <= dur <= 90),
+        (f"Duration {lo}-{hi} s", f"{dur:.1f} s", lo <= dur <= hi),
         ("File size under 100 MB", f"{mb:.1f} MB", mb < 100),
         ("Loudness -15 to -13 LUFS", loud["input_i"], -15 <= float(loud["input_i"]) <= -13),
         ("True peak at most -1 dBTP", loud["input_tp"], float(loud["input_tp"]) <= -1),
@@ -349,8 +401,8 @@ def quality_control(video, cover, data, shots, words, align_rate, stats, au):
         ("No black segments", "none" if "black_start" not in black else "found", "black_start" not in black),
         ("First frame not blank", f"mean brightness {bright:.0f}/255", bright > 18),
         ("Speech starts within 0.6 s", f"{words[0][0]:.2f} s", words[0][0] <= .6),
-        ("Longest shot at most 4.8 s", f"{longest:.1f} s over {len(shots)} shots", longest <= 4.8),
-        ("Captions inside safe width", f"max {stats['max_caption']:.0f} px", stats["max_caption"] <= CAP_W + 20),
+        (f"Longest shot at most {shot_max} s", f"{longest:.1f} s over {len(shots)} shots", longest <= shot_max),
+        ("Captions inside safe width", f"max {stats['max_caption']:.0f} px", stats["max_caption"] <= cap_max),
         ("Word alignment on 80%+ of lines", f"{align_rate:.0%}", align_rate >= .8),
         ("Cover is 1080x1920", "x".join(map(str, Image.open(cover).size)), Image.open(cover).size == (W, H)),
         ("Sources listed", str(len(data["sources"])), bool(data["sources"])),
@@ -361,7 +413,7 @@ def quality_control(video, cover, data, shots, words, align_rate, stats, au):
 LICENSES = """## Assets and software
 | Item | Use | License |
 |---|---|---|
-| Animation and art | generated by reel/art.py and reel/scenes.py | original; no third-party images |
+{art_row}
 | Music, ambience, story cues | synthesized by reel/audio.py | original; no samples or recordings |
 {voice_rows}
 | espeak-ng (via phonemizer) | pronunciation, used as a tool | GPL-3.0 |
@@ -370,6 +422,9 @@ LICENSES = """## Assets and software
 | Pillow / NumPy / SciPy / soundfile | drawing and audio processing | MIT-CMU / BSD / BSD / BSD |
 | FFmpeg + x264 | encoding | LGPL/GPL |
 """
+
+ART_ROWS = {False: "| Animation and art | generated by reel/art.py and reel/scenes.py | original; no third-party images |",
+            True: "| Illustrations | AI-generated with FLUX.1 dev on Replicate (make_art.py) | commercial use of outputs allowed |"}
 
 VOICE_ROWS = {
     "kokoro": "| Kokoro-82M voice model | narration | Apache-2.0 |\n| kokoro-onnx | runs the model | MIT |",
@@ -382,12 +437,12 @@ def package(data, out, shots, checks, groups, au):
     (out / "post.md").write_text(
         f"# {data['topic']}\n\n## Caption (also in caption.txt)\n{data['caption']}\n\n{tags}\n\n"
         f"## Keywords\n{', '.join(data.get('keywords', []))}\n\n## Pinned comment\n{data.get('pinned_comment', '')}\n\n"
-        f"## Call to action\n{data.get('cta', '')}\n\n## AI disclosure\nNarration is AI-generated and the art is computer-animated. "
+        f"## Call to action\n{data.get('cta', '')}\n\n## AI disclosure\nNarration {'and illustrations are' if L.is_art(data) else 'is'} AI-generated{'' if L.is_art(data) else ' and the art is computer-animated'}. "
         "Turn on Instagram's AI label when posting.\n\n## Before posting\nWatch once with sound. Set cover.jpg as the cover.\n")
-    (out / "sources_and_licenses.md").write_text("## Story sources\n" + "\n".join(f"- {s}" for s in data["sources"]) + "\n\n" + LICENSES.replace("{voice_rows}", VOICE_ROWS.get(data.get("_engine", "kokoro"))))
+    (out / "sources_and_licenses.md").write_text("## Story sources\n" + "\n".join(f"- {s}" for s in data["sources"]) + "\n\n" + LICENSES.replace("{art_row}", ART_ROWS[L.is_art(data)]).replace("{voice_rows}", VOICE_ROWS.get(data.get("_engine", "kokoro"))))
     bed_at = lambda t: next((k for a, b, k in au["beds"] if a <= t < b), "none")
     (out / "storyboard.md").write_text("| # | Time | Scene | Camera | Ambience | Narration |\n|---|---|---|---|---|---|\n" + "\n".join(
-        f"| {i+1} | {s['start']:.1f}-{s['end']:.1f} | {s['scene']} | {s.get('camera','in')} | {bed_at((s['start'] + s['end']) / 2)} | {s['say']} |"
+        f"| {i+1} | {s['start']:.1f}-{s['end']:.1f} | {s.get('scene') or s['img']} | {s.get('camera','in')} | {bed_at((s['start'] + s['end']) / 2)} | {s['say']} |"
         for i, s in enumerate(shots)) + "\n\n## Story cues\n" + "".join(f"- {t:.1f} s: {name}\n" for t, name, _ in au["cues"]) +
         "\n## Silence beats after\n" + "".join(f"- {a:.1f}-{b:.1f} s\n" for a, b in au["hushes"]))
     stamp = lambda x: f"{int(x//3600):02}:{int(x//60%60):02}:{int(x%60):02},{int(x*1000%1000):03}"
@@ -423,21 +478,24 @@ def main(path, tts):
     if engine == "elevenlabs": print(f"voice: {tts.label()}, {tts.chars} new characters sent")
     key = json.dumps({"lines": [dict(strip(l), shots=[strip(s) for s in l["shots"]]) for l in data["lines"]],
                       "pace": data.get("pace"), "voice": data.get("voice"), "hook": data["hook_text"],
-                      "engine": engine, "v": VIDEO_VERSION}, sort_keys=True).encode()
+                      "engine": engine, "v": VIDEO_VERSION, "art": data.get("art"), "look": L.VERSION if L.is_art(data) else 0}, sort_keys=True).encode()
     # cached shots are only reused if the narration timing (and so every caption and cut) is identical
     timeline = json.dumps([[round(w[0], 3), round(w[1], 3), w[2]] for w in words] +
                           [[round(s["start"], 3), round(s["end"], 3)] for s in shots]).encode()
-    digest = hashlib.sha1(key + timeline + b"".join(p.read_bytes() for p in
-             [ROOT / "reel" / "art.py", ROOT / "reel" / "scenes.py"])).hexdigest()[:10]
+    deps = ([ROOT / "reel" / "look.py"] + [L.art_file(ROOT, path.stem, k) for k in data["art"]] if L.is_art(data)
+            else [ROOT / "reel" / "art.py", ROOT / "reel" / "scenes.py"])
+    digest = hashlib.sha1(key + timeline + b"".join(p.read_bytes() for p in deps)).hexdigest()[:10]
     work = ROOT / "work" / f"{path.stem}-{digest}"; work.mkdir(parents=True, exist_ok=True)
     au = mix(data, voice, shots, words, work / "mix.wav")
-    segments, stats, groups = render_video(data, shots, words, work)
+    segments, stats, groups = (render_art_video(path.stem, data, shots, words, work) if L.is_art(data)
+                               else render_video(data, shots, words, work))
     (work / "list.txt").write_text("".join(f"file '{s.resolve()}'\n" for s in segments))
     video = out / "reel.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"), "-i", str(work / "mix.wav"),
          "-c:v", "copy", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
          "-movflags", "+faststart", str(video)])
-    make_cover(data, out / "cover.jpg")
+    if L.is_art(data): make_art_cover(path.stem, data, out / "cover.jpg")
+    else: make_cover(data, out / "cover.jpg")
     checks, dur = quality_control(video, out / "cover.jpg", data, shots, words, align_rate, stats, au)
     ok = package(data, out, shots, checks, groups, au)
     for n, r, p in checks: print("ok  " if p else "FAIL", n, "-", r)

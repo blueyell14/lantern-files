@@ -32,7 +32,7 @@
  ],
  "lines": [
   {
-   "say": "The trees right under the explosion are still *standing.*",
+   "say": "Right under the explosion, the trees stayed *standing.*",
    "speed": 0.94,
    "pause": 0.35,
    "shots": [
@@ -45,7 +45,7 @@
    "direction": "[slowly]"
   },
   {
-   "say": "Every branch is gone. Around them, *millions* of trees lie flat.",
+   "say": "Every branch was gone. Around them, *millions* of trees lay flat.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -214,7 +214,7 @@
    "direction": "[curious]"
   },
   {
-   "say": "The fallen trees all point *away* from one center.",
+   "say": "The fallen trees point *away* from one center.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -274,7 +274,7 @@
    }
   },
   {
-   "say": "At the bottom sits an old tree *stump.* This was never a crater.",
+   "say": "At the bottom sits an old tree *stump.* For Kulik, that rules it out.",
    "speed": 0.9,
    "pause": 0.9,
    "shots": [
@@ -338,7 +338,7 @@
    ]
   },
   {
-   "say": "Most of it turned to vapor. Only the *blast* hit the forest.",
+   "say": "Most of it likely turned to vapor. The *blast* flattened the forest.",
    "speed": 0.92,
    "pause": 0.9,
    "shots": [
@@ -411,6 +411,6 @@
  ],
  "pace": 1.09,
  "ambience": "wind",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "The Explosion That Left No Crater | Tunguska 1908"
 }

@@ -1690,7 +1690,7 @@ def fallmap(a, rng):
                 an = k * math.pi / 6; q = 120 + 210 * ((p * 1.5 + (k % 3) * .1) % 1)
                 x, y = cx + q * math.cos(an), cy + q * math.sin(an); px, py = -math.sin(an), math.cos(an)
                 d.polygon([(x + 46 * math.cos(an), y + 46 * math.sin(an)), (x + 24 * px, y + 24 * py), (x - 24 * px, y - 24 * py)], fill=AMBER)
-        if a.get("label"): _tag(d, 594, 430, a["label"], 116)
+        if a.get("label"): _tag(d, 594, 610, a["label"], 116)
     return Shot(bg, draw, "dust", 0)
 
 def bog(a, rng):

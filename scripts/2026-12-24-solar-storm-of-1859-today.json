@@ -91,7 +91,7 @@
    ]
   },
   {
-   "say": "The power was coming from the *sky.*",
+   "say": "The power was coming from a storm in *space.*",
    "speed": 0.9,
    "pause": 0.9,
    "shots": [
@@ -389,6 +389,6 @@
  ],
  "pace": 1.08,
  "ambience": "interior",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "The Telegraph That Ran With No Battery | Solar Storm of 1859"
 }

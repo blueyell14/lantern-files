@@ -1922,26 +1922,26 @@ def sunspots(a, rng):
 
 def orbitmap(a, rng):
     """The Sun and Earth's orbit from above (not to scale). storm: a cloud bursts out across the orbit line on the left; Earth is
-    safe on the right, unless hit: then Earth sits in its path. ghost: a dashed Earth where the cloud crosses; label: words."""
+    safe on the right, unless hit: then the cloud bursts out toward Earth. ghost: a dashed ring around Earth; label: words."""
     bg = sky(((0, (5, 5, 16)), (.5, (20, 18, 44)), (1, (5, 5, 16))), 331, .35); _stars(bg, 333, CH, 320)
     cx, cy, R = 594, 1010, 400; d = ImageDraw.Draw(bg)
     for k in range(60): d.arc([cx - R, cy - R, cx + R, cy + R], k * 6, k * 6 + 3.4, fill=(130, 150, 196), width=6)
-    globe = _globe().resize((170, 170), Image.LANCZOS); sun = _disc_sun(210); path = math.radians(214)
+    globe = _globe().resize((170, 170), Image.LANCZOS); sun = _disc_sun(210)
+    home = math.radians(364); path = home if a.get("hit") else math.radians(214)
     def draw(c, t, p):
         d = ImageDraw.Draw(c)
-        ux, uy = math.cos(path), math.sin(path); hit = (cx + R * ux, cy + R * uy)
         if a.get("storm"):
             q = min(1, p * 1.25); far = 90 + 440 * q
             for k in range(26):
                 an = path + ((k % 9) - 4) * .085 + .03 * math.sin(t * 2 + k); rr = far * (1 - .1 * (k % 3) - .16 * abs((k % 9) - 4) / 4)
                 glow(c, cx + rr * math.cos(an), cy + rr * math.sin(an), 60 + 80 * q, (255, 104 + 9 * (k % 5), 66), 170)
         glow(c, cx, cy, 300, (255, 160, 70), 200); put(c, sun, cx, cy)
-        an = path if a.get("hit") else path + math.radians(150) + .05 * p
+        an = home + .05 * p
         ex, ey = cx + R * math.cos(an), cy + R * math.sin(an); d = ImageDraw.Draw(c)
         glow(c, ex, ey, 170, (120, 190, 255), 120); put(c, globe, ex, ey)
         _tag(d, ex, ey + 130, "EARTH", 58, fill=(200, 226, 255))
         if a.get("ghost"):
-            for k in range(10): d.arc([hit[0] - 92, hit[1] - 92, hit[0] + 92, hit[1] + 92], k * 36 + t * 20, k * 36 + 20 + t * 20, fill=(255, 240, 214), width=9)
+            for k in range(10): d.arc([ex - 104, ey - 104, ex + 104, ey + 104], k * 36 + t * 20, k * 36 + 20 + t * 20, fill=(255, 240, 214), width=9)
         if a.get("label") and p > .15: _tag(d, 594, 500, a["label"], 104)
     return Shot(bg, draw, "dust", 0)
 

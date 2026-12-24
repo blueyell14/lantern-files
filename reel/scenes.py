@@ -1740,6 +1740,311 @@ def bog(a, rng):
         if a.get("label") and p > .2: _tag(d, 594, 560, a["label"], 116)
     return Shot(bg, draw, "dust", .1)
 
+# --- solar storm stories (1859, and an imagined one today) ---
+AURORA_SKY = ((0, (10, 10, 34)), (.4, (30, 38, 72)), (.6, (54, 66, 84)), (1, (8, 12, 24)))
+
+def _aurora(c, t, box=(0, 180, CW, 1200), strength=1.0):
+    """Moving curtains of light, green at the foot and red at the top, added onto the sky inside box."""
+    x0, y0, x1, y1 = box; w, h = (x1 - x0) // 8, (y1 - y0) // 8
+    X, Y = np.meshgrid(np.arange(w) * 8 + x0, np.linspace(0, 1, h)); out = np.zeros((h, w, 3))
+    for k, (foot, amp, freq, gain) in enumerate(((.62, .10, 150, .8), (.80, .08, 210, 1.0), (.95, .05, 120, .6))):
+        edge = foot + amp * np.sin(X / freq + t * (.5 + .13 * k) + k * 2.1) + amp * .5 * np.sin(X / (freq * .37) - t * .7)
+        up = edge - Y                                         # distance above the curtain's foot
+        body = np.where(up > 0, np.exp(-up * 3.4), np.exp(up * 34))
+        rays = .62 + .38 * np.sin(X / 17 + 3 * np.sin(X / 90 + t * .4) + t * 1.1 + k)
+        top = np.clip(up * 2.3, 0, 1)[..., None]
+        out += (body * rays * gain * strength)[..., None] * ((1 - top) * np.array([70, 225, 140]) + top * np.array([225, 60, 105]))
+    out *= np.clip(Y * 7, 0, 1)[..., None]
+    im = Image.fromarray(np.clip(out, 0, 255).astype("uint8")).resize((x1 - x0, y1 - y0), Image.BICUBIC)
+    c.paste(ImageChops.add(c.crop(box), im), (x0, y0))
+
+def _stars(img, seed, y1, n=160):
+    d, r = ImageDraw.Draw(img), random.Random(seed)
+    for _ in range(n):
+        x, y, s = r.randrange(CW), r.randrange(y1), r.choice([1, 2, 2, 3])
+        d.ellipse([x, y, x + s, y + s], fill=(225, 230, 250))
+
+def telegraph(a, rng):
+    """An 1859 telegraph desk: key, paper tape, battery jars, a window full of aurora. The battery wire hangs loose, cut off
+    from the key (plugged: still joined). tape: dots and dashes run out; sky: glow creeps along the line from the window;
+    sparks: the key spits sparks; fire: the paper tape burns; label: big words."""
+    bg = _room(301, (62, 44, 38)); d = ImageDraw.Draw(bg)
+    wx0, wy0, wx1, wy1 = 300, 640, 890, 1010
+    out = sky(AURORA_SKY, 303, .2, size=(wx1 - wx0, wy1 - wy0)); bg.paste(out, (wx0, wy0))
+    d.rectangle([60, 1330, CW - 60, 1392], fill=(116, 74, 46)); d.rectangle([60, 1330, CW - 60, 1342], fill=(172, 118, 74))
+    for x in (110, 1010): d.rectangle([x, 1392, x + 60, 1900], fill=(62, 40, 30))
+    def key_art(p):
+        brass, dark, lit = (188, 136, 62, 255), (92, 62, 32, 255), (246, 206, 126, 255)
+        p.rect((10, 190, 430, 232), (54, 34, 26, 255), 8); p.line([(16, 194), (424, 194)], (120, 80, 52), 5)
+        p.poly([(196, 192), (216, 118), (250, 118), (270, 192)], dark)
+        p.rect((362, 150, 392, 192), dark); p.rect((60, 156, 92, 192), dark)
+    base = smooth((440, 240), key_art)
+    def lever_art(p):
+        p.line([(40, 60), (420, 40)], (188, 136, 62, 255), 20); p.line([(40, 53), (420, 33)], (250, 214, 140), 5)
+        p.oval((8, 14, 92, 50), (30, 22, 24, 255)); p.oval((20, 18, 60, 32), (96, 78, 72, 255)); p.oval((212, 34, 242, 64), (246, 206, 126, 255))
+    lever = smooth((440, 110), lever_art)
+    def jar_art(p):
+        p.rect((10, 40, 130, 230), (74, 112, 116, 255), 16, (168, 204, 200), 6)
+        p.rect((22, 104, 118, 222), (50, 84, 120, 255), 8); p.rect((50, 14, 66, 180), (190, 120, 74, 255)); p.rect((80, 14, 96, 180), (170, 178, 184, 255))
+        p.line([(28, 60), (28, 200)], (214, 238, 234), 6)
+    jar = smooth((140, 240), jar_art)
+    frame = (92, 64, 48)
+    def draw(c, t, p):
+        _aurora(c, t, (wx0, wy0, wx1, wy1), 1.1)
+        d = ImageDraw.Draw(c)
+        d.rectangle([wx0 - 24, wy0 - 24, wx1 + 24, wy1 + 24], outline=frame, width=24)
+        d.line([(595, wy0), (595, wy1)], fill=frame, width=14); d.line([(wx0, 825), (wx1, 825)], fill=frame, width=14)
+        d.rectangle([wx0 - 50, wy1 + 20, wx1 + 50, wy1 + 54], fill=(112, 78, 56))
+        glow(c, 595, 900, 560, (110, 210, 160), 46); glow(c, 400, 1230, 420, AMBER, 90)
+        line = [(250, 1286), (160, 1210), (150, 1060), (210, 960), (wx0 - 6, 930)]      # the long line leaves by the window
+        d.line(line, fill=(34, 24, 24), width=11, joint="curve"); d.line([(x - 2, y - 3) for x, y in line], fill=(198, 140, 86), width=4, joint="curve")
+        if a.get("sky"):
+            for k in range(4):
+                q = (t * .55 + k / 4) % 1 * (len(line) - 1); i = min(int(q), len(line) - 2); f = q - i
+                x, y = [line[-1 - i][j] + (line[-2 - i][j] - line[-1 - i][j]) * f for j in (0, 1)]
+                glow(c, x, y, 66, (120, 255, 180), 235)
+        for x in (800, 930): c.paste(jar, (x, 1092), jar)
+        d.line([(866, 1108), (936, 1080), (988, 1108)], fill=(198, 140, 86), width=8)
+        if a.get("plugged"): d.line([(620, 1290), (700, 1318), (770, 1240), (856, 1108)], fill=(198, 140, 86), width=10, joint="curve")
+        else:                                                # two loose ends, a clear gap
+            sw = 7 * math.sin(t * 1.6)
+            d.line([(856, 1108), (806, 1070), (766, 1100), (752 + sw, 1176)], fill=(214, 152, 92), width=10, joint="curve")
+            d.line([(620, 1300), (668, 1318), (704, 1300)], fill=(214, 152, 92), width=10, joint="curve")
+            for x, y in ((752 + sw, 1180), (708, 1298)):
+                glow(c, x, y, 40, AMBER, 190); d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(255, 226, 160))
+        beat = a.get("tape", True) and math.sin(t * 13) + math.sin(t * 7.7) > .1
+        c.paste(base, (220, 1102), base); put(c, lever, 440, 1212, 2.6 if beat else -.6)
+        if beat: glow(c, 595, 1262, 90, (170, 255, 200), 220)
+        # paper tape falls off the desk front, marks moving along it
+        tx0, tx1, ty = 330, 880, 1424
+        d.polygon([(tx0, ty), (tx1, ty - 6), (tx1, ty + 62), (tx0, ty + 68)], fill=(234, 220, 184)); d.line([(tx0, ty + 68), (tx1, ty + 62)], fill=(150, 128, 96), width=5)
+        if a.get("tape", True):
+            x, k, off = tx0 - 80, 0, (t * 120) % 288
+            pat = (54, 14, 14, 54, 14, 54)
+            while x + off < tx1 - 60:
+                w = pat[k % 6]
+                if x + off > tx0 + 8: d.rounded_rectangle([x + off, ty + 24, x + off + w, ty + 40], 7, fill=(52, 34, 30))
+                x += w + 14; k += 1
+        if a.get("sparks"):
+            r = random.Random(int(t * 12)); glow(c, 600, 1250, 230, (190, 220, 255), 150 + r.randint(0, 100))
+            for _ in range(7):
+                an, ln = r.uniform(-3.0, -.1), r.randint(70, 190); x, y = 600 + ln * .5 * math.cos(an), 1250 + ln * .5 * math.sin(an)
+                d.line([(600, 1250), (x + r.randint(-18, 18), y), (600 + ln * math.cos(an), 1250 + ln * math.sin(an))], fill=(236, 244, 255), width=6)
+        if a.get("fire"):
+            grow = .45 + .75 * min(1, p * 1.5)
+            for k in range(7):
+                x = 640 + (k - 3) * 42 * grow; hh = (150 + 50 * math.sin(k * 2.3)) * grow * (1 + .18 * math.sin(t * 11 + k * 1.9))
+                for s, col in ((1, (226, 92, 40)), (.62, (255, 168, 62)), (.3, (255, 236, 170))):
+                    d.polygon([(x - 34 * s * grow, ty + 34), (x + 9 * math.sin(t * 9 + k), ty + 34 - hh * s), (x + 34 * s * grow, ty + 34)], fill=col)
+            glow(c, 640, ty - 60, 380 * grow, (255, 140, 60), 150)
+        if a.get("label") and p > .15: _tag(d, 594, 545, a["label"], 110)
+    return Shot(bg, draw, "embers" if a.get("fire") else "dust", 0)
+
+def aurora(a, rng):
+    """Night sky on fire with northern lights over hills and a telegraph line. paper: a newspaper held up, readable; camp:
+    miners in the mountains, tents and a breakfast pan on the fire; label: big words."""
+    bg = sky(AURORA_SKY, 311, .15); _stars(bg, 313, 1000); r = random.Random(315)
+    base = bg.copy(); land = layer(); d = ImageDraw.Draw(land)
+    if a.get("camp"):
+        d.polygon([(0, 1130), (170, 860), (290, 1000), (480, 740), (640, 960), (790, 820), (980, 1040), (1100, 930), (CW, 1010), (CW, CH), (0, CH)], fill=(26, 32, 52, 255))
+        for x, y, w in ((480, 740, 70), (790, 820, 50), (170, 860, 46)): d.polygon([(x, y), (x - w, y + w * 1.5), (x - w * .2, y + w * 1.1), (x + w * .3, y + w * 1.6), (x + w, y + w * 1.4)], fill=(150, 196, 190, 255))
+    else:
+        d.polygon([(0, 1190)] + [(x, 1150 + 50 * math.sin(x / 190) + 22 * math.sin(x / 70)) for x in range(0, CW + 30, 30)] + [(CW, CH), (0, CH)], fill=(20, 32, 42, 255))
+    d.polygon([(0, 1330), (400, 1300), (800, 1322), (CW, 1290), (CW, CH), (0, CH)], fill=(11, 17, 26, 255))
+    if a.get("camp"):
+        for x in (210, 985):
+            d.polygon([(x - 170, 1390), (x, 1130), (x + 170, 1390)], fill=(128, 112, 92, 255)); d.polygon([(x - 44, 1390), (x, 1160), (x + 44, 1390)], fill=(34, 26, 28, 255))
+    else:
+        for k in range(6):                                    # telegraph poles marching to the horizon
+            x, y, h = 1090 - 190 * k + 9 * k * k, 1400 - 36 * k, 520 * .72 ** k
+            d.line([(x, y), (x, y - h)], fill=(8, 10, 16, 255), width=max(5, int(22 * .72 ** k))); d.line([(x - h * .16, y - h * .9), (x + h * .16, y - h * .9)], fill=(8, 10, 16, 255), width=max(4, int(14 * .72 ** k)))
+            if k:
+                px, py, ph = prev
+                for s in (-.16, .16): d.line([(px + ph * s, py - ph * .9), ((px + x) / 2, (py - ph * .9 + y - h * .9) / 2 + h * .12), (x + h * s, y - h * .9)], fill=(14, 18, 26, 255), width=4)
+            prev = (x, y, h)
+    man = person("man", light=(140, 240, 180)).resize((210, 434), Image.LANCZOS)
+    paper = None
+    if a.get("paper"):
+        def art(p):
+            p.poly([(20, 40), (330, 20), (330, 560), (20, 580)], (232, 224, 196, 255)); p.poly([(330, 20), (640, 40), (640, 580), (330, 560)], (214, 206, 180, 255))
+            p.text((175, 78), "THE DAILY", 46, (40, 32, 34)); p.text((485, 78), "NEWS", 46, (40, 32, 34))
+            for x0 in (44, 188, 352, 496):
+                for k in range(17): p.line([(x0, 130 + k * 25), (x0 + (120 if k % 5 != 4 else 70), 130 + k * 25)], (92, 82, 78), 7)
+            for x in (6, 604): p.oval((x, 330, x + 52, 440), (176, 122, 92, 255))
+        paper = smooth((660, 600), art)
+    def draw(c, t, p):
+        _aurora(c, t, (0, 180, CW, 1200), 1.15); c.paste(land, (0, 0), land)
+        if a.get("camp"):
+            glow(c, 594, 1370, 420 + 14 * math.sin(t * 9), (255, 150, 70), 170); dd = ImageDraw.Draw(c)
+            put(c, man, 400, 1240 + 3 * math.sin(t * 1.7)); put(c, man, 800, 1240 - 3 * math.sin(t * 1.5))
+            for k in range(5):
+                x = 594 + (k - 2) * 26; hh = 90 + 26 * math.sin(t * 10 + k * 2)
+                dd.polygon([(x - 24, 1430), (x + 6 * math.sin(t * 8 + k), 1430 - hh), (x + 24, 1430)], fill=(255, 160 + 14 * k, 70))
+            dd.line([(520, 1440), (670, 1424)], fill=(70, 46, 34), width=20); dd.line([(520, 1424), (670, 1440)], fill=(88, 58, 42), width=20)
+            dd.line([(660, 1336), (770, 1300)], fill=(58, 60, 70), width=14); dd.ellipse([520, 1316, 670, 1356], fill=(58, 60, 70)); dd.ellipse([534, 1318, 656, 1344], fill=(30, 32, 40))
+            for x in (570, 618): dd.ellipse([x - 21, 1319, x + 21, 1343], fill=(246, 244, 234)); dd.ellipse([x - 8, 1325, x + 8, 1337], fill=(255, 190, 60))
+        if paper: put(c, paper, 594, 1120 + 5 * math.sin(t * 1.4), 1.2 * math.sin(t))
+        if a.get("label") and p > .15: _tag(ImageDraw.Draw(c), 594, 545, a["label"], 120)
+    return Shot(base, draw, "dust", 0)
+
+def _disc_sun(size):
+    y, x = np.mgrid[-1:1:size * 1j, -1:1:size * 1j]; rr = np.sqrt(x * x + y * y)
+    n = noise(size, size, 34, 321) * .6 + noise(size, size, 11, 322) * .4
+    lum = np.clip(1.06 - .42 * rr ** 3, 0, 1)[..., None] * (.84 + .32 * n[..., None])
+    rgb = np.clip(lum * np.array([255, 178, 74]), 0, 255).astype("uint8")
+    im = Image.fromarray(rgb).convert("RGBA"); im.putalpha(Image.fromarray((np.clip((1 - rr) * size / 4, 0, 1) * 255).astype("uint8")))
+    return im
+
+def sunspots(a, rng):
+    """The Sun up close with a dark group of sunspots. flash: a white burst from the spots; cloud: a storm cloud swells off the
+    Sun toward us; label: big words."""
+    bg = sky(((0, (6, 4, 14)), (.55, (40, 16, 26)), (1, (8, 5, 14))), 325, .3); _stars(bg, 327, CH, 240)
+    glow(bg, 594, 1010, 840, (255, 120, 50), 170)
+    sun = _disc_sun(900); d = ImageDraw.Draw(sun); r = random.Random(329)
+    for x, y, s in ((500, 380, 50), (584, 412, 34), (438, 432, 24), (548, 462, 18), (626, 366, 14), (470, 330, 12)):
+        pts = lambda k: [(x + k * s * (1 + .16 * math.sin(i * 2.2 + s)) * math.cos(i * .524), y + .8 * k * s * (1 + .16 * math.cos(i * 1.7 + s)) * math.sin(i * .524)) for i in range(12)]
+        d.polygon(pts(1.45), fill=(176, 92, 34, 255)); d.polygon(pts(.85), fill=(48, 20, 16, 255))
+    def draw(c, t, p):
+        put(c, sun, 594, 1010); fx, fy = 660, 960
+        if a.get("flash"):
+            q = max(0, min(1, (p - .22) * 7)) * (1 - .45 * max(0, p - .5))
+            glow(c, fx, fy, 60 + 480 * q, (255, 255, 255), 255 * q)
+            if q:
+                dd = ImageDraw.Draw(c)
+                for x, y, w in ((622, 940, 78), (696, 984, 56)): dd.ellipse([x - w * q, y - w * .5 * q, x + w * q, y + w * .5 * q], fill=(255, 255, 255))
+        if a.get("cloud"):
+            for k in range(16):
+                an = k * .3927 + .3 * math.sin(t * .7 + k); rr = (60 + 470 * p) * (.75 + .25 * math.sin(k * 2.7))
+                glow(c, fx + rr * math.cos(an), fy + rr * math.sin(an), 110 + 230 * p, (255, 110 + 8 * (k % 6), 70), 150)
+            glow(c, fx, fy, 120 + 420 * p, (255, 226, 170), 200)
+        if a.get("label") and p > .15: _tag(ImageDraw.Draw(c), 594, 480, a["label"], 120)
+    return Shot(bg, draw, "embers", 0)
+
+def orbitmap(a, rng):
+    """The Sun and Earth's orbit from above (not to scale). storm: a cloud bursts out across the orbit line on the left; Earth is
+    safe on the right, unless hit: then Earth sits in its path. ghost: a dashed Earth where the cloud crosses; label: words."""
+    bg = sky(((0, (5, 5, 16)), (.5, (20, 18, 44)), (1, (5, 5, 16))), 331, .35); _stars(bg, 333, CH, 320)
+    cx, cy, R = 594, 1010, 400; d = ImageDraw.Draw(bg)
+    for k in range(60): d.arc([cx - R, cy - R, cx + R, cy + R], k * 6, k * 6 + 3.4, fill=(130, 150, 196), width=6)
+    globe = _globe().resize((170, 170), Image.LANCZOS); sun = _disc_sun(210); path = math.radians(214)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        ux, uy = math.cos(path), math.sin(path); hit = (cx + R * ux, cy + R * uy)
+        if a.get("storm"):
+            q = min(1, p * 1.25); far = 90 + 440 * q
+            for k in range(26):
+                an = path + ((k % 9) - 4) * .085 + .03 * math.sin(t * 2 + k); rr = far * (1 - .1 * (k % 3) - .16 * abs((k % 9) - 4) / 4)
+                glow(c, cx + rr * math.cos(an), cy + rr * math.sin(an), 60 + 80 * q, (255, 104 + 9 * (k % 5), 66), 170)
+        glow(c, cx, cy, 300, (255, 160, 70), 200); put(c, sun, cx, cy)
+        an = path if a.get("hit") else path + math.radians(150) + .05 * p
+        ex, ey = cx + R * math.cos(an), cy + R * math.sin(an); d = ImageDraw.Draw(c)
+        glow(c, ex, ey, 170, (120, 190, 255), 120); put(c, globe, ex, ey)
+        _tag(d, ex, ey + 130, "EARTH", 58, fill=(200, 226, 255))
+        if a.get("ghost"):
+            for k in range(10): d.arc([hit[0] - 92, hit[1] - 92, hit[0] + 92, hit[1] + 92], k * 36 + t * 20, k * 36 + 20 + t * 20, fill=(255, 240, 214), width=9)
+        if a.get("label") and p > .15: _tag(d, 594, 500, a["label"], 104)
+    return Shot(bg, draw, "dust", 0)
+
+def citynight(a, rng):
+    """A city of today at night. glow: aurora overhead; out: the lights go off block by block; dark: already out;
+    label: big words (an imagined scene unless the label gives a real date)."""
+    bg = sky(((0, (10, 12, 32)), (.45, (36, 42, 74)), (.62, (84, 72, 92)), (1, (8, 10, 18))), 341, .15); _stars(bg, 343, 700, 90)
+    land = layer(); d = ImageDraw.Draw(land); r = random.Random(345); wins = []
+    for row, (base, lo, hi, col) in enumerate(((1330, 260, 560, (32, 38, 62)), (1480, 200, 470, (19, 23, 40)), (CH, 660, 880, (10, 12, 24)))):
+        x = -30 - row * 25
+        while x < CW:
+            w, h = r.randint(110, 190), r.randint(lo, hi); top = base - h
+            wins = [q for q in wins if not (x - 17 < q[1] < x + w and q[2] > top - 25)]   # hidden behind this block
+            d.rectangle([x, top, x + w, CH], fill=col + (255,)); d.line([(x + 2, top), (x + 2, CH)], fill=tuple(v + 22 for v in col) + (255,), width=4)
+            if r.random() < .3: d.line([(x + w / 2, top), (x + w / 2, top - 70)], fill=col + (255,), width=7)
+            for wy in range(top + 26, min(CH, base if row < 2 else 1900) - 26, 46):
+                for wx in range(x + 18, x + w - 26, 34):
+                    if r.random() < .58: wins.append((row, wx, wy, x, (255, 206, 120) if r.random() < .75 else (190, 220, 255)))
+            x += w + r.randint(0, 14)
+    lit = {}
+    for row, wx, wy, bx, col in wins:                         # one overlay per block group, so groups switch off in turn
+        g = (bx // 240 + row) % 5; lay = lit.setdefault(g, layer()); ImageDraw.Draw(lay).rectangle([wx, wy, wx + 17, wy + 25], fill=col + (255,))
+    def draw(c, t, p):
+        if a.get("glow"): _aurora(c, t, (0, 180, CW, 1200), .95)
+        c.paste(land, (0, 0), land); on = 0
+        for g, lay in lit.items():
+            alive = not a.get("dark") and (not a.get("out") or p < .18 + .13 * g or (p < .22 + .13 * g and int(t * 24) % 2))
+            if alive: c.paste(lay, (0, 0), lay); on += 1
+        if on: glow(c, 594, 1300, 760, (255, 176, 96), 14 * on)
+        if a.get("label") and p > .15: _tag(ImageDraw.Draw(c), 594, 560, a["label"], 120)
+    return Shot(bg, draw, "dust", .15)
+
+def modernthing(a, rng):
+    """One everyday thing of today, imagined in the storm. kind: tap (it runs dry), phone (a map that loses its position) or
+    transformer (a big grid transformer, sparking, then dark). label: big words."""
+    kind = a.get("kind", "tap"); r = random.Random(351)
+    if kind == "tap":
+        bg = sky(((0, (62, 78, 92)), (1, (30, 40, 52))), 353, .1); d = ImageDraw.Draw(bg)
+        for y in range(0, 1360, 150):
+            for x in range(-80 if (y // 150) % 2 else 0, CW, 220): d.rounded_rectangle([x + 5, y + 5, x + 215, y + 145], 10, fill=(78 + r.randint(-5, 5), 98 + r.randint(-5, 5), 112))
+        d.rectangle([0, 1360, CW, CH], fill=(54, 46, 46)); d.rounded_rectangle([210, 1340, 980, 1420], 30, fill=(196, 204, 208)); d.polygon([(250, 1420), (940, 1420), (860, 1700), (330, 1700)], fill=(150, 160, 166))
+        def art(p):
+            m, hi, lo = (150, 162, 174, 255), (232, 240, 246), (84, 94, 108, 255)
+            p.line([(420, 700), (420, 250)], lo, 96); p.line([(420, 700), (420, 250)], m, 78); p.line([(440, 250), (150, 210)], lo, 92); p.line([(440, 250), (150, 210)], m, 74)
+            p.line([(150, 205), (150, 330)], lo, 84); p.line([(150, 205), (150, 326)], m, 66); p.oval((372, 190, 468, 300), m); p.oval((105, 165, 195, 255), m)
+            p.line([(420, 190), (420, 110)], lo, 34); p.line([(330, 100), (510, 100)], m, 40); p.line([(330, 92), (510, 92)], hi, 8)
+            p.line([(396, 680), (396, 300)], hi, 10); p.line([(400, 226), (160, 192)], hi, 10)
+        thing = smooth((560, 720), art)
+    elif kind == "phone":
+        bg = sky(((0, (18, 22, 44)), (.6, (44, 48, 78)), (1, (14, 16, 30))), 355, .2); d = ImageDraw.Draw(bg)
+        def art(p):
+            p.rect((10, 10, 610, 1090), (18, 20, 28, 255), 80, (120, 130, 150), 8); p.rect((40, 60, 580, 1040), (60, 82, 92, 255), 46)
+            for q in ([(40, 300), (580, 420)], [(40, 720), (580, 640)], [(190, 62), (250, 1038)], [(440, 62), (400, 1038)]): p.line(q, (198, 204, 196), 30)
+            p.poly([(262, 460), (404, 486), (404, 640), (262, 664)], (88, 130, 96, 255)); p.poly([(462, 700), (578, 684), (578, 960), (450, 960)], (64, 116, 156, 255))
+            p.rect((230, 28, 390, 48), (40, 44, 56, 255), 10)
+        thing = smooth((620, 1100), art)
+    else:
+        bg = sky(((0, (12, 14, 34)), (.5, (44, 46, 78)), (.62, (88, 74, 88)), (1, (12, 14, 24))), 357, .2); d = ImageDraw.Draw(bg)
+        for x, s in ((170, 1.0), (1030, .8)):
+            top = 1330 - 640 * s
+            for sx in (-1, 1): d.line([(x + sx * 90 * s, 1330), (x + sx * 14, top)], fill=(16, 18, 32), width=12)
+            for k in range(6):
+                y0, y1 = 1330 - k * 106 * s, 1330 - (k + 1) * 106 * s; w0, w1 = 90 * s * (1 - k / 6.6), 90 * s * (1 - (k + 1) / 6.6)
+                d.line([(x - w0, y0), (x + w1, y1)], fill=(16, 18, 32), width=6); d.line([(x + w0, y0), (x - w1, y1)], fill=(16, 18, 32), width=6)
+            for k in (0, 1): d.line([(x - 130 * s, top + 40 + 110 * k * s), (x + 130 * s, top + 40 + 110 * k * s)], fill=(16, 18, 32), width=11)
+        for y0, y1 in ((730, 858), (840, 946)): d.line([(300, y0), (594, y0 + 130), (926, y1)], fill=(16, 18, 32), width=6, joint="curve")
+        d.rectangle([0, 1330, CW, CH], fill=(24, 26, 38))
+        def art(p):
+            m, lo, hi = (96, 110, 122, 255), (54, 62, 76, 255), (176, 192, 200)
+            p.rect((60, 230, 640, 600), m, 16, (40, 46, 58), 8)
+            for k in range(9): p.rect((92 + k * 60, 270, 124 + k * 60, 560), lo, 6); p.line([(94 + k * 60, 272), (94 + k * 60, 556)], hi, 4)
+            p.rect((40, 590, 660, 640), lo, 8); p.rect((90, 130, 330, 200), m, 34, (40, 46, 58), 6); p.line([(210, 200), (210, 240)], lo, 30)
+            for x in (400, 490, 580):
+                p.line([(x, 236), (x, 70)], (150, 84, 58, 255), 26)
+                for k in range(5): p.line([(x - 30, 100 + k * 30), (x + 30, 100 + k * 30)], (196, 118, 80, 255), 13)
+                p.oval((x - 13, 44, x + 13, 74), hi)
+        thing = smooth((700, 650), art)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if kind == "tap":
+            if p < .3: d.rounded_rectangle([446, 1000, 474, 1376], 10, fill=(170, 214, 234))           # still running
+            else:
+                q = ((t * 1.1) % 1) ** 2 if p < .8 else -1
+                if 0 <= q: y = 1000 + 350 * q; d.ellipse([446, y - 20, 474, y + 16], fill=(186, 226, 244)); d.polygon([(449, y - 8), (460, y - 40), (471, y - 8)], fill=(186, 226, 244))
+            put(c, thing, 590, 1020)
+        elif kind == "phone":
+            glow(c, 594, 1010, 760, (120, 170, 230), 90); put(c, thing, 594, 1030, 1.2 * math.sin(t * .8)); d = ImageDraw.Draw(c)
+            jump = random.Random(int(t * 5)); x, y = 594 + jump.randint(-190, 190) * min(1, p * 2), 1040 + jump.randint(-240, 240) * min(1, p * 2)
+            if p < .7 or int(t * 8) % 2: glow(c, x, y, 130, (90, 170, 255), 200); d.ellipse([x - 30, y - 30, x + 30, y + 30], fill=(70, 150, 255), outline=(255, 255, 255), width=8)
+            if p > .45: d.rounded_rectangle([374, 1190, 814, 1310], 26, fill=(196, 56, 48)); d.text((594, 1250), "NO SIGNAL", font=font(76), fill=(255, 246, 236), anchor="mm")
+        else:
+            put(c, thing, 594, 1120); rr = random.Random(int(t * 14))
+            if p < .75:
+                glow(c, 684, 880, 330, (170, 210, 255), 120 + rr.randint(0, 110)); d = ImageDraw.Draw(c)
+                for _ in range(6):
+                    x, y = rr.choice((644, 734, 824)), 860; pts = [(x, y)]
+                    for _ in range(3): x, y = x + rr.randint(-70, 70), y - rr.randint(10, 56); pts.append((x, y))
+                    d.line(pts, fill=(238, 246, 255), width=6)
+            else:
+                for k in range(10): glow(c, 734 + 60 * math.sin(k * 2 + t), 880 - 44 * k, 70 + 12 * k, (96, 98, 112), 120 - 8 * k)
+        if a.get("label") and p > .15: _tag(ImageDraw.Draw(c), 594, 545, a["label"], 120)
+    return Shot(bg, draw, "dust", 0)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -1747,4 +2052,5 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   settlement, carving, coastmap,
                                   saltbasin, medmap, breach, gorge, shoreline,
                                   harborchart, harbor, isle, mapdesk,
-                                  taiga, poles, fallmap, bog)}
+                                  taiga, poles, fallmap, bog,
+                                  telegraph, aurora, sunspots, orbitmap, citynight, modernthing)}

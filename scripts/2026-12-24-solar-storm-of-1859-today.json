@@ -1,0 +1,394 @@
+{
+ "topic": "What if the 1859 Carrington solar storm hit us today, and the 2012 near miss",
+ "category": "what-if",
+ "hook_type": "you are there",
+ "hook_text": "NO BATTERY\nSTILL TALKING",
+ "cover_title": "THE UNPLUGGED\nTELEGRAPH",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "telegraph",
+  "args": {
+   "sky": true
+  }
+ },
+ "caption": "1859 was real. Tonight's storm is imagined. The sky is glowing and you have 15 minutes. What do you do first?",
+ "hashtags": [
+  "#whatif",
+  "#solarstorm",
+  "#carringtonevent",
+  "#spacehistory"
+ ],
+ "keywords": [
+  "Carrington Event",
+  "solar storm 1859",
+  "what if a solar storm hit today",
+  "2012 solar storm near miss",
+  "telegraph aurora"
+ ],
+ "pinned_comment": "1859, 1989 and 2012 really happened; the storm tonight is imagined, and experts disagree on how bad it could be. What's your first move?",
+ "cta": "Comment your first move, and send this to the friend whose phone is always at 2%.",
+ "sources": [
+  "https://www.nesdis.noaa.gov/about/k-12-education/space-weather/what-was-the-carrington-event",
+  "https://research.noaa.gov/?p=22740",
+  "https://www.sciencehistory.org/stories/magazine/that-time-demons-possessed-the-telegraph/",
+  "https://science.nasa.gov/science-news/science-at-nasa/2014/23jul_superstorm/",
+  "https://raeng.org.uk/publications/reports/space-weather-summary-report"
+ ],
+ "lines": [
+  {
+   "say": "Your telegraph is unplugged. It's *still* sending messages.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "telegraph",
+     "camera": "in"
+    },
+    {
+     "scene": "telegraph",
+     "camera": "close",
+     "args": {
+      "sky": true
+     }
+    }
+   ],
+   "ambience": "interior",
+   "direction": "[whispers]"
+  },
+  {
+   "say": "This really happened. In *1859,* operators in Boston and Maine disconnected their batteries.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "telegraph",
+     "camera": "right",
+     "args": {
+      "plugged": true
+     }
+    },
+    {
+     "scene": "telegraph",
+     "camera": "close",
+     "args": {
+      "label": "1859"
+     }
+    }
+   ]
+  },
+  {
+   "say": "They kept talking for *two hours.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "telegraph",
+     "camera": "left",
+     "args": {
+      "sky": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "The power was coming from the *sky.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "aurora",
+     "camera": "rise"
+    }
+   ],
+   "ambience": "wind",
+   "hush": true,
+   "direction": "[slowly]"
+  },
+  {
+   "say": "It began with a flash. An astronomer saw white light burst from the *Sun.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sunspots",
+     "camera": "in"
+    },
+    {
+     "scene": "sunspots",
+     "camera": "close",
+     "args": {
+      "flash": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "About seventeen hours later, the night lit up. People read *newspapers* by it.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "aurora",
+     "camera": "out"
+    },
+    {
+     "scene": "aurora",
+     "camera": "in",
+     "args": {
+      "paper": true
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "Rocky Mountain gold miners started making *breakfast.* They thought it was dawn.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "aurora",
+     "camera": "right",
+     "args": {
+      "camp": true
+     }
+    },
+    {
+     "scene": "aurora",
+     "camera": "close",
+     "args": {
+      "camp": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Some telegraph operators got shocked. Sparks set paper on *fire.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "telegraph",
+     "camera": "in",
+     "args": {
+      "sparks": true
+     }
+    },
+    {
+     "scene": "telegraph",
+     "camera": "close",
+     "args": {
+      "fire": true
+     }
+    }
+   ],
+   "ambience": "interior",
+   "hush": true
+  },
+  {
+   "say": "So what if it hit us *tonight?*",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "ambience": "none",
+   "direction": "[curious]"
+  },
+  {
+   "say": "This part is *imagined.* The clearest warning might come just fifteen to thirty minutes ahead.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "citynight",
+     "camera": "in",
+     "args": {
+      "glow": true,
+      "label": "IMAGINED"
+     }
+    },
+    {
+     "scene": "sunspots",
+     "camera": "out",
+     "args": {
+      "cloud": true,
+      "label": "15-30 MIN"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Then the lights could go. In *1989,* a solar storm knocked out power across Quebec.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "citynight",
+     "camera": "out",
+     "args": {
+      "glow": true,
+      "out": true
+     }
+    },
+    {
+     "scene": "citynight",
+     "camera": "in",
+     "args": {
+      "dark": true,
+      "label": "QUEBEC\n1989"
+     }
+    }
+   ]
+  },
+  {
+   "say": "City water could stop, because the pumps run on *electricity.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "modernthing",
+     "camera": "in",
+     "args": {
+      "kind": "tap"
+     }
+    }
+   ],
+   "cue": {
+    "sound": "drip",
+    "at": "stop"
+   }
+  },
+  {
+   "say": "Satellite navigation could fail for up to *three* days.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "modernthing",
+     "camera": "out",
+     "args": {
+      "kind": "phone"
+     }
+    }
+   ]
+  },
+  {
+   "say": "One warning says damaged transformers might take *years* to fix. A British study says weeks or months.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "modernthing",
+     "camera": "left",
+     "args": {
+      "kind": "transformer",
+      "label": "YEARS?"
+     }
+    },
+    {
+     "scene": "modernthing",
+     "camera": "close",
+     "args": {
+      "kind": "transformer"
+     }
+    }
+   ]
+  },
+  {
+   "say": "And it nearly happened. In July *2012,* a powerful solar storm tore through Earth's orbit.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sunspots",
+     "camera": "in",
+     "args": {
+      "cloud": true
+     }
+    },
+    {
+     "scene": "orbitmap",
+     "camera": "in",
+     "args": {
+      "storm": true,
+      "label": "JULY 2012"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Earth just wasn't *there.*",
+   "speed": 0.88,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "orbitmap",
+     "camera": "rise",
+     "args": {
+      "storm": true
+     }
+    }
+   ],
+   "hush": true,
+   "direction": "[slowly]"
+  },
+  {
+   "say": "One week earlier, a scientist said, and we'd have been in the line of *fire.*",
+   "speed": 0.94,
+   "pause": 0.85,
+   "shots": [
+    {
+     "scene": "orbitmap",
+     "camera": "in",
+     "args": {
+      "storm": true,
+      "ghost": true
+     }
+    },
+    {
+     "scene": "orbitmap",
+     "camera": "out",
+     "args": {
+      "storm": true,
+      "hit": true,
+      "label": "1 WEEK EARLIER"
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "So the sky is glowing. You have fifteen minutes. What do you do *first?*",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "citynight",
+     "camera": "rise",
+     "args": {
+      "glow": true
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    }
+   ]
+  }
+ ],
+ "pace": 1.08,
+ "ambience": "interior",
+ "status": "draft",
+ "youtube_title": "The Telegraph That Ran With No Battery | Solar Storm of 1859"
+}

@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-24-solar-storm-of-1859-today.json
 category: what-if
 topic: What if the great solar storm of 1859 hit us today? (turn: a storm of that kind crossed Earth's orbit in 2012 and missed; label the modern-day scenes as imagined)
 hook: The telegraph is unplugged from its battery, and it is still sending messages.

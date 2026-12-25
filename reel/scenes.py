@@ -2045,6 +2045,252 @@ def modernthing(a, rng):
         if a.get("label") and p > .15: _tag(ImageDraw.Draw(c), 594, 545, a["label"], 120)
     return Shot(bg, draw, "dust", 0)
 
+# --- snow stories ---
+SNOWNIGHT = ((0, (6, 9, 22)), (.35, (24, 40, 70)), (.5, (58, 78, 108)), (1, (10, 16, 30)))
+SNOWDAWN = ((0, (34, 40, 70)), (.3, (110, 96, 126)), (.45, (226, 164, 140)), (1, (60, 66, 96)))
+
+def _snow(img, y0, dawn=False, seed=211):
+    """A snowy ground from y0 down: bright at the horizon, darker near the viewer."""
+    top, low = ((206, 206, 224), (112, 124, 160)) if dawn else ((128, 150, 186), (44, 58, 92))
+    img.paste(sky(((0, top), (1, low)), seed, .12, size=(CW, CH - y0)), (0, y0))
+
+def _flakes(c, t, n=70, seed=5):
+    d, r = ImageDraw.Draw(c), random.Random(seed)
+    for _ in range(n):
+        a, b, s = r.random(), r.random(), r.random()
+        x = (a * CW + 40 * math.sin(t * .8 + s * 9)) % CW; y = (b * CH + t * (60 + 90 * s)) % CH; q = 2 + 4 * s
+        d.ellipse([x - q, y - q, x + q, y + q], fill=(222, 230, 244))
+
+def _prints(d, x0, y0, x1, y1, s0, s1, upto=1.0, col=(26, 36, 66), away=False):
+    """Boot prints in perspective from the far end (x0, y0, size s0) to the near end (x1, y1, size s1).
+    They point at the viewer; away: they point into the distance and appear from the near end."""
+    y, k = y0, 0
+    while y < y1:
+        u = (y - y0) / (y1 - y0); s = s0 + (s1 - s0) * u
+        if (u >= 1 - upto) if away else (u <= upto):
+            x = x0 + (x1 - x0) * u + (s * .62 if k % 2 else -s * .62)
+            f = -1 if away else 1
+            for dy, w, h in ((.16, .30, .36), (-.42, .23, .19)):       # sole, heel
+                cy = y + f * dy * s
+                d.ellipse([x - w * s, cy - h * s + s * .06, x + w * s, cy + h * s + s * .06], fill=(214, 224, 242))
+                d.ellipse([x - w * s, cy - h * s, x + w * s, cy + h * s], fill=col)
+        y += s * 1.25; k += 1
+
+def _ada(c, x, y, h, t, lantern=True):
+    s = person("woman", light=AMBER).resize((int(h * .484), int(h)), Image.LANCZOS)
+    put(c, s, x, y + 3 * math.sin(t * 1.3))
+    if lantern:
+        lx, ly = x + h * .22, y + h * .2
+        glow(c, lx, ly, h * .8 + 8 * math.sin(t * 9), AMBER, 130)
+        ImageDraw.Draw(c).rounded_rectangle([lx - h * .035, ly - h * .05, lx + h * .035, ly + h * .05], 6,
+                                            fill=(255, 214, 130), outline=INK, width=4)
+
+def snowdoor(a, rng):
+    """The front of a lone cabin in snow. trails: lines of prints leading out from the door (0-7); grow: they appear
+    during the shot; bell: a bell hangs on the door; night; ada: she stands on the step; label: big words at top."""
+    night = a.get("night")
+    bg = sky(SNOWNIGHT if night else SNOWDAWN, 201, .2); d = ImageDraw.Draw(bg)
+    _treeline(d, random.Random(203), 1060, (14, 22, 36) if night else (62, 64, 92), 260, 460, 90)
+    _snow(bg, 1130, not night)
+    d = ImageDraw.Draw(bg)
+    d.rectangle([170, 640, 1018, 1170], fill=(40, 28, 28))
+    for y in range(640, 1170, 53): d.line([170, y, 1018, y], fill=(20, 14, 16), width=7)
+    d.rectangle([820, 420, 900, 620], fill=(34, 28, 34)); d.rectangle([808, 400, 912, 430], fill=(214, 222, 238))
+    d.polygon([(100, 660), (330, 470), (858, 470), (1088, 660)], fill=(196, 206, 226) if night else (232, 228, 238))
+    d.polygon([(100, 660), (1088, 660), (1070, 690), (118, 690)], fill=(120, 136, 170))
+    for x in (236, 806):                                              # windows
+        glow(bg, x + 73, 860, 210, AMBER, 110)
+        d.rectangle([x, 780, x + 146, 940], fill=(250, 184, 92), outline=(22, 14, 14), width=12)
+        d.line([x + 73, 780, x + 73, 940], fill=(22, 14, 14), width=9); d.line([x, 860, x + 146, 860], fill=(22, 14, 14), width=9)
+    d.rectangle([474, 740, 714, 1170], fill=(20, 13, 14)); d.rectangle([492, 758, 696, 1170], fill=(104, 60, 40))
+    for x in (560, 628): d.line([x, 758, x, 1170], fill=(64, 36, 26), width=6)
+    for y in (830, 1080): d.rectangle([492, y, 696, y + 16], fill=(26, 24, 30))
+    d.ellipse([660, 960, 686, 986], fill=(210, 170, 96))
+    d.polygon([(440, 1160), (748, 1160), (790, 1215), (398, 1215)], fill=(178, 190, 214))
+    n = a.get("trails", 1)
+    order = [594, 300, 890, 60, 1130, -190, 1380][:n]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        for i, x in enumerate(order):
+            q = min(1, max(0, p * 1.8 - i * .1)) if a.get("grow") else 1
+            _prints(d, 594 + (x - 594) * .16, 1236, x, 2080, 26, 118, q)
+        if a.get("bell"):
+            sw = 5 * math.sin(t * .9); glow(c, 594, 900, 130, AMBER, 90)
+            d.line([594, 850, 594 + sw, 885], fill=(20, 14, 14), width=7)
+            d.polygon([(576 + sw, 885), (612 + sw, 885), (636 + sw, 950), (552 + sw, 950)], fill=(232, 186, 88))
+            d.ellipse([582 + sw, 942, 606 + sw, 966], fill=(150, 104, 44))
+        if a.get("ada"): _ada(c, 594, 1010, 380, t, bool(night))
+        _flakes(c, t)
+        if a.get("label"): _tag(d, 594, 545, a["label"], 110)
+    return Shot(bg, draw, "none", .15)
+
+def snowfield(a, rng):
+    """Looking out over the snow to the woods. reach: gate, field or trees, how far the prints have got; label.
+    behind: the view back from where she stands instead, one line of prints coming down from the woods to her;
+    ada: she stands at the near end with her lantern; walk: she follows the prints toward the trees."""
+    night = a.get("night")
+    bg = sky(SNOWNIGHT if night else SNOWDAWN, 221, .2)
+    if night: moon(bg, 880, 420, 60)
+    d = ImageDraw.Draw(bg)
+    _treeline(d, random.Random(223), 860, (24, 36, 56) if night else (92, 90, 120), 170, 300, 60)
+    _treeline(d, random.Random(225), 900, (10, 17, 30) if night else (50, 54, 82), 240, 430, 100)
+    _snow(bg, 890, not night, 227); d = ImageDraw.Draw(bg)
+    if not a.get("behind"):
+        for x in list(range(-20, 500, 86)) + list(range(720, CW + 60, 86)):
+            d.rectangle([x, 1130, x + 18, 1262], fill=(44, 32, 34)); d.rectangle([x - 3, 1120, x + 21, 1134], fill=(228, 232, 244))
+        for x0, x1 in ((-20, 500), (700, CW)):
+            for y in (1160, 1210): d.rectangle([x0, y, x1, y + 13], fill=(56, 40, 40))
+        for x in (478, 692): d.rectangle([x, 1070, x + 30, 1275], fill=(34, 24, 28)); d.rectangle([x - 6, 1056, x + 36, 1074], fill=(228, 232, 244))
+    far, fx, fs = {"gate": (1175, 594, 44), "field": (1020, 600, 26), "trees": (905, 606, 13)}[a.get("reach", "trees")]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("behind"):
+            _prints(d, 640, 905, 594, 2080, 12, 120)
+            if a.get("ada"): _ada(c, 594, 1290, 560, t)
+        else:
+            _prints(d, fx, far, 594, 2080, fs, 120, 1 if a.get("walk") or a.get("still") else min(1, .25 + p * 1.1), away=True)
+            if a.get("walk"):
+                q = .15 + .55 * p; y = 1330 - 400 * q; _ada(c, 598, y, 420 - 300 * q, t)
+        _flakes(c, t, seed=9)
+        if a.get("label"): _tag(d, 594, 545, a["label"], 110)
+    return Shot(bg, draw, "none", .12)
+
+def _sole(p, x, y, k, col, heel=None):
+    """A boot sole seen from above, toe up. (x, y) is its middle, k its half length."""
+    p.poly([(x - .34 * k, y - .5 * k), (x + .34 * k, y - .5 * k), (x + .25 * k, y + .25 * k), (x - .25 * k, y + .25 * k)], col)
+    p.oval((x - .38 * k, y - k, x + .38 * k, y - .1 * k), col)
+    p.oval((x - .29 * k, y + .3 * k, x + .29 * k, y + k), heel or col)
+
+def bootprint(a, rng):
+    """Straight down at the snow. Default: one deep print. fit: her boot comes down and fills it exactly;
+    feet: a line of prints that ends in the pair of boots she is standing in; label."""
+    night = a.get("night"); bg = Image.new("RGB", (CW, CH)); _snow(bg, 0, not night, 231)
+    deep = (24, 34, 62) if night else (58, 68, 108)
+    lip = (150, 172, 208) if night else (240, 240, 250)
+    def pr(p, x, y, k):
+        _sole(p, x + k * .03, y + k * .05, k * 1.05, lip + (255,)); _sole(p, x, y, k, deep + (255,))
+        for i in range(5): p.line([(x - .27 * k, y - (.8 - i * .15) * k), (x + .27 * k, y - (.8 - i * .15) * k)], tuple(v + 20 for v in deep) + (255,), .035 * k)
+    def boot(p, x, y, k):
+        _sole(p, x, y, k, (74, 44, 32, 255)); _sole(p, x, y, k * .9, (112, 68, 46, 255))
+        for i in range(4): p.line([(x - .15 * k, y - (.42 - i * .13) * k), (x + .15 * k, y - (.36 - i * .13) * k)], (222, 200, 160, 255), .035 * k)
+        p.oval((x - .26 * k, y + .12 * k, x + .26 * k, y + .8 * k), (30, 20, 22, 255))
+    if a.get("feet"):
+        art = smooth((CW, CH), lambda p: [pr(p, 594 + (105 if i % 2 else -105), 1860 - i * 235, 125) for i in range(4)], 1)
+        bg.paste(art, (0, 0), art)
+        pair = smooth((560, 440), lambda p: (boot(p, 165, 220, 165), boot(p, 395, 220, 165)))
+        def draw(c, t, p):
+            glow(c, 594, 800, 640 + 10 * math.sin(t * 9), AMBER, 90); put(c, pair, 594, 800)
+            _flakes(c, t, 40)
+            if a.get("label"): _tag(ImageDraw.Draw(c), 594, 470, a["label"], 110)
+        return Shot(bg, draw, "none", 0)
+    art = smooth((CW, CH), lambda p: pr(p, 594, 920, 330), 1); bg.paste(art, (0, 0), art)
+    b = smooth((400, 760), lambda p: boot(p, 200, 380, 330))
+    def draw(c, t, p):
+        if a.get("fit"):
+            q = min(1, p * 2.2); q = q * q * (3 - 2 * q); z = 1.35 - .35 * q
+            put(c, b.resize((int(400 * z), int(760 * z)), Image.BILINEAR), 594 + 240 * (1 - q), 920 + 330 * (1 - q))
+        _flakes(c, t, 40)
+        if a.get("label") and p > .4: _tag(ImageDraw.Draw(c), 594, 470, a["label"], 110)
+    return Shot(bg, draw, "none", 0)
+
+def bolted(a, rng):
+    """Inside the cabin, facing the front door and its big iron bolt. bell: a bell hangs from the door;
+    ada: she sits by the fire, watching it; dawn: pale light under the door; label."""
+    bg = _room(241, (62, 40, 30)); d = ImageDraw.Draw(bg)
+    d.rectangle([300, 480, 888, 1440], fill=(22, 14, 13)); d.rectangle([330, 510, 858, 1440], fill=(100, 60, 40))
+    for x in (436, 541, 647, 752): d.line([x, 510, x, 1440], fill=(58, 34, 25), width=8)
+    for y in (610, 1270): d.rectangle([330, y, 858, y + 46], fill=(74, 44, 31))
+    d.rectangle([600, 900, 780, 1000], fill=(30, 32, 40)); d.rectangle([850, 890, 950, 1010], fill=(30, 32, 40))
+    d.rectangle([560, 926, 935, 974], fill=(150, 158, 172)); d.rectangle([560, 926, 935, 938], fill=(206, 212, 222))
+    d.rectangle([640, 965, 672, 1040], fill=(150, 158, 172))
+    if a.get("dawn"): d.rectangle([330, 1424, 858, 1440], fill=(236, 220, 214))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c); fl = math.sin(t * 11) * 6 + math.sin(t * 6.1) * 8
+        glow(c, 700, 940, 620 + fl * 3, AMBER, 95)
+        if a.get("bell"):
+            d.line([460, 640, 460, 700], fill=(20, 14, 14), width=9)
+            d.polygon([(432, 700), (488, 700), (530, 810), (390, 810)], fill=(232, 186, 88)); d.ellipse([442, 798, 478, 834], fill=(150, 104, 44))
+            d.line([(438, 706), (402, 804)], fill=(255, 226, 150), width=7)
+        if a.get("ada"):
+            put(c, _seated(), 230, 1290); glow(c, 40, 1500, 560 + fl * 4, (255, 140, 60), 150)
+        if a.get("label") and p > .12: _tag(d, 594, 400, a["label"], 100)
+    return Shot(bg, draw, "dust", 0)
+
+@lru_cache(None)
+def _seated(light=AMBER, color=(16, 14, 22)):
+    """A woman sitting in a high chair, side on, facing right."""
+    def f(p):
+        k = color + (255,); w = (52, 32, 26, 255)
+        p.rect((60, 150, 100, 640), w, 10); p.rect((60, 400, 330, 440), w, 8); p.rect((300, 420, 330, 640), w, 6)
+        p.oval((130, 60, 235, 175), k); p.oval((105, 60, 165, 125), k)
+        p.poly([(130, 180), (215, 175), (240, 410), (110, 410)], k)
+        p.poly([(120, 350), (330, 360), (385, 610), (270, 610), (240, 430), (120, 420)], k)
+        p.line([(180, 230), (235, 330), (310, 352)], k, 34)
+    return rim(smooth((420, 660), f), light, 6, 3, .8)
+
+def firewindow(a, rng):
+    """Outside a cabin window at night, looking in: a woman sits by the fire. watcher: Ada stands at the glass with
+    her back to us; knock: rings on the glass; empty: nobody in the chair; label."""
+    bg = Image.new("RGB", (CW, CH), INK); d = ImageDraw.Draw(bg)
+    for y in range(0, 1560, 104):
+        d.rectangle([0, y, CW, y + 104], fill=(36 + y % 5, 28, 34)); d.line([0, y, CW, y], fill=(14, 11, 16), width=12)
+    x0, y0, x1, y1 = 194, 500, 994, 1230
+    d.rectangle([x0, y0, x1, y1], fill=(122, 66, 38))
+    for x in range(x0, x1, 100): d.line([x, y0, x, y1], fill=(88, 46, 28), width=6)
+    d.rectangle([720, 720, 994, 1230], fill=(74, 62, 62)); d.rectangle([770, 860, 994, 1230], fill=(24, 12, 12))
+    d.rectangle([700, 700, 994, 736], fill=(54, 34, 26)); d.rectangle([x0, 1190, x1, y1], fill=(60, 34, 24))
+    _snow(bg, 1560, False, 251)
+    who = _seated((255, 176, 90), (30, 20, 26))
+    front = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); fd = ImageDraw.Draw(front)
+    fd.rectangle([x0 - 34, y0 - 34, x1 + 34, y1 + 34], outline=(24, 17, 18, 255), width=36)
+    fd.rectangle([584, y0, 604, y1], fill=(24, 17, 18, 255)); fd.rectangle([x0, 676, x1, 694], fill=(24, 17, 18, 255))
+    fd.rounded_rectangle([x0 - 70, y1 + 8, x1 + 70, y1 + 62], 26, fill=(206, 216, 236, 255))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c); fl = math.sin(t * 13) * 12
+        for k, (w, h, col) in enumerate(((88, 230, (226, 96, 40)), (58, 160, (255, 168, 66)), (30, 90, (255, 232, 160)))):
+            d.polygon([(890 - w, 1200), (890 - w * .5, 1200 - h * .6), (890 + fl * (1 + k * .3), 1200 - h - fl), (890 + w * .6, 1200 - h * .55), (890 + w, 1200)], fill=col)
+        glow(c, 890, 1120, 560 + fl * 2, (255, 170, 80), 150)
+        if not a.get("empty"): put(c, who.resize((336, 528), Image.LANCZOS), 470, 960)
+        c.paste(front, (0, 0), front)
+        glow(c, 594, 900, 760, AMBER, 46)
+        if a.get("knock"): _rings(c, 690, 1080, p, color=(255, 236, 200), reach=300)
+        if a.get("watcher"): put(c, person("woman", light=AMBER).resize((436, 900), Image.LANCZOS), 800, 1530 + 3 * math.sin(t * 1.2))
+        _flakes(c, t, 60, 13)
+        if a.get("label") and p > .12: _tag(d, 594, 400, a["label"], 110)
+    return Shot(bg, draw, "none", .1)
+
+def snowwood(a, rng):
+    """Bare trunks and snow at night. ada: she walks in, lantern lit, along the prints; light: a small warm light far
+    between the trees; cabin: the light is a cabin window; prints: False for untouched snow; label."""
+    bg = sky(SNOWNIGHT, 261, .25); d = ImageDraw.Draw(bg); r = random.Random(263)
+    _treeline(d, r, 960, (30, 44, 68), 300, 520, 80); _snow(bg, 950, False, 265); d = ImageDraw.Draw(bg)
+    def trunk(d, x, w, base, col):
+        d.polygon([(x - w, base), (x - w * .7, 0), (x + w * .7, 0), (x + w, base)], fill=col)
+        d.line([x - w * .8, base - 6, x - w * .55, 0], fill=tuple(min(255, v + 34) for v in col), width=max(3, int(w * .18)))
+        for k in range(4):
+            y = 260 + k * 170 + (x * 7) % 90; s = 1 if k % 2 else -1
+            d.line([x, y, x + s * w * 5, y - w * 3], fill=col, width=int(w * .35))
+        d.ellipse([x - w * 1.7, base - w * .4, x + w * 1.7, base + w * .5], fill=(118, 138, 176))
+    for x, w, b, col in ((330, 16, 1010, (26, 36, 56)), (820, 18, 1020, (26, 36, 56)), (1010, 14, 1000, (26, 36, 56)), (140, 15, 1000, (26, 36, 56)),
+                         (210, 34, 1200, (15, 21, 36)), (960, 38, 1220, (15, 21, 36))): trunk(d, x, w, b, col)
+    near = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); nd = ImageDraw.Draw(near)
+    for x, w in ((40, 74), (1160, 82)): nd.polygon([(x - w, CH), (x - w * .8, 0), (x + w * .8, 0), (x + w, CH)], fill=(6, 9, 18, 255))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("prints", True): _prints(d, 604, 975, 594, 2080, 14, 118, away=True)
+        if a.get("light") or a.get("cabin"):
+            if a.get("cabin"):
+                d.rectangle([470, 800, 738, 965], fill=(18, 15, 22)); d.polygon([(440, 806), (520, 710), (688, 710), (768, 806)], fill=(170, 186, 214))
+                glow(c, 660, 880, 260, AMBER, 170); d.rectangle([632, 850, 690, 912], fill=(255, 200, 110)); d.rectangle([520, 850, 580, 965], fill=(84, 48, 34))
+                d.line([661, 850, 661, 912], fill=INK, width=6)
+            else:
+                glow(c, 604, 890, 190 + 14 * math.sin(t * 3), AMBER, 220); d.ellipse([594, 880, 614, 900], fill=(255, 230, 170))
+        if a.get("ada"):
+            q = p * .6; _ada(c, 600 + 6 * math.sin(t * 4), 1240 - 170 * q, 460 - 170 * q, t)
+        c.paste(near, (0, 0), near); _flakes(c, t, 60, 17)
+        if a.get("label"): _tag(d, 594, 545, a["label"], 110)
+    return Shot(bg, draw, "none", .3)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -2053,4 +2299,5 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   saltbasin, medmap, breach, gorge, shoreline,
                                   harborchart, harbor, isle, mapdesk,
                                   taiga, poles, fallmap, bog,
-                                  telegraph, aurora, sunspots, orbitmap, citynight, modernthing)}
+                                  telegraph, aurora, sunspots, orbitmap, citynight, modernthing,
+                                  snowdoor, snowfield, bootprint, bolted, firewindow, snowwood)}

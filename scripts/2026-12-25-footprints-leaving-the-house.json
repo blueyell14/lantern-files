@@ -1,0 +1,470 @@
+{
+ "topic": "Original scary story: snowy morning footprints lead out from a woman's bolted cabin and none come back",
+ "category": "original scary story",
+ "hook_type": "shocking number",
+ "hook_text": "NOBODY LEFT\nTHE HOUSE",
+ "cover_title": "PRINTS IN\nTHE SNOW",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "snowdoor",
+  "args": {
+   "trails": 7
+  }
+ },
+ "caption": "Original fiction: footprints leave her bolted door every morning. They're her size. Would you follow them?",
+ "hashtags": [
+  "#scarystories",
+  "#horrorstory",
+  "#creepy",
+  "#shortstory"
+ ],
+ "keywords": [
+  "original scary story",
+  "footprints in the snow story",
+  "cabin horror story",
+  "short horror story",
+  "animated horror"
+ ],
+ "pinned_comment": "This one is original fiction. So which one is the real Ada: the one by the fire, or the one in the snow?",
+ "cta": "Comment your answer, and send this to the friend who'd follow the footprints.",
+ "sources": [
+  "original fiction"
+ ],
+ "lines": [
+  {
+   "say": "Seven trails of footprints leave her *locked* door. None return.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "snowdoor",
+     "camera": "in",
+     "args": {
+      "trails": 7
+     }
+    },
+    {
+     "scene": "snowfield",
+     "camera": "close",
+     "args": {
+      "reach": "trees",
+      "still": true
+     }
+    }
+   ],
+   "ambience": "wind",
+   "direction": "[whispers]"
+  },
+  {
+   "say": "In this made-up story, Ada lives alone, miles from anyone.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowdoor",
+     "camera": "out",
+     "args": {
+      "night": true,
+      "trails": 0
+     }
+    },
+    {
+     "scene": "snowwood",
+     "camera": "in",
+     "args": {
+      "cabin": true,
+      "label": "FICTION",
+      "prints": false
+     }
+    }
+   ]
+  },
+  {
+   "say": "One morning, there are fresh prints in the snow, leading away from her step.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowdoor",
+     "camera": "rise",
+     "args": {
+      "trails": 1,
+      "grow": true
+     }
+    },
+    {
+     "scene": "bootprint",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "But the door is still bolted. From the *inside.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "bolted",
+     "camera": "in"
+    },
+    {
+     "scene": "bolted",
+     "camera": "close"
+    }
+   ],
+   "ambience": "interior",
+   "hush": true
+  },
+  {
+   "say": "She checks every room. Nobody is hiding. Nobody has left.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "firewindow",
+     "camera": "in",
+     "args": {
+      "empty": true
+     },
+     "ambience": "wind"
+    },
+    {
+     "scene": "bolted",
+     "camera": "right",
+     "args": {
+      "dawn": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "The next morning, there's a new trail. It goes past the *gate.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowdoor",
+     "camera": "left",
+     "args": {
+      "trails": 2,
+      "grow": true
+     }
+    },
+    {
+     "scene": "snowfield",
+     "camera": "in",
+     "args": {
+      "reach": "gate",
+      "label": "DAY 2"
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "The morning after, halfway across the field.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowfield",
+     "camera": "rise",
+     "args": {
+      "reach": "field",
+      "label": "DAY 3"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Always going out. *Never* coming back.",
+   "speed": 0.94,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "snowfield",
+     "camera": "close",
+     "args": {
+      "reach": "field",
+      "still": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "So she sets her own boot inside one.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "bootprint",
+     "camera": "out"
+    }
+   ]
+  },
+  {
+   "say": "It fits *perfectly.*",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "bootprint",
+     "camera": "in",
+     "args": {
+      "fit": true,
+      "label": "SAME SIZE"
+     }
+    }
+   ],
+   "direction": "[slowly]",
+   "hush": true
+  },
+  {
+   "say": "That night, she hangs a bell on the door and sits up by the fire.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowdoor",
+     "camera": "close",
+     "args": {
+      "night": true,
+      "trails": 3,
+      "bell": true
+     },
+     "ambience": "wind"
+    },
+    {
+     "scene": "bolted",
+     "camera": "left",
+     "args": {
+      "ada": true
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "It never rings. By dawn, there's another *trail.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowdoor",
+     "camera": "in",
+     "args": {
+      "night": true,
+      "trails": 3,
+      "bell": true
+     }
+    },
+    {
+     "scene": "snowdoor",
+     "camera": "out",
+     "args": {
+      "trails": 4,
+      "bell": true
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "On the seventh morning, the prints reach the *trees.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowfield",
+     "camera": "in",
+     "args": {
+      "reach": "trees",
+      "label": "DAY 7"
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "So after dark, she takes her lantern and *follows.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowfield",
+     "camera": "rise",
+     "args": {
+      "reach": "trees",
+      "walk": true,
+      "night": true
+     }
+    }
+   ],
+   "cue": {
+    "sound": "steps",
+    "at": "follows"
+   }
+  },
+  {
+   "say": "She walks for an hour, always straight ahead. Then, through the branches, a *light.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowwood",
+     "camera": "in",
+     "args": {
+      "ada": true
+     }
+    },
+    {
+     "scene": "snowwood",
+     "camera": "close",
+     "args": {
+      "light": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "It's a house. She knows that door. She knows that *bell.*",
+   "speed": 0.94,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "snowwood",
+     "camera": "out",
+     "args": {
+      "cabin": true
+     }
+    },
+    {
+     "scene": "snowdoor",
+     "camera": "close",
+     "args": {
+      "night": true,
+      "trails": 0,
+      "bell": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Inside, by the fire, a woman sits listening. It's *her.*",
+   "speed": 0.9,
+   "pause": 0.95,
+   "shots": [
+    {
+     "scene": "firewindow",
+     "camera": "in"
+    },
+    {
+     "scene": "firewindow",
+     "camera": "close"
+    }
+   ],
+   "direction": "[slowly]",
+   "hush": true
+  },
+  {
+   "say": "She knocks on the glass. The woman never looks up.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "firewindow",
+     "camera": "out",
+     "args": {
+      "watcher": true,
+      "knock": true
+     }
+    },
+    {
+     "scene": "firewindow",
+     "camera": "rise",
+     "args": {
+      "watcher": true
+     }
+    }
+   ],
+   "cue": {
+    "sound": "knock",
+    "at": "knocks"
+   }
+  },
+  {
+   "say": "So she turns around to go home.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "snowwood",
+     "camera": "right",
+     "args": {
+      "ada": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "There aren't seven trails in the snow. There's only *one.*",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "snowfield",
+     "camera": "out",
+     "args": {
+      "behind": true,
+      "night": true
+     }
+    },
+    {
+     "scene": "snowfield",
+     "camera": "in",
+     "args": {
+      "behind": true,
+      "night": true,
+      "label": "ONLY ONE"
+     }
+    }
+   ]
+  },
+  {
+   "say": "And it stops at her own *feet.*",
+   "speed": 0.86,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "bootprint",
+     "camera": "rise",
+     "args": {
+      "feet": true,
+      "night": true
+     }
+    }
+   ],
+   "direction": "[whispers]",
+   "hush": true
+  },
+  {
+   "say": "So which one of them never came *home?*",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    }
+   ],
+   "ambience": "none"
+  }
+ ],
+ "pace": 1.06,
+ "ambience": "wind",
+ "status": "draft",
+ "youtube_title": "Seven Trails of Footprints, and Nobody Left the House | Scary Story"
+}

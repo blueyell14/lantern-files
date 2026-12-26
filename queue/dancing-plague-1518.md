@@ -1,4 +1,5 @@
-status: new
+status: skipped
+note: same story as a finished video kept as a Buffer draft; change status back to new to restore
 category: historical mystery
 topic: The dancing plague of Strasbourg, 1518: one woman began to dance in the street, and the city could not stop
 hook: A woman dances alone in the street with no music, and she cannot stop.

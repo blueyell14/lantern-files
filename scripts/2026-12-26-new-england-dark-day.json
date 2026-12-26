@@ -1,0 +1,443 @@
+{
+ "topic": "New England's Dark Day of 19 May 1780, when noon turned to night",
+ "category": "historical mystery",
+ "hook_type": "ending first",
+ "hook_text": "CANDLES\nAT NOON",
+ "cover_title": "THE DAY NOON\nTURNED BLACK",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "common",
+  "camera": "close",
+  "args": {
+   "candles": true
+  }
+ },
+ "caption": "May 19, 1780: New England went dark at noon, with no storm. Would you have stayed calm? 👇",
+ "hashtags": [
+  "#darkday",
+  "#newengland",
+  "#unsolvedmysteries",
+  "#historymystery"
+ ],
+ "keywords": [
+  "New England Dark Day",
+  "Dark Day 1780",
+  "May 19 1780",
+  "Abraham Davenport",
+  "history mystery"
+ ],
+ "pinned_comment": "Noon goes black, no storm, no warning. What's the first thing you'd do?",
+ "cta": "Comment your answer, and send this to the friend who'd light a candle and keep working.",
+ "sources": [
+  "https://munewsarchives.missouri.edu/news-releases/2008/0609-guyette-tree-ring-fire-release.php.html",
+  "https://www.americanheritage.com/dark-day-1780",
+  "https://en.wikipedia.org/wiki/New_England%27s_Dark_Day"
+ ],
+ "lines": [
+  {
+   "say": "By noon, the sky had gone as black as *midnight.*",
+   "speed": 0.94,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "common",
+     "camera": "in",
+     "args": {
+      "candles": true
+     }
+    }
+   ],
+   "ambience": "none",
+   "direction": "[slowly]"
+  },
+  {
+   "say": "No storm. People lit *candles* just to see.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "common",
+     "camera": "close",
+     "args": {
+      "candles": true
+     }
+    },
+    {
+     "scene": "council",
+     "camera": "in",
+     "args": {
+      "candles": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "New England, *1780.* At dawn one Friday in May, the sun comes up *pink.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "smokemap",
+     "camera": "left",
+     "args": {
+      "label": "MAY 19, 1780",
+      "mark": true
+     }
+    },
+    {
+     "scene": "common",
+     "camera": "in",
+     "args": {
+      "pink": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "By eleven in the morning, the light is *dying.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "common",
+     "camera": "right",
+     "args": {
+      "dim": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Flowers fold their petals. Night birds start to *sing.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "nightsigns",
+     "camera": "in",
+     "args": {
+      "show": "flowers"
+     }
+    },
+    {
+     "scene": "nightsigns",
+     "camera": "right",
+     "args": {
+      "show": "bird"
+     }
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "In one town, roosters crow as if it's night. It's *two* in the afternoon.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "nightsigns",
+     "camera": "left",
+     "args": {
+      "show": "rooster"
+     }
+    },
+    {
+     "scene": "nightsigns",
+     "camera": "close",
+     "args": {
+      "show": "rooster",
+      "label": "2 PM"
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "People crowd into the *churches.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "common",
+     "camera": "rise",
+     "args": {
+      "crowd": true
+     }
+    }
+   ],
+   "ambience": "none",
+   "cue": {
+    "sound": "bell",
+    "at": "churches"
+   }
+  },
+  {
+   "say": "In Connecticut, lawmakers fear this is *Judgment Day.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "council",
+     "camera": "left"
+    },
+    {
+     "scene": "council",
+     "camera": "close"
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "One of them, Abraham Davenport, refuses to *leave.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "council",
+     "camera": "in",
+     "args": {
+      "stand": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "If it is the end, he wants to be found doing his *duty.* He asks for candles.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "council",
+     "camera": "close",
+     "args": {
+      "stand": true
+     }
+    },
+    {
+     "scene": "council",
+     "camera": "out",
+     "args": {
+      "stand": true,
+      "candles": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "George Washington notes the dark day in his *diary.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "logbook",
+     "camera": "in",
+     "args": {
+      "text": [
+       "Washington's",
+       "diary",
+       "",
+       "New Jersey",
+       "May 1780"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "say": "So what can switch off the sun at *noon?*",
+   "speed": 0.96,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in"
+    }
+   ],
+   "ambience": "none",
+   "direction": "[curious]"
+  },
+  {
+   "say": "One guess at the time: a *blazing star* had blocked it.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "blazingstar",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "But there were *clues.* Soot, in the rivers and the rain.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sootwater",
+     "camera": "in",
+     "args": {
+      "river": true
+     }
+    },
+    {
+     "scene": "sootwater",
+     "camera": "close",
+     "args": {
+      "label": "SOOT"
+     }
+    }
+   ],
+   "cue": {
+    "sound": "drip",
+    "at": "rain"
+   }
+  },
+  {
+   "say": "And when night came, the moon looked *red.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "common",
+     "camera": "in",
+     "args": {
+      "redmoon": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "The best evidence took over *two hundred years* to find.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "treerings",
+     "camera": "right"
+    }
+   ]
+  },
+  {
+   "say": "It was hiding inside *trees,* in Ontario, Canada.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "treerings",
+     "camera": "in",
+     "args": {
+      "count": true
+     }
+    },
+    {
+     "scene": "smokemap",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "Their rings hold scars from a major *fire* in *1780.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "treerings",
+     "camera": "close",
+     "args": {
+      "scar": true
+     }
+    },
+    {
+     "scene": "treerings",
+     "camera": "in",
+     "args": {
+      "scar": true,
+      "year": "1780"
+     }
+    }
+   ]
+  },
+  {
+   "say": "So the likely cause: *smoke* from huge wildfires, carried high overhead.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "smokemap",
+     "camera": "in",
+     "args": {
+      "fire": true
+     }
+    },
+    {
+     "scene": "smokemap",
+     "camera": "close",
+     "args": {
+      "fire": true,
+      "smoke": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Thick fog and cloud may have helped.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "smokemap",
+     "camera": "out",
+     "args": {
+      "fire": true,
+      "smoke": true,
+      "covered": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Probably not the end of the world. Just a forest, *burning* out of sight.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "common",
+     "camera": "out"
+    },
+    {
+     "scene": "smokemap",
+     "camera": "close",
+     "args": {
+      "fire": true
+     }
+    }
+   ],
+   "direction": "[whispers]",
+   "hush": true
+  },
+  {
+   "say": "If noon went black tomorrow, would *you* stay, or run?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ]
+  }
+ ],
+ "pace": 1.09,
+ "ambience": "none",
+ "status": "draft",
+ "youtube_title": "The Day Noon Turned Black | New England's Dark Day 1780"
+}

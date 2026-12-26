@@ -2291,6 +2291,265 @@ def snowwood(a, rng):
         if a.get("label"): _tag(d, 594, 545, a["label"], 110)
     return Shot(bg, draw, "none", .3)
 
+# --- New England's Dark Day, 1780 ---
+PINKDAWN = ((0, (70, 74, 112)), (.35, (196, 130, 138)), (.52, (246, 176, 140)), (1, (40, 34, 42)))
+PALLED = ((0, (18, 13, 14)), (.35, (52, 35, 22)), (.54, (104, 68, 34)), (1, (14, 11, 12)))
+REDNIGHT = ((0, (12, 8, 14)), (.4, (44, 20, 26)), (.55, (92, 40, 36)), (1, (12, 9, 13)))
+
+def _village(img, dark):
+    """A New England green: meetinghouse with a steeple, saltbox houses, a rail fence. dark: windows are drawn lit."""
+    wall, side, roof, land, near = ((52, 40, 34), (38, 29, 27), (22, 16, 18), (26, 20, 18), (12, 10, 12)) if dark else \
+                                   ((196, 176, 164), (150, 128, 126), (84, 62, 66), (92, 84, 74), (44, 40, 42))
+    pane = (255, 196, 96) if dark else (92, 88, 104)
+    d = ImageDraw.Draw(img)
+    d.polygon([(0, 1080), (320, 1030), (700, 1070), (CW, 1020), (CW, 1300), (0, 1300)], fill=side if dark else (124, 116, 104))
+    _treeline(d, random.Random(403), 1130, near if dark else (74, 78, 76), 120, 240, 66)
+    d.polygon([(0, 1190), (CW, 1170), (CW, CH), (0, CH)], fill=land)
+    d.polygon([(560, 1250), (630, 1250), (860, CH), (330, CH)], fill=tuple(v + 14 for v in land))       # path to the door
+    for x, w in ((60, 270), (880, 270)):                                                                # saltbox houses
+        d.rectangle([x, 1050, x + w, 1230], fill=wall); d.polygon([(x - 20, 1056), (x + w * .4, 930), (x + w + 20, 1056)], fill=roof)
+        d.rectangle([x + w * .34, 890, x + w * .48, 980], fill=roof); d.rectangle([x + w * .42, 1130, x + w * .6, 1230], fill=roof)
+        for wx in (x + 34, x + w - 78):
+            if dark: glow(img, wx + 22, 1128, 110, AMBER, 110)
+            d.rectangle([wx, 1100, wx + 44, 1156], fill=pane); d.line([wx + 22, 1100, wx + 22, 1156], fill=roof, width=5)
+    d.rectangle([420, 940, 770, 1255], fill=wall); d.polygon([(396, 946), (595, 800), (794, 946)], fill=roof)
+    d.rectangle([540, 660, 650, 860], fill=wall); d.polygon([(528, 664), (595, 440), (662, 664)], fill=roof)
+    d.rectangle([572, 700, 618, 780], fill=roof)
+    for wx in (452, 684):
+        if dark: glow(img, wx + 27, 1070, 150, AMBER, 130)
+        d.rounded_rectangle([wx, 1010, wx + 54, 1130], 26, fill=pane); d.line([wx + 27, 1010, wx + 27, 1130], fill=roof, width=5)
+    if dark: glow(img, 595, 1190, 170, AMBER, 150)
+    d.rectangle([548, 1100, 642, 1255], fill=(255, 206, 120) if dark else roof)
+    for x in range(-20, CW, 150):
+        if not 420 < x < 740: d.rectangle([x, 1290, x + 20, 1400], fill=near)
+    for y in (1312, 1354):
+        d.line([(0, y), (440, y)], fill=near, width=11); d.line([(760, y), (CW, y)], fill=near, width=11)
+
+def common(a, rng):
+    """The village green on 19 May 1780. pink: dawn with a pink sun; dim: morning light dies to black as the shot runs;
+    default: dark as night with lit windows. candles: townspeople hold candles; crowd: they walk to the meetinghouse;
+    redmoon: a red moon overhead; label: big words at top."""
+    dark = sky(REDNIGHT if a.get("redmoon") else PALLED, 405, .5); _village(dark, True)
+    day = None
+    if a.get("pink") or a.get("dim"):
+        day = sky(PINKDAWN, 407, .22)
+        glow(day, 890, 640, 420, (255, 150, 150), 190); ImageDraw.Draw(day).ellipse([800, 550, 980, 730], fill=(255, 176, 172))
+        _village(day, False)
+    folk = [person(k, light=AMBER).resize((200, 413), Image.LANCZOS) for k in ("man", "woman")]
+    def draw(c, t, p):
+        if a.get("dim"): c.paste(Image.blend(day, dark, min(1, max(0, (p - .08) * 1.25))), (0, 0))
+        if a.get("redmoon"):
+            glow(c, 880, 640, 420, (255, 70, 40), 150); d = ImageDraw.Draw(c); d.ellipse([786, 546, 974, 734], fill=(206, 62, 38))
+            for x, y, s in ((850, 610, 28), (910, 660, 20), (866, 690, 14)): d.ellipse([x - s, y - s, x + s, y + s], fill=(176, 48, 32))
+        if a.get("candles"):
+            for i, (x, y) in enumerate(((190, 1330), (430, 1390), (760, 1400), (1000, 1330))):
+                put(c, folk[i % 2], x, y + 3 * math.sin(t * 1.3 + i)); hx, hy = x + 80, y + 20 + 3 * math.sin(t * 1.3 + i)
+                glow(c, hx, hy - 40, 190 + 12 * math.sin(t * 11 + i), AMBER, 190); d = ImageDraw.Draw(c)
+                d.rectangle([hx - 8, hy - 20, hx + 8, hy + 30], fill=(226, 212, 176))
+                d.polygon([(hx - 9, hy - 22), (hx + 2 * math.sin(t * 15 + i), hy - 58), (hx + 9, hy - 22)], fill=(255, 232, 170))
+        if a.get("crowd"):
+            for i in range(9):
+                q = (i / 9 + p * .3) % 1; k = 1 - .62 * q                       # smaller as they near the door
+                x = 595 + (1 - q) * (-330 + 82 * i); y = 1420 - 220 * q
+                f = folk[i % 2]; put(c, f.resize((int(200 * k), int(413 * k)), Image.BILINEAR), x, y + 5 * k * abs(math.sin(t * 5 + i)))
+        if a.get("label") and p > .12: _tag(ImageDraw.Draw(c), 594, 560, a["label"], 110)
+    return Shot(day if a.get("pink") else dark, draw, "dust", .15 if day and a.get("pink") else .35)
+
+def nightsigns(a, rng):
+    """Living things fooled by the dark. show: flowers (petals fold), bird (sings on a branch), rooster (crows on a
+    fence, with a frog by the pond). label: big words at top."""
+    show = a.get("show", "flowers")
+    bg = sky(PALLED, 411, .5); d = ImageDraw.Draw(bg)
+    _treeline(d, random.Random(413), 1150, (26, 19, 18), 180, 340, 80); d.rectangle([0, 1170, CW, CH], fill=(18, 15, 15))
+    glow(bg, 594, 960, 700, (210, 140, 70), 90)
+    k = (10, 9, 13, 255)
+    if show == "bird":
+        d.line([(0, 1150), (420, 1090), (800, 1110), (CW, 1010)], fill=k[:3], width=44, joint="curve")
+        for x, y, s in ((180, 1120, -1), (330, 1090, 1), (930, 1060, -1), (1060, 1040, 1)):
+            d.line([(x, y), (x + 50, y + s * 90)], fill=k[:3], width=14); d.ellipse([x + 10, y + s * 90 - 44, x + 100, y + s * 90 + 44], fill=(24, 22, 20))
+    def bird(p):
+        p.poly([(40, 330), (150, 190), (300, 170), (330, 270), (230, 350), (130, 350)], k); p.oval((230, 70, 380, 220), k)
+        p.poly([(366, 110), (450, 84), (374, 146)], k); p.poly([(374, 150), (444, 168), (360, 182)], k)
+        p.line([(210, 340), (206, 420)], k, 10); p.line([(250, 335), (250, 420)], k, 10); p.oval((306, 116, 328, 138), (255, 214, 130, 255))
+    def rooster(p):
+        p.poly([(150, 210), (90, 90), (20, 70), (8, 170), (50, 270), (130, 340)], k)                      # tail
+        p.poly([(110, 250), (260, 270), (330, 130), (396, 130), (410, 300), (350, 420), (230, 450), (140, 380)], k)
+        p.oval((318, 60, 412, 160), k); p.poly([(404, 78), (470, 34), (412, 112)], k); p.poly([(408, 116), (464, 124), (400, 142)], k)
+        p.poly([(326, 74), (330, 18), (356, 50), (374, 8), (390, 50), (416, 30), (404, 84)], (176, 48, 36, 255))
+        p.oval((386, 146, 418, 200), (176, 48, 36, 255)); p.oval((366, 86, 382, 102), (255, 214, 130, 255))
+        for x in (240, 290): p.line([(x, 430), (x, 540)], (120, 78, 40, 255), 12)
+    def frog(p):
+        g = (44, 56, 34, 255)
+        p.oval((30, 70, 270, 210), g); p.oval((180, 30, 320, 150), g); p.oval((226, 6, 280, 60), g); p.oval((240, 18, 268, 46), (255, 214, 130, 255))
+        p.poly([(40, 150), (0, 216), (150, 216)], g); p.line([(230, 180), (250, 216), (300, 216)], g, 18); p.oval((214, 120, 316, 200), (150, 146, 92, 255))
+    if show == "bird": sp = rim(smooth((470, 430), bird), (255, 190, 110))
+    if show == "rooster":
+        for y in (1190, 1290): d.rectangle([0, y, 800, y + 34], fill=(40, 28, 24))
+        for x in (90, 380, 680): d.rectangle([x, 1130, x + 50, 1500], fill=(34, 24, 22))
+        d.ellipse([720, 1330, 1300, 1520], fill=(56, 44, 34)); d.ellipse([770, 1350, 1260, 1490], fill=(84, 62, 40))
+        sp, fr = rim(smooth((480, 550), rooster), (255, 190, 110)), rim(smooth((330, 220), frog), (255, 190, 110))
+    def draw(c, t, p):
+        if show == "flowers":
+            q = min(1, p * 1.25); q = q * q * (3 - 2 * q); lay = layer(); d = ImageDraw.Draw(lay)
+            for i, (x, y, s) in enumerate(((594, 930, 1.35), (270, 1060, .95), (930, 1080, 1.0))):
+                sway = 8 * math.sin(t * 1.2 + i)
+                d.line([(x, y + 40), (x + 14, y + 260), (x, 1700)], fill=(52, 66, 42, 255), width=int(20 * s))
+                d.polygon([(x + 6, y + 380), (x + 150 * s, y + 250), (x + 30, y + 460)], fill=(58, 74, 46, 255))
+                for j in (-3, 3, -2, 2, -1, 1, 0):                                 # outer petals first; they swing shut
+                    an = math.radians(j * (30 * (1 - q) + 5 * q)); L, w = 230 * s, (62 - 10 * q) * s
+                    ux, uy = math.sin(an), -math.cos(an); bx, by = x + sway * .3, y + 40
+                    pts = [(bx + ux * L * f + uy * w * g, by + uy * L * f - ux * w * g) for f, g in
+                           ((0, .2), (.3, .85), (.6, 1), (.85, .6), (1, 0), (.85, -.6), (.6, -1), (.3, -.85), (0, -.2))]
+                    v = 1 - .1 * abs(j) - .22 * q
+                    d.polygon(pts, fill=(int(226 * v), int(120 * v), int(112 * v), 255), outline=(96, 40, 46, 255))
+                if q < .8: r = 34 * s * (1 - q); d.ellipse([x - r, y + 10 - r, x + r, y + 10 + r], fill=(250, 200, 110, 255))
+                d.ellipse([x - 34 * s, y + 14, x + 34 * s, y + 74], fill=(58, 74, 46, 255))
+            c.paste(lay, (0, 0), lay)
+        elif show == "bird":
+            _rings(c, 800, 850, p, reach=330); put(c, sp, 594, 905 + 4 * math.sin(t * 9))
+        else:
+            put(c, sp, 400, 925 + 5 * math.sin(t * 7), 3 * math.sin(t * 3)); _rings(c, 640, 740, p, reach=300)
+            put(c, fr, 960, 1310 + 5 * math.sin(t * 8))
+        if a.get("label") and p > .1: _tag(ImageDraw.Draw(c), 594, 540, a["label"], 120)
+    return Shot(bg, draw, "dust", .25)
+
+def council(a, rng):
+    """Connecticut's council chamber, black windows. stand: one man rises and stays; candles: candles light along the table."""
+    bg = _room(421, (58, 42, 34)); d = ImageDraw.Draw(bg)
+    for x in (150, 790):
+        d.rectangle([x - 22, 520, x + 270, 960], fill=(84, 60, 44)); d.rectangle([x, 542, x + 248, 938], fill=(8, 7, 10))
+        d.line([x + 124, 542, x + 124, 938], fill=(84, 60, 44), width=14)
+        for y in (674, 806): d.line([x, y, x + 248, y], fill=(84, 60, 44), width=12)
+    def man(p):
+        k = (13, 12, 18, 255)
+        p.poly([(60, 220), (240, 220), (276, 620), (24, 620)], k); p.oval((95, 84, 205, 214), k); p.line([(66, 250), (28, 400), (60, 520)], k, 38)
+        p.line([(234, 250), (272, 400), (240, 520)], k, 38); h = (150, 142, 134, 255); p.oval((90, 62, 210, 170), h); p.rect((80, 118, 116, 196), h, 16); p.rect((184, 118, 220, 196), h, 16); p.oval((106, 92, 194, 210), k)
+        p.poly([(126, 214), (174, 214), (162, 300), (138, 300)], (190, 176, 150, 255))
+    him = rim(smooth((300, 620), man), (255, 190, 104), 6, 3, .9)
+    seats = ((130, 1090), (330, 1060), (860, 1060), (1060, 1090))
+    table = smooth((CW, 420), lambda p: (p.poly([(60, 40), (1128, 40), (1230, 190), (-40, 190)], (104, 68, 44, 255)), p.rect((-40, 188, 1230, 240), (62, 40, 28, 255)),
+                                         p.rect((60, 240, 120, 420), (46, 30, 22, 255)), p.rect((1070, 240, 1130, 420), (46, 30, 22, 255))))
+    paper = [(240, 1310), (430, 1340), (760, 1330), (900, 1300)]
+    def draw(c, t, p):
+        n = 5 if not a.get("candles") else 1 + int(min(1, p * 1.6) * 4)
+        glow(c, 594, 1050, 700, AMBER, 46 + (14 * n if a.get("candles") else 0))
+        for i, (x, y) in enumerate(seats): put(c, him, x, y + (3 if a.get("stand") else 7) * math.sin(t * 1.5 + i * 2), 0 if a.get("stand") else 2.5 * math.sin(t * 1.2 + i))
+        if a.get("stand"): put(c, him.resize((390, 806), Image.LANCZOS), 594, 1010 - 60 * min(1, p * 3))
+        else: put(c, him, 594, 1070 + 4 * math.sin(t * 1.4))
+        c.paste(table, (0, 1230), table); d = ImageDraw.Draw(c)
+        for x, y in paper: d.polygon([(x, y), (x + 80, y - 8), (x + 96, y + 34), (x + 8, y + 42)], fill=(216, 200, 164))
+        for x in ([594, 380, 810, 190, 1000][:n] if a.get("candles") else [190]): candle(c, x, 1190, t + x)
+    return Shot(bg, draw, "dust", .1)
+
+def sootwater(a, rng):
+    """Rain falling into a barrel of water, black flecks of soot spreading on it. river: a river running past instead. label."""
+    bg = sky(PALLED, 431, .45); d = ImageDraw.Draw(bg); r = random.Random(433)
+    if a.get("river"):
+        _treeline(d, random.Random(435), 1000, (24, 18, 18), 180, 330, 70); d.rectangle([0, 1010, CW, CH], fill=(30, 25, 22))
+        d.polygon([(480, 1010), (680, 1010), (1130, 1700), (1188, CH), (0, CH), (60, 1700)], fill=(104, 96, 88))
+    else:
+        d.rectangle([0, 1250, CW, CH], fill=(26, 20, 18)); b = barrel(860, 900).resize((860, 900)); bg.paste(b, (164, 960), b)
+        d.ellipse([170, 850, 1018, 1130], fill=(48, 34, 28)); d.ellipse([206, 876, 982, 1104], fill=(112, 104, 94))
+    flecks = [(r.random(), r.random(), r.uniform(.5, 1.3), r.random()) for _ in range(120)]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("river"):
+            for u, v, s, w in flecks:
+                q = (v + t * .09) % 1; y = 1010 + 690 * q ** 1.4; half = 100 + 435 * (y - 1010) / 690
+                x = 594 + (u - .5) * 1.7 * half + 8 * math.sin(t * 2 + w * 9); k = (4 + 15 * q) * s
+                if w < .3: d.line([(x - k * 4, y), (x + k * 4, y)], fill=(150, 140, 126), width=4)
+                else: d.ellipse([x - k * 1.5, y - k * .5, x + k * 1.5, y + k * .5], fill=(14, 12, 13))
+        else:
+            for i in range(6):
+                q = (t * .7 + i / 6) % 1; x, y = 594 + 260 * math.sin(i * 2.4), 990 + 62 * math.cos(i * 1.7)
+                d.ellipse([x - 110 * q, y - 30 * q, x + 110 * q, y + 30 * q], outline=(164, 154, 138), width=4)
+            for i, (u, v, s, w) in enumerate(flecks[:int(30 + 90 * p)]):
+                an, rr = u * 6.283 + .12 * t, math.sqrt(v) * .93; k = 9 * s
+                x, y = 594 + 380 * rr * math.cos(an), 990 + 106 * rr * math.sin(an); d.ellipse([x - k * 1.4, y - k * .6, x + k * 1.4, y + k * .6], fill=(14, 12, 13))
+            for u, v, s, w in flecks[:46]:                                        # dirty drops on their way down
+                x = 210 + u * 770; y = (v * 960 + t * (900 + 300 * w)) % 960
+                d.line([(x, y), (x - 4, y + 40)], fill=(20, 17, 18) if w < .5 else (168, 158, 142), width=5)
+        if a.get("label") and p > .12: _tag(d, 594, 620, a["label"], 150)
+    return Shot(bg, draw, "none", .1)
+
+def blazingstar(a, rng):
+    """A guess from 1780: a blazing star slides in front of the Sun and blots it out (drawn as an idea, not a fact). label."""
+    bg = sky(((0, (8, 6, 16)), (.5, (46, 28, 30)), (1, (8, 6, 12))), 441, .35); _stars(bg, 443, CH, 220); sun = _disc_sun(620)
+    def draw(c, t, p):
+        glow(c, 594, 960, 640, (255, 170, 80), int(200 * (1 - .6 * p))); put(c, sun, 594, 960)
+        q = min(1, p * 1.25); x, y = 1090 - 496 * q, 640 + 320 * q; d = ImageDraw.Draw(c)
+        for k in range(16):                                                        # the tail trails back the way it came
+            f = k / 16; glow(c, x + 520 * f, y - 335 * f, 150 * (1 - f) + 40, (150, 196, 255), 120 * (1 - f) + 10)
+        glow(c, x, y, 520, (120, 176, 255), 255); d = ImageDraw.Draw(c); d.ellipse([x - 262, y - 262, x + 262, y + 262], fill=(16, 14, 26), outline=(170, 206, 255), width=10)
+        if a.get("label") and p > .12: _tag(d, 594, 520, a["label"], 110)
+    return Shot(bg, draw, "dust", 0)
+
+def treerings(a, rng):
+    """A cut slice of trunk with growth rings. count: a marker sweeps in ring by ring; scar: a black fire scar sits on one
+    ring, glowing; label: big words at top; year: words beside the scar."""
+    bg = _room(451, (44, 34, 32)); d = ImageDraw.Draw(bg); glow(bg, 594, 980, 760, AMBER, 70)
+    cx, cy = 594, 980
+    def blob(rr, wob=1.0): return [(cx + rr * (1 + wob * (.035 * math.sin(3 * u + .6) + .022 * math.sin(7 * u))) * math.cos(u),
+                                    cy + rr * (1 + wob * (.035 * math.sin(3 * u + .6) + .022 * math.sin(7 * u))) * math.sin(u)) for u in [i * math.pi / 90 for i in range(180)]]
+    d.polygon(blob(462), fill=(50, 34, 26)); d.polygon(blob(432), fill=(196, 146, 92)); r = random.Random(453); rr = 420
+    while rr > 14:
+        d.polygon(blob(rr), fill=(198 + r.randint(-10, 8), 148 + r.randint(-10, 8), 94 + r.randint(-8, 6)), outline=None)
+        d.line(blob(rr) + blob(rr)[:1], fill=(126, 82, 48), width=r.choice((3, 4, 6))); rr -= r.randint(12, 21)
+    for u, L in ((.9, 330), (3.9, 240)): d.line([(cx, cy), (cx + L * math.cos(u), cy + L * math.sin(u))], fill=(92, 58, 36), width=6)
+    mark = blob(268)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("count"):
+            for k in range(1 + int(min(1, p * 1.3) * 7)):
+                b = blob(420 - 25 * k); d.line(b + b[:1], fill=(255, 226, 160), width=7 if k == int(min(1, p * 1.3) * 7) else 3)
+        if a.get("scar"):
+            seg = mark[146:172]; q = min(1, p * 2.5)
+            a0, a1 = 5.02, 5.62; rim_ = [(cx + 466 * math.cos(a0 + (a1 - a0) * k / 8), cy + 466 * math.sin(a0 + (a1 - a0) * k / 8)) for k in range(9)]
+            d.polygon([seg[6], seg[13], seg[20]] + rim_[::-1], fill=(30, 18, 16)); d.line(seg[2:-2], fill=(30, 18, 16), width=26, joint="curve")
+            mx, my = seg[13]; glow(c, mx, my, 150 + 14 * math.sin(t * 6), (255, 104, 44), 190 * q)
+            d.line(mark + mark[:1], fill=(255, 140, 70), width=6)
+            if a.get("year") and p > .2: _tag(d, 594, 600, a["year"], 170)
+        if a.get("label") and p > .12: _tag(d, 594, 480, a["label"], 100)
+    return Shot(bg, draw, "dust", .05)
+
+def smokemap(a, rng):
+    """Old-style map from Ontario to New England. trees mark the Algonquin Highlands; mark: a red ring on New England instead; fire: flames there; smoke: the smoke
+    drifts southeast and covers New England as the shot runs (covered: already there); label: big words at top. Not to scale."""
+    bg = sky(((0, (178, 152, 110)), (1, (146, 118, 82))), 461, .22); d = ImageDraw.Draw(bg); land, dark, water = (112, 98, 64), (52, 36, 24), (126, 132, 124)
+    for x in range(0, CW, 160): d.line([x, 0, x, CH], fill=(136, 110, 78), width=3)
+    for y in range(0, CH, 160): d.line([0, y, CW, y], fill=(136, 110, 78), width=3)
+    d.polygon([(0, 0), (1188, 0), (1188, 860), (1090, 900), (1030, 980), (985, 1040), (1000, 1110), (1070, 1130), (1062, 1090), (1090, 1130), (1050, 1170), (930, 1185),
+               (800, 1230), (760, 1290), (700, 1420), (660, 1560), (590, 1720), (610, 1880), (540, CH), (0, CH)], fill=land)
+    d.polygon([(330, 1130), (420, 1085), (560, 1090), (580, 1120), (470, 1150), (350, 1160)], fill=water)                 # Lake Ontario
+    d.polygon([(90, 1300), (300, 1200), (330, 1220), (140, 1330)], fill=water)                                             # Lake Erie
+    d.polygon([(110, 700), (190, 760), (230, 900), (190, 960), (130, 860), (80, 780)], fill=water)                         # Georgian Bay
+    d.line([(575, 1095), (700, 960), (850, 830), (1000, 700), (1188, 600)], fill=water, width=16, joint="curve")          # St Lawrence
+    for x, y, s, sz in ((480, 640, "ONTARIO", 74), (850, 1100, "NEW", 50), (850, 1155, "ENGLAND", 50), (960, 1400, "ATLANTIC", 60)):
+        d.text((x, y), s, font=font(sz), fill=dark, anchor="mm")
+    fx, fy = 410, 860; r = random.Random(463)
+    puffs = [(r.random(), r.uniform(-1, 1), r.uniform(.7, 1.3), r.random() * 6) for _ in range(46)]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("mark"):
+            q = 175 + 10 * math.sin(t * 5); d.ellipse([870 - q, 1100 - q, 870 + q, 1100 + q], outline=(150, 28, 24), width=11)
+        for dx, dy, s in () if a.get("mark") else ((-70, 26, .8), (64, 30, .85), (0, 0, 1.15)):
+            for k in range(3): w = (26 + 16 * k) * s; y = fy + dy - 96 * s + 34 * k * s; d.polygon([(fx + dx, y - 46 * s), (fx + dx - w, y + 30 * s), (fx + dx + w, y + 30 * s)], fill=(38, 50, 34))
+        if a.get("fire"):
+            glow(c, fx, fy - 30, 250 + 14 * math.sin(t * 9), (255, 110, 40), 230)
+            for i, dx in enumerate((-84, -30, 26, 82)):
+                h = 110 + 26 * math.sin(t * 10 + i * 2)
+                for w, hh, col in ((38, h, (222, 74, 30)), (22, h * .66, (255, 176, 70))):
+                    d.polygon([(fx + dx - w, fy + 34), (fx + dx - w * .6, fy + 34 - hh * .5), (fx + dx + 6 * math.sin(t * 12 + i), fy + 34 - hh), (fx + dx + w * .7, fy + 34 - hh * .45), (fx + dx + w, fy + 34)], fill=col)
+        if a.get("smoke"):
+            reach = 1 if a.get("covered") else min(1, .12 + p * 1.15); lay = Image.new("L", (CW // 4, CH // 4), 0); m = ImageDraw.Draw(lay)
+            for u, v, s, w in puffs:
+                f = ((u + .05 * t) % 1) * reach; rad = (60 + 150 * f) * s
+                x = fx + 470 * f + v * 30 * f; y = fy - 60 + 260 * f + v * 170 * f + 8 * math.sin(t + w)
+                m.ellipse([(x - rad) / 4, (y - rad * .8) / 4, (x + rad) / 4, (y + rad * .8) / 4], fill=178)
+            m = lay.filter(ImageFilter.GaussianBlur(7)).resize((CW, CH), Image.BICUBIC); c.paste(Image.new("RGB", (CW, CH), (34, 27, 26)), (0, 0), m)
+        if a.get("label") and p > .12: _tag(ImageDraw.Draw(c), 594, 480, a["label"], 100)
+    return Shot(bg, draw, "dust", 0)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -2300,4 +2559,5 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   harborchart, harbor, isle, mapdesk,
                                   taiga, poles, fallmap, bog,
                                   telegraph, aurora, sunspots, orbitmap, citynight, modernthing,
-                                  snowdoor, snowfield, bootprint, bolted, firewindow, snowwood)}
+                                  snowdoor, snowfield, bootprint, bolted, firewindow, snowwood,
+                                  common, nightsigns, council, sootwater, blazingstar, treerings, smokemap)}

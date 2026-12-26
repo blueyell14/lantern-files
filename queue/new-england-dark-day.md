@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-26-new-england-dark-day.json
 category: historical mystery
 topic: New England's Dark Day, 19 May 1780: the noon that turned to night, and the clue hidden in trees far to the north
 hook: It is noon in May, and people are lighting candles because the sky has gone black.

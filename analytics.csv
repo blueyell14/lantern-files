@@ -1,3 +1,10 @@
 video_id,platform,posted_date,posted_time,category,hook_type,duration_s,views,reach,avg_watch_s,retention_pct,completion_pct,likes,comments,shares,saves,follows
-mary-celeste,instagram,2026-12-16,16:23,historical mystery,impossible image,85.0,40,36,4.65,5.5,,0,0,0,0,
-2026-12-18-earth-with-rings,instagram,2026-12-18,18:02,what-if,impossible image,84.4,45,3,6.88,8.2,,1,0,0,0,
+mary-celeste,instagram,2026-12-16,16:23,historical mystery,impossible image,85.0,41,37,4.51,5.3,,0,0,0,0,
+2026-12-18-earth-with-rings,instagram,2026-12-18,18:02,what-if,impossible image,84.4,121,108,13.51,16.0,,1,0,0,0,
+2026-12-17-flannan-isles,instagram,2026-12-19,18:01,historical mystery,impossible image,85.6,125,109,21.04,24.6,,1,0,0,0,
+2026-12-19-echo-that-came-early,instagram,2026-12-20,18:02,original scary story,broken rule,69.0,152,135,15.33,22.2,,3,0,0,3,
+2026-12-21-mediterranean-dries-up,instagram,2026-12-21,15:02,what-if,shocking number,84.4,142,121,29.97,35.5,,0,0,0,0,
+2026-12-22-island-on-the-chart,instagram,2026-12-22,14:02,original scary story,ending first,76.1,112,101,10.35,13.6,,0,0,0,0,
+2026-12-20-roanoke-croatoan,instagram,2026-12-23,15:04,historical mystery,you are there,49.1,5,4,5.98,12.2,,0,0,0,0,
+2026-12-23-tunguska-no-crater,instagram,2026-12-24,12:04,historical mystery,broken rule,82.1,68,64,9.74,11.9,,0,0,0,0,
+2026-12-24-solar-storm-of-1859-today,instagram,2026-12-25,18:03,what-if,you are there,86.3,123,106,18.24,21.1,,1,0,0,0,

@@ -1,1 +1,6 @@
-Not enough data yet
+- What-if stories hold viewers better than historical mysteries so far (median retention 21.1% vs 12.05%, median views 123 vs 54.5, 3 vs 4 posts). Early hint only: the best mystery (Flannan Isles, 24.6%) beat two of the three what-ifs, and the 4 mysteries include a different-looking Roanoke test with 5 views.
+- Not enough data yet on original scary stories (2 posts).
+- Not enough data yet on hook types (only "impossible image" has 3 posts).
+- Not enough data yet on length (1 post under 60 s).
+- Not enough data yet on posting times (4 posts at 6 PM, 1 at each other time).
+- Not enough data yet on the new art and voice (1 post).

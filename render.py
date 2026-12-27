@@ -70,7 +70,9 @@ def narrate(data, tts):
         clean = [w.replace("*", "") for w in raw]
         speed = line.get("speed", .98) * data.get("pace", 1.0)
         if getattr(tts, "engine", "kokoro") == "elevenlabs":
-            s, sr = tts.create(A.speakable(" ".join(clean)), speed=speed, direction=line.get("direction", ""))
+            near = lambda k: A.speakable(data["lines"][k]["say"].replace("*", "")) if 0 <= k < len(data["lines"]) else ""
+            s, sr = tts.create(A.speakable(" ".join(clean)), speed=speed, direction=line.get("direction", ""),
+                               before=near(li - 1), after=near(li + 1))
         else:
             style, lang = A.voice_style(tts, data.get("voice", "bm_george"))
             s, sr = tts.create(A.speakable(" ".join(clean)), voice=style, speed=speed, lang=lang)
@@ -82,6 +84,7 @@ def narrate(data, tts):
             for w in clean:
                 d = len(s) / sr * (len(w) + 2) / total; times.append((t, t + d)); t += d
         s = A.resample(s, sr, A.SR)
+        if getattr(tts, "engine", "kokoro") == "elevenlabs": s = A.level(s)
         s *= .11 * line.get("emphasis", 1) / (np.sqrt(np.mean(s ** 2)) + 1e-9)
         s *= A.env(len(s), .01, .04)
         pause = line.get("pause", .25)
@@ -131,8 +134,9 @@ def sound_plan(data, shots, words):
 def mix(data, voice, shots, words, path):
     total = len(voice) / A.SR
     beds, cues, hushes = sound_plan(data, shots, words)
-    stems = A.mix(voice, beds, cues, hushes, total)
-    mixed, reduction = A.master(stems)
+    alan = data.get("_engine") == "elevenlabs"
+    stems = A.mix(voice, beds, cues, hushes, total, A.EXPRESSIVE if alan else A.LEVELS)
+    mixed, reduction = A.master(stems, ceiling=-2.6 if alan else -2.0)
     sf.write(path, mixed, A.SR, subtype="PCM_24")
     stats = A.analyse(stems, mixed, [c[0] for c in cues])
     stats.update(limiter_db=reduction, cues=cues, beds=[b for b in beds if b[2] != "none"], hushes=hushes)
@@ -414,6 +418,11 @@ def main(path, tts):
     strip = lambda d: {k: v for k, v in d.items() if k not in sound_keys}
     try:
         voice, words, shots, align_rate = narrate(data, tts)
+        long = len(voice) / A.SR
+        if getattr(tts, "engine", "kokoro") == "elevenlabs" and long > 89.5:      # a little over the 90 s limit: read slightly faster
+            pace = data.get("pace", 1.0); data["pace"] = round(min(1.16, pace * long / 88), 3)
+            print(f"narration is {long:.1f} s; pace {pace} -> {data['pace']}")
+            voice, words, shots, align_rate = narrate(data, tts)
     except Exception as e:
         if getattr(tts, "engine", "kokoro") != "elevenlabs": raise
         print(f"::warning::ElevenLabs failed ({e}); using the free Kokoro voice for this video")

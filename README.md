@@ -31,8 +31,8 @@ Needs a paid ElevenLabs plan (Starter or higher): free-plan audio is not license
    name ELEVENLABS_API_KEY, value = that key.
 3. Same page > Variables tab > New repository variable: name ELEVENLABS_VOICE_ID, value = your voice's ID
    (ElevenLabs > My Voices > the voice > ... > Copy voice ID).
-Optional variables: ELEVENLABS_STABILITY (0.0 creative, 0.5 natural (default), 1.0 steady),
-ELEVENLABS_MODEL (default eleven_v3).
+Optional variables: ELEVENLABS_STABILITY (0.0 creative, 0.45 default, 1.0 steady),
+ELEVENLABS_MODEL (default eleven_multilingual_v2, the settings approved for Alan).
 Each line is cached, so re-renders do not spend credits twice. If ElevenLabs fails (no credits, bad key),
 that video falls back to the Kokoro voice and the run log shows a warning. To switch back: delete the secret.
 Scripts can add "direction" tags per line (see CLAUDE.md) for whispers, pauses and emotion.

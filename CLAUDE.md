@@ -44,5 +44,6 @@ Scenes: sea fogship deck family vanish cabin pantry hold davits pump logbook cha
 "youtube_title": under 70 characters, e.g. "The Ghost Ship With No One On Board | Mary Celeste".
 Caption: one or two short lines, 125 characters or fewer, ending in a question. 3-5 hashtags. Per-shot "sfx" lists are retired and fail the check.
 "pace" speeds or slows the whole narration (1.0 to 1.12).
-Optional "direction" on a line: ElevenLabs audio tags for the delivery, e.g. "[whispers]", "[slowly] [sad]",
-"[curious]". Only on the 3-5 lines that need it (hook, reveals, ending). Tags only, never words; the free Kokoro voice ignores it.
+Voice: every video is narrated by Alan (ElevenLabs, the owner's choice, Dec 2026) with the free Kokoro voice only as a backup.
+Alan ignores "direction" tags, so shape the delivery with short sentences, "speed" and "pause" instead. He reads about as fast
+as the old voice: stay at or under 220 words.

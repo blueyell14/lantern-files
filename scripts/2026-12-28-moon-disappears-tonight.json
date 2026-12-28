@@ -1,0 +1,422 @@
+{
+ "topic": "What if the Moon disappeared tonight, and the true fact that it is slowly leaving",
+ "category": "what-if",
+ "hook_type": "broken rule",
+ "hook_text": "NO CLOUDS\nNO ECLIPSE",
+ "cover_title": "THE NIGHT THE\nMOON WENT OUT",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "moonout",
+  "args": {
+   "lit": true,
+   "y": 1130,
+   "r": 190
+  }
+ },
+ "caption": "Imagined: tonight the Moon goes out. The real part? It's already leaving. What would you miss first? 🌑",
+ "hashtags": [
+  "#whatif",
+  "#moon",
+  "#spacefacts",
+  "#astronomy"
+ ],
+ "keywords": [
+  "what if the Moon disappeared",
+  "Moon moving away from Earth",
+  "no Moon tides",
+  "Earth tilt wobble",
+  "Apollo laser mirrors"
+ ],
+ "pinned_comment": "The Moon going out is imagined; the 1.5 inches a year is real. What would you miss first: the tides, the eclipses or the moonlight?",
+ "cta": "Comment what you'd miss first, and send this to the friend who always points out the Moon.",
+ "sources": [
+  "https://www.astronomy.com/science/what-if-the-moon-disappeared-tomorrow/",
+  "https://www.livescience.com/55477-what-if-the-moon-disappeared.html",
+  "https://www.livescience.com/space/the-moon/will-earth-ever-lose-its-moon"
+ ],
+ "lines": [
+  {
+   "say": "The full Moon just went *out.* Like a lamp.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "moonout",
+     "camera": "in"
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "This night is imagined. The science is *real.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "moonout",
+     "camera": "close",
+     "args": {
+      "hills": true,
+      "gone": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "First, the sea notices. High tides shrink to less than *half.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "tidewall",
+     "camera": "in"
+    },
+    {
+     "scene": "tidewall",
+     "camera": "right"
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "Only the *Sun* is left to pull them.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "tidewall",
+     "camera": "out",
+     "args": {
+      "sun": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "On a dark beach, baby turtles hatch. They follow *moonlight* to the sea.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "hatchlings",
+     "camera": "close",
+     "args": {
+      "moonlit": true
+     }
+    },
+    {
+     "scene": "hatchlings",
+     "camera": "in",
+     "args": {
+      "moonlit": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Tonight, there isn't *any.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "hatchlings",
+     "camera": "out"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Moths lose a light they *steer* by. Night hunters lose the light they hunt by.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "nightlife",
+     "camera": "in",
+     "args": {
+      "show": "moth"
+     }
+    },
+    {
+     "scene": "nightlife",
+     "camera": "close",
+     "args": {
+      "show": "owl"
+     }
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "And the last total solar eclipse?",
+   "speed": 0.96,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "eclipse",
+     "camera": "in"
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "It already *happened.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "eclipse",
+     "camera": "close",
+     "args": {
+      "never": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "But the biggest change is *slow.* You probably wouldn't live to see it.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "ringworld",
+     "camera": "out"
+    },
+    {
+     "scene": "leaning",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "Earth leans, more than twenty three degrees. The Moon holds that lean *steady.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "leaning",
+     "camera": "close",
+     "args": {
+      "label": "23.5°"
+     }
+    },
+    {
+     "scene": "leaning",
+     "camera": "out"
+    }
+   ]
+  },
+  {
+   "say": "Take it away, and the planet starts to *wobble.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "leaning",
+     "camera": "in",
+     "args": {
+      "wobble": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Seasons change. *Climates* change.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "climates",
+     "camera": "right"
+    }
+   ]
+  },
+  {
+   "say": "So where did the Moon *come* from?",
+   "speed": 0.98,
+   "pause": 0.4,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 1
+     }
+    }
+   ]
+  },
+  {
+   "say": "Probably a *crash.*",
+   "speed": 0.96,
+   "pause": 0.3,
+   "shots": [
+    {
+     "scene": "mooncrash",
+     "camera": "in",
+     "args": {
+      "part": 1
+     }
+    }
+   ]
+  },
+  {
+   "say": "Something the size of *Mars* slammed into the young Earth.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "mooncrash",
+     "camera": "close",
+     "args": {
+      "part": 2
+     }
+    }
+   ]
+  },
+  {
+   "say": "The wreckage became the *Moon.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "mooncrash",
+     "camera": "out",
+     "args": {
+      "birth": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Back then, a day lasted only a few *hours.* The Moon has been slowing us down ever since.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "leaning",
+     "camera": "close",
+     "args": {
+      "spin": true,
+      "label": "1 DAY =\nA FEW HOURS"
+     }
+    },
+    {
+     "scene": "leaning",
+     "camera": "rise"
+    }
+   ]
+  },
+  {
+   "say": "Now the part that isn't *imagined.*",
+   "speed": 0.96,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "moonout",
+     "camera": "close",
+     "args": {
+      "hills": true,
+      "lit": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "The Moon really is *leaving.*",
+   "speed": 0.88,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "moondrift",
+     "camera": "in"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "About an inch and a half a year. Roughly as fast as *fingernails* grow.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "moondrift",
+     "camera": "out",
+     "args": {
+      "far": true,
+      "label": "1.5 INCHES\nA YEAR"
+     }
+    },
+    {
+     "scene": "moondrift",
+     "camera": "close",
+     "args": {
+      "far": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "We know because Apollo left *mirrors* up there. Scientists bounce lasers off them.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lunarmirror",
+     "camera": "in",
+     "args": {
+      "beam": false
+     }
+    },
+    {
+     "scene": "lunarmirror",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "It won't vanish tonight. Just a little farther than *last* year.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "moonout",
+     "camera": "rise",
+     "args": {
+      "hills": true,
+      "lit": true,
+      "r": 130,
+      "y": 860
+     }
+    }
+   ]
+  },
+  {
+   "say": "But if it did go out, what would *you* miss first?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "moonout",
+     "camera": "in",
+     "args": {
+      "gone": true
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 2
+     }
+    }
+   ]
+  }
+ ],
+ "pace": 1.08,
+ "ambience": "none",
+ "status": "draft",
+ "youtube_title": "What If the Moon Went Out Tonight? | It's Already Leaving"
+}

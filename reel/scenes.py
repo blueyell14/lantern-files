@@ -2550,6 +2550,287 @@ def smokemap(a, rng):
         if a.get("label") and p > .12: _tag(ImageDraw.Draw(c), 594, 480, a["label"], 100)
     return Shot(bg, draw, "dust", 0)
 
+# --- the night the Moon went out ---
+def _fullmoon(c, x, y, r, k=1.0):
+    """A big full moon at brightness k: 1 is lit, 0 is gone (only sky left)."""
+    if k <= .02: return
+    glow(c, x, y, int(r * 3.4), (150, 185, 225), int(150 * k))
+    s = int(r * 2 + 4); face = smooth((s, s), lambda p: (
+        p.oval((2, 2, s - 2, s - 2), (232, 234, 222, 255)),
+        [p.oval((s * (.5 + u) - s * q, s * (.5 + v) - s * q, s * (.5 + u) + s * q, s * (.5 + v) + s * q), (204, 208, 202, 255))
+         for u, v, q in ((-.17, -.15, .13), (.12, -.2, .09), (.05, .12, .12), (-.2, .17, .07), (.24, .05, .06))]))
+    if k < 1: face.putalpha(face.getchannel("A").point(lambda v: int(v * k)))
+    put(c, face, x, y)
+
+MOONLESS = ((0, (6, 10, 26)), (.5, (20, 34, 62)), (.62, (34, 52, 80)), (1, (6, 10, 22)))
+
+def moonout(a, rng):
+    """The full Moon over the sea (or hills: over a village) goes out like a lamp. gone: it is already dark; lit: it stays lit."""
+    bg = sky(MOONLESS, 401, .16); _stars(bg, 402, 1200, 260)
+    X, Y, R = 594, a.get("y", 960), a.get("r", 165)
+    if a.get("hills"):
+        d = ImageDraw.Draw(bg); _hills(d)
+        for x, h in ((300, 70), (380, 90), (760, 80)): d.rectangle([x + 22, 1466 - h, x + 44, 1490 - h], fill=AMBER)
+    def draw(c, t, p):
+        k = 0 if a.get("gone") else 1 if a.get("lit") or p < .42 else (.35 if .47 < p < .5 else 0) if p > .45 else .5
+        _fullmoon(c, X, Y, R, k)
+        if not k:                                                   # a faint dark ring where it was
+            for j in range(18): ImageDraw.Draw(c).arc([X - R, Y - R, X + R, Y + R], j * 20 + t * 6, j * 20 + 9 + t * 6, fill=(96, 116, 150), width=4)
+        if not a.get("hills"):
+            waves(c, t, 1240, .8)
+            if k:
+                d = ImageDraw.Draw(c)
+                for j in range(15):
+                    y = 1262 + j * 24; w = (50 + j * 11) * (.7 + .3 * math.sin(t * 3 + j * 1.7))
+                    d.line([X - w, y, X + w, y], fill=tuple(int(v * k) + 30 for v in (170, 186, 200)), width=6)
+    return Shot(bg, draw, "dust", .12)
+
+def tidewall(a, rng):
+    """A harbor wall with tide marks: the high tide line and water that stops at less than half of it. sun: the Sun, now the only pull."""
+    sun = a.get("sun")
+    bg = sky(DUSK if sun else MOONLESS, 411, .18); d = ImageDraw.Draw(bg)
+    if not sun: _stars(bg, 412, 1000, 200)
+    HI, LO = 700, 1330
+    if sun: glow(bg, 330, 500, 520, (255, 170, 90), 210); put(bg, _disc_sun(230), 330, 500)
+    d.rectangle([700, 560, CW, CH], fill=(48, 46, 56)); d.rectangle([680, 520, CW, 580], fill=(70, 66, 76))
+    for j, y in enumerate(range(580, 1700, 84)):
+        d.line([700, y, CW, y], fill=(28, 28, 38), width=6)
+        for x in range(700 + (j % 2) * 90, CW, 180): d.line([x, y, x, y + 84], fill=(28, 28, 38), width=6)
+    d.rectangle([700, HI, CW, 1700], fill=None); weed = random.Random(5)
+    for _ in range(170):
+        x, y = weed.randint(700, CW), weed.randint(HI, 1500); d.line([x, y, x + 4, y + weed.randint(12, 40)], fill=(44, 70, 56), width=7)
+    d.rectangle([760, 620, 850, 1700], fill=(214, 206, 184))
+    for j in range(13): d.line([760, 640 + j * 60, 760 + (60 if j % 2 else 90), 640 + j * 60], fill=(40, 34, 34), width=8)
+    def draw(c, t, p):
+        top = LO - (LO - HI) * .4 * min(1, p * 1.5)
+        waves(c, t, int(top), .6); d = ImageDraw.Draw(c)
+        for x in range(0, CW, 66): d.line([x, HI, x + 38, HI], fill=AMBER, width=9)
+        _tag(d, 330 if not sun else 480, HI - 66 if not sun else HI + 70, "OLD HIGH TIDE", 70)
+        if not sun:
+            d.line([600, HI + 30, 600, top - 34], fill=(240, 236, 226), width=10)
+            for y, s in ((HI + 24, 1), (top - 28, -1)): d.polygon([(600, y), (574, y + 40 * s), (626, y + 40 * s)], fill=(240, 236, 226))
+            _tag(d, 330, (HI + top) / 2, "MISSING\nWATER", 92, fill=(240, 236, 226))
+    return Shot(bg, draw, "dust", .1)
+
+@lru_cache(None)
+def _hatchling():
+    def f(p):
+        c, s = (74, 92, 82, 255), (44, 58, 56, 255)
+        for q in ([(52, 60), (10, 18), (0, 44), (36, 84)], [(128, 60), (170, 18), (180, 44), (144, 84)],
+                  [(58, 150), (26, 186), (46, 192), (78, 164)], [(122, 150), (154, 186), (134, 192), (102, 164)]): p.poly(q, c)
+        p.oval((68, 6, 112, 58), c); p.oval((42, 40, 138, 170), s)
+        p.line([(90, 44), (90, 166)], c, 6)
+        for y in (78, 108, 138): p.line([(50, y), (130, y)], c, 5)
+    return rim(smooth((180, 200), f), (170, 200, 220), 4, 4, .9)
+
+def hatchlings(a, rng):
+    """Baby turtles on a night beach. moonlit: a bright path on the water and they crawl to it; otherwise dark, and they scatter."""
+    lit = a.get("moonlit")
+    bg = sky(NIGHT if lit else MOONLESS, 421, .15); _stars(bg, 422, 700, 150); d = ImageDraw.Draw(bg)
+    sand = sky(((0, (112, 106, 102) if lit else (62, 66, 80)), (1, (54, 50, 52) if lit else (34, 36, 48))), 423, .2)
+    m = Image.new("L", bg.size, 0); ImageDraw.Draw(m).polygon([(0, 1010), (400, 985), (820, 1020), (CW, 990), (CW, CH), (0, CH)], fill=255)
+    if lit: _fullmoon(bg, 594, 520, 95)
+    d.rectangle([0, 760, CW, 1060], fill=(24, 52, 78) if lit else (14, 26, 46))
+    kids = [(420, 1240, 1.0), (640, 1170, .8), (790, 1330, 1.1), (300, 1420, 1.15), (560, 1400, 1.0), (930, 1200, .8)]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        for j in range(9):
+            y = 780 + j * 27; w = ((30 + j * 14) if lit else 60) * (.75 + .25 * math.sin(t * 3 + j * 2)); x = 594 if lit else (j * 397 + 20 * t) % CW
+            d.line([x - w, y, x + w, y], fill=(206, 220, 226) if lit else (38, 58, 86), width=7)
+        c.paste(sand, (0, 0), m); d = ImageDraw.Draw(c)
+        for i, (x, y, k) in enumerate(kids):
+            sp = _hatchling(); sp = sp.resize((int(130 * k), int(145 * k)), Image.LANCZOS)
+            turn = 0 if lit else (95, -70, 160, -130, 40, -100)[i]
+            go = 110 * p; an = math.radians(turn); dx, dy = -math.sin(an) * go, -math.cos(an) * go
+            if lit: dx = (594 - x) * .2 * p
+            for q in range(6): d.ellipse([x + dx * q / 6 - 24, y + dy * q / 6 + 34, x + dx * q / 6 + 24, y + dy * q / 6 + 42], fill=(80, 76, 76) if lit else (46, 48, 62))
+            put(c, sp, x + dx, y + dy, turn + 7 * math.sin(t * 9 + i * 2))
+    return Shot(bg, draw, "dust", .08)
+
+def nightlife(a, rng):
+    """Night animals with no Moon. show: "moth" (it circles, lost) or "owl" (eyes on a branch, prey unseen)."""
+    bg = sky(MOONLESS, 431, .22); _stars(bg, 432, 1300, 190); d = ImageDraw.Draw(bg)
+    if a.get("show") == "owl":
+        d.line([(-20, 1290), (500, 1235), (CW + 20, 1270)], fill=(12, 13, 20), width=56, joint="curve"); d.line([(860, 1250), (1100, 1010)], fill=(12, 13, 20), width=26)
+        def f(p):
+            c = (52, 46, 50, 255); q = (84, 72, 68, 255)
+            p.poly([(70, 60), (110, 100), (290, 100), (330, 60), (350, 190), (350, 480), (200, 640), (50, 480), (50, 190)], c)
+            p.oval((60, 110, 205, 260), q); p.oval((195, 110, 340, 260), q)
+            for r in range(5):
+                for k in range(5 - r % 2): p.arc((100 + k * 42 + (r % 2) * 21, 300 + r * 46, 142 + k * 42 + (r % 2) * 21, 344 + r * 46), 0, 180, q, 6)
+            p.poly([(184, 218), (216, 218), (200, 270)], (190, 150, 90, 255))
+            for x in (150, 230): p.line([(x, 600), (x, 650)], (190, 150, 90, 255), 16)
+        owl = rim(smooth((400, 680), f), (110, 140, 180), 6, 4, .8)
+        def draw(c, t, p):
+            put(c, owl, 560, 940); d = ImageDraw.Draw(c); look = 14 * math.sin(t * 1.4)
+            wide = 1 if (t % 2.9) > .13 else .08
+            for x in (492, 628):
+                glow(c, x, 785, 110, AMBER, 90); d.ellipse([x - 46, 785 - 46 * wide, x + 46, 785 + 46 * wide], fill=(250, 190, 80))
+                if wide == 1: d.ellipse([x - 27 + look, 758, x + 27 + look, 812], fill=(10, 9, 14))
+        return Shot(bg, draw, "mist", .3)
+    def moth(flap):
+        w = .35 + .65 * abs(flap)
+        def f(p):
+            for s in (-1, 1):
+                X = lambda v: 220 + s * v * w
+                p.poly([(X(8), 130), (X(200), 40), (X(212), 120), (X(120), 215), (X(10), 200)], (188, 172, 146, 255))
+                p.poly([(X(8), 190), (X(120), 212), (X(130), 300), (X(60), 330), (X(8), 250)], (150, 132, 112, 255))
+                p.oval(sorted((X(120), X(160)))[:1] + [96] + sorted((X(120), X(160)))[1:] + [136], (70, 54, 50, 255))
+                p.line([(220 + s * 6, 108), (220 + s * 46, 50)], (188, 172, 146, 255), 5)
+            p.oval((204, 98, 236, 290), (112, 94, 82, 255))
+        return smooth((440, 360), f, 1)
+    def draw(c, t, p):
+        pos = lambda u: (594 + 270 * math.cos(u * 1.9), 900 + 210 * math.sin(u * 2.9))
+        d = ImageDraw.Draw(c)
+        for j in range(1, 26):
+            x, y = pos(t - j * .05); d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(150, 160, 190))
+        x, y = pos(t); glow(c, x, y, 260, (150, 165, 200), 90); put(c, moth(math.sin(t * 17)), x, y, 18 * math.sin(t * 2.3))
+    return Shot(bg, draw, "dust", .15)
+
+def eclipse(a, rng):
+    """A total solar eclipse: black Moon, white corona. never: the Moon fades out and the plain Sun is left. label: words."""
+    bg = sky(((0, (12, 14, 34)), (.6, (44, 42, 74)), (.72, (150, 92, 74)), (1, (8, 9, 18))), 441, .18); _stars(bg, 442, 1100, 110)
+    d = ImageDraw.Draw(bg); d.polygon([(0, 1430), (300, 1360), (620, 1410), (930, 1350), (CW, 1400), (CW, CH), (0, CH)], fill=(6, 7, 14))
+    X, Y, R = 594, 880, 200; sun = _disc_sun(2 * R)
+    yy, xx = np.mgrid[-500:500, -500:500]; rr = np.hypot(xx, yy) / R; an = np.arctan2(yy, xx)
+    ray = .7 + .3 * np.sin(an * 7 + 1) * np.sin(an * 3) + .12 * np.sin(an * 31)
+    cor = np.where(rr > .96, np.exp(-(rr - .96) * 3.1 / ray), 0) * np.clip((2.45 - rr) * 2, 0, 1)
+    corona = Image.fromarray(np.clip(cor * 255, 0, 255).astype("uint8"))
+    white = Image.new("RGB", corona.size, (240, 242, 255))
+    def draw(c, t, p):
+        k = 1 - min(1, max(0, p - .3) * 2.4) if a.get("never") else 1
+        if k < 1:
+            glow(c, X, Y, 560, (255, 176, 90), int(230 * (1 - k))); s = sun.copy(); s.putalpha(s.getchannel("A").point(lambda v: int(v * (1 - k)))); put(c, s, X, Y)
+        if k > 0:
+            c.paste(white, (X - 500, Y - 500), corona.point(lambda v: int(v * k * (.93 + .07 * math.sin(t * 5)))))
+            disc = Image.new("L", (2 * R, 2 * R), 0); ImageDraw.Draw(disc).ellipse([2, 2, 2 * R - 2, 2 * R - 2], fill=int(255 * k)); c.paste(Image.new("RGB", disc.size, (8, 8, 16)), (X - R, Y - R), disc)
+        if a.get("label"): _tag(ImageDraw.Draw(c), X, 500, a["label"], 100)
+    return Shot(bg, draw, "dust", 0)
+
+def leaning(a, rng):
+    """Earth from space with its axis drawn in. The Moon circles it and holds the lean steady. wobble: no Moon, and the axis swings.
+    spin: the young Earth turning fast. label: words."""
+    bg = sky(((0, (3, 3, 12)), (.6, (20, 18, 46)), (1, (4, 4, 14))), 451, .4); _stars(bg, 452, CH, 340)
+    globe = _globe(bool(a.get("spin"))).resize((520, 520), Image.LANCZOS); X, Y = 594, 960
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c); wob, spin = a.get("wobble"), a.get("spin")
+        tilt = 23.5 + (30 * p ** .6 * math.sin(p * 9.5) if wob else 0); r = math.radians(tilt)
+        ux, uy = math.sin(r), -math.cos(r); mo = t * .9 + 2.4
+        mx, my = X + 470 * math.cos(mo), Y + 130 * math.sin(mo)
+        if not wob and not spin:
+            for k in range(48): d.arc([X - 470, Y - 130, X + 470, Y + 130], k * 7.5, k * 7.5 + 4, fill=(120, 136, 176), width=5)
+            if math.sin(mo) < 0: _fullmoon(c, mx, my, 48)
+        for v in range(-1250, 1250, 90):                           # the upright, for comparison
+            if abs(v) < 430: d.line([X, Y + v, X, Y + v + 44], fill=(110, 122, 156), width=5)
+        glow(c, X, Y, 430, (110, 170, 230), 90); put(c, globe, X, Y, (t * 260 if spin else -tilt))
+        d = ImageDraw.Draw(c)
+        for s0, s1 in ((262, 420), (-420, -262)): d.line([X + ux * s0, Y + uy * s0, X + ux * s1, Y + uy * s1], fill=AMBER, width=14)
+        if wob: d.arc([X - 420, Y - 420, X + 420, Y + 420], -122, -8, fill=(255, 120, 90), width=8)
+        elif not spin: d.arc([X - 370, Y - 370, X + 370, Y + 370], -90, -90 + 23.5, fill=AMBER, width=9)
+        if spin:
+            for k in range(3): d.arc([X - 320 - k * 26, Y - 320 - k * 26, X + 320 + k * 26, Y + 320 + k * 26], t * 330 + k * 50, t * 330 + k * 50 + 95, fill=(190, 212, 240), width=9 - 2 * k)
+        elif not wob and math.sin(mo) >= 0: _fullmoon(c, mx, my, 48)
+        if a.get("label"): _tag(ImageDraw.Draw(c), X, 440, a["label"], 96)
+    return Shot(bg, draw, "dust", 0)
+
+def climates(a, rng):
+    """One valley, one tree, three climates: green, then snow, then dry land, wiping across as p runs."""
+    def view(stops, far, near, leaf, seed):
+        im = sky(stops, seed, .15); d = ImageDraw.Draw(im)
+        d.polygon([(0, 1080), (260, 900), (470, 1040), (760, 840), (1000, 1010), (CW, 930), (CW, CH), (0, CH)], fill=far)
+        d.polygon([(0, 1240), (380, 1170), (800, 1220), (CW, 1160), (CW, CH), (0, CH)], fill=near)
+        trunk = (44, 32, 28); d.polygon([(560, 1250), (578, 940), (612, 940), (634, 1250)], fill=trunk)
+        for x, y in ((430, 820), (760, 800), (520, 740), (680, 720), (594, 700)): d.line([(594, 970), (x, y)], fill=trunk, width=16)
+        r = random.Random(9)
+        if leaf:
+            for _ in range(130):
+                an, q = r.random() * 6.28, r.random() ** .5; x, y, s = 594 + 235 * q * math.cos(an), 780 + 150 * q * math.sin(an), r.randint(22, 44)
+                v = r.randint(-14, 14); d.ellipse([x - s, y - s, x + s, y + s], fill=tuple(k + v for k in leaf))
+        return im
+    A_ = view(((0, (52, 96, 150)), (.5, (150, 190, 206)), (1, (60, 90, 70))), (66, 100, 92), (62, 104, 58), (70, 122, 62), 461)
+    B_ = view(((0, (72, 90, 118)), (.5, (166, 182, 200)), (1, (120, 134, 154))), (176, 190, 206), (220, 228, 236), (212, 222, 232), 463)
+    C_ = view(((0, (140, 92, 62)), (.5, (232, 176, 110)), (1, (120, 76, 50))), (150, 100, 66), (190, 138, 84), None, 465)
+    d = ImageDraw.Draw(C_); r = random.Random(4)
+    for _ in range(26):
+        x, y = r.randint(0, CW), r.randint(1260, 1800); d.line([(x, y), (x + r.randint(30, 90), y + r.randint(-20, 20)), (x + r.randint(90, 170), y + r.randint(10, 50))], fill=(110, 72, 46), width=6)
+    def draw(c, t, p):
+        for im, s in ((B_, .16), (C_, .56)):
+            q = min(1, max(0, (p - s) / .26))
+            if q: c.paste(im.crop((0, 0, max(1, int(CW * q)), CH)), (0, 0))
+            if 0 < q < 1: ImageDraw.Draw(c).line([CW * q, 0, CW * q, CH], fill=(255, 240, 214), width=8)
+    return Shot(A_, draw, "dust", .1)
+
+def mooncrash(a, rng):
+    """The young Earth, glowing hot, and a world the size of Mars closing in; it hits at mid-shot. part: 1 is only the approach, 2 picks up
+    from there and hits. birth: the wreckage gathers into the Moon."""
+    bg = sky(((0, (10, 5, 14)), (.55, (44, 20, 34)), (1, (8, 4, 12))), 471, .45); _stars(bg, 472, CH, 260)
+    def ball(size, base, crack, seed):
+        r = random.Random(seed)
+        def f(p):
+            p.oval((4, 4, size - 4, size - 4), base)
+            for _ in range(15):
+                an, q = r.random() * 6.28, r.random() * .4; x, y = size * (.5 + q * math.cos(an)), size * (.5 + q * math.sin(an)); pts = [(x, y)]
+                for _ in range(3):
+                    x += r.uniform(-.1, .1) * size; y += r.uniform(-.1, .1) * size; pts.append((x, y))
+                p.line(pts, crack, size * .014)
+        return rim(smooth((size, size), f), (255, 190, 130), 9, 7)
+    earth, mars = ball(560, (104, 50, 40, 255), (255, 150, 70, 255), 3), ball(290, (132, 84, 66, 255), (214, 130, 84, 255), 8); X, Y = 480, 1020
+    bits = [(rng.random() * 6.28, rng.uniform(.8, 1.25), rng.randint(6, 20)) for _ in range(90)]
+    def draw(c, t, p):
+        if a.get("part"): p = .32 * p if a["part"] == 1 else .32 + .68 * p
+        glow(c, X, Y, 520, (255, 110, 50), 130)
+        if a.get("birth"):
+            put(c, earth, X, Y); q = min(1, p * 1.25); mx, my = 930, 640
+            for an, k, s in bits:
+                an2 = an + t * .5; x, y = X + 470 * k * math.cos(an2), Y - 60 + 330 * k * math.sin(an2)
+                e = q ** 1.6; x, y = x + (mx - x) * e, y + (my - y) * e; ImageDraw.Draw(c).ellipse([x - s / 2, y - s / 2, x + s / 2, y + s / 2], fill=(226, 160, 112))
+            _fullmoon(c, mx, my, 20 + 85 * q, min(1, .2 + q)); return
+        hit = .55; q = min(1, p / hit); x, y = 1040 - 330 * q ** 1.4, 420 + 400 * q ** 1.4
+        put(c, mars, x, y, t * 8); put(c, earth, X, Y)
+        if p > hit:
+            f = (p - hit) / (1 - hit); glow(c, 690, 830, int(260 + 420 * f), (255, 210, 140), int(255 * (1 - .4 * f))); d = ImageDraw.Draw(c)
+            for an, k, s in bits:
+                an2 = -.75 + (an - 3.14) * .42; r = 60 + 620 * f * (s / 20 + k - .6); bx, by = 690 + r * math.cos(an2), 830 + r * math.sin(an2)
+                d.ellipse([bx - s, by - s, bx + s, by + s], fill=(255, 190 - s * 3, 100))
+    return Shot(bg, draw, "embers", 0)
+
+def moondrift(a, rng):
+    """Earth below, the Moon above, slowly moving away (not to scale). label: words beside the arrow. far: it starts farther out."""
+    bg = sky(((0, (3, 3, 12)), (.6, (16, 20, 48)), (1, (4, 4, 14))), 481, .4); _stars(bg, 482, CH, 360)
+    globe = _globe().resize((640, 640), Image.LANCZOS)
+    def draw(c, t, p):
+        e = p * p * (3 - 2 * p); x, y = 594 + (120 if a.get("far") else 40) * e, (800 if a.get("far") else 930) - (60 if a.get("label") else 190) * e; r = 120 - 22 * e
+        glow(c, 594, 1660, 620, (110, 170, 230), 110); put(c, globe, 594, 1660); d = ImageDraw.Draw(c)
+        y0 = 800 if a.get("far") else 930
+        for k in range(16): d.arc([594 - 125, y0 - 125, 594 + 125, y0 + 125], k * 22.5, k * 22.5 + 12, fill=(120, 136, 176), width=6)
+        _fullmoon(c, x, y, r)
+        if a.get("label"): _tag(ImageDraw.Draw(c), 594, 430, a["label"], 100)
+    return Shot(bg, draw, "dust", 0)
+
+def lunarmirror(a, rng):
+    """On the Moon: a mirror panel left on the gray ground, Earth in a black sky. beam: a laser flashes up from Earth and back."""
+    bg = sky(((0, (4, 5, 14)), (.5, (12, 15, 32)), (1, (8, 8, 14))), 491, .2); _stars(bg, 492, 1150, 240)
+    ground = sky(((0, (120, 122, 128)), (.55, (150, 152, 156)), (1, (60, 62, 70))), 493, .3); g = ImageDraw.Draw(ground); r = random.Random(6)
+    for _ in range(34):
+        x, y = r.randint(0, CW), r.randint(1240, 1950); s = r.randint(14, 70); g.ellipse([x - s, y - s * .35, x + s, y + s * .35], fill=(98, 100, 108)); g.arc([x - s, y - s * .35, x + s, y + s * .35], 0, 180, fill=(186, 188, 192), width=5)
+    m = Image.new("L", bg.size, 0); ImageDraw.Draw(m).polygon([(0, 1200), (300, 1150), (640, 1185), (940, 1130), (CW, 1170), (CW, CH), (0, CH)], fill=255); bg.paste(ground, (0, 0), m)
+    glow(bg, 860, 600, 300, (110, 170, 230), 120); put(bg, _globe().resize((230, 230), Image.LANCZOS), 860, 600)
+    def f(p):
+        p.poly([(60, 330), (120, 330), (110, 430), (40, 430)], (70, 72, 80, 255)); p.poly([(330, 330), (390, 330), (420, 430), (350, 430)], (70, 72, 80, 255))
+        p.poly([(70, 60), (400, 20), (440, 320), (30, 350)], (196, 198, 204, 255))
+        for i in range(6):
+            for j in range(5):
+                x, y = 100 + i * 52 + j * -3, 82 + j * 50 - i * 5; p.oval((x, y, x + 40, y + 38), (70, 104, 140, 255), (228, 240, 250, 255), 4)
+    panel = smooth((470, 440), f)
+    def draw(c, t, p):
+        put(c, panel, 380, 1190)
+        if a.get("beam", True):
+            q = (p * 2.2) % 1; a0, b0 = (860, 600), (390, 1160); back = int(p * 2.2) % 2; s, e = (b0, a0) if back else (a0, b0)
+            x, y = s[0] + (e[0] - s[0]) * q, s[1] + (e[1] - s[1]) * q; ImageDraw.Draw(c).line([s, (x, y)], fill=(120, 255, 160), width=9)
+            glow(c, x, y, 90, (120, 255, 160), 220)
+            if back: glow(c, *b0, 230, (170, 255, 200), int(200 * (1 - q)))
+    return Shot(bg, draw, "dust", 0)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -2560,4 +2841,6 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   taiga, poles, fallmap, bog,
                                   telegraph, aurora, sunspots, orbitmap, citynight, modernthing,
                                   snowdoor, snowfield, bootprint, bolted, firewindow, snowwood,
-                                  common, nightsigns, council, sootwater, blazingstar, treerings, smokemap)}
+                                  common, nightsigns, council, sootwater, blazingstar, treerings, smokemap,
+                                  moonout, tidewall, hatchlings, nightlife, eclipse, leaning, climates,
+                                  mooncrash, moondrift, lunarmirror)}

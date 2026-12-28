@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-28-moon-disappears-tonight.json
 category: what-if
 topic: What if the Moon disappeared tonight? (turn: it really is leaving, a little every year; label the disappearance as imagined)
 hook: The Moon goes out like a lamp, and along every coast the high tide begins to shrink.

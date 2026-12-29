@@ -10,7 +10,8 @@ Never edit another bot's files except to change a status as your steps say.
 
 ## Never
 - Use paid APIs, add keys, buy or sign up for anything, publish or post anything. (The owner set up the optional
-  ElevenLabs voice themselves; bots never touch its key, voice id or settings.)
+  ElevenLabs voice themselves; bots never touch its key, voice id or settings.
+  The one paid step the owner approved: the Fact-checker runs record_voice.py once per approved script.)
 - Mark your own script checked: only the Fact-checker does that.
 - Invent facts, quotes or sources. Label theories and fiction. No gore, recent tragedies, living people or copied works.
 - Weaken a quality check to make a video pass.

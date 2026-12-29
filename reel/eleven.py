@@ -11,6 +11,11 @@ import numpy as np
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=pcm_24000"
 SR = 24000
 
+ALAN = "ezK7D7tSRUv1olFgpHa0"      # the owner's narrator (Dec 2026)
+
+def take_name(say, speed):
+    return hashlib.sha1(json.dumps([say, round(speed, 3)]).encode()).hexdigest()[:16]
+
 class ElevenError(RuntimeError):
     pass
 
@@ -28,6 +33,8 @@ class ElevenTTS:
         self.cache = Path(cache_dir); self.cache.mkdir(parents=True, exist_ok=True)
         self.chars = 0          # characters actually sent (roughly = credits used)
         self.send_speed = True
+        self.takes = None       # folder of finished recordings for the current script, if any
+        self.reused = 0
 
     def label(self):
         return f"ElevenLabs {self.model}, voice {self.voice}"
@@ -43,6 +50,13 @@ class ElevenTTS:
         if not self.v3:
             settings["style"] = 0.25
             context = {k: v for k, v in (("previous_text", before), ("next_text", after)) if v}
+        # recorded ahead of time by record_voice.py (committed with the script): no key or credits needed
+        take = self.takes / (take_name(say, speed) + ".ogg") if self.takes else None
+        if take and take.exists():
+            import soundfile as sf
+            x, sr = sf.read(take, dtype="float32")
+            self.reused += 1
+            return x, sr
         key = hashlib.sha1(json.dumps([self.model, self.voice, settings, round(speed, 3), say, context]).encode()).hexdigest()
         hit = self.cache / f"{key}.pcm"
         if hit.exists() and hit.stat().st_size > 0:
@@ -80,5 +94,5 @@ class ElevenTTS:
 def from_env(root):
     # no spaces or line breaks: one pasted along with the key makes every request fail ("Invalid header value")
     key, voice = ("".join((os.environ.get(k) or "").split()) for k in ("ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"))
-    if not key or not voice: return None
-    return ElevenTTS(key, voice, Path(root) / "voice_cache")
+    # without a key the finished recordings in voice/ still work; a line that has none fails and Kokoro takes over
+    return ElevenTTS(key or "none", voice or ALAN, Path(root) / "voice_cache")

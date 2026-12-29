@@ -416,6 +416,7 @@ def main(path, tts):
     out = ROOT / "out" / path.stem; out.mkdir(parents=True, exist_ok=True)
     sound_keys = ("ambience", "cue", "hush")
     strip = lambda d: {k: v for k, v in d.items() if k not in sound_keys}
+    if getattr(tts, "engine", "kokoro") == "elevenlabs": tts.takes = ROOT / "voice" / path.stem
     try:
         voice, words, shots, align_rate = narrate(data, tts)
         long = len(voice) / A.SR
@@ -429,7 +430,7 @@ def main(path, tts):
         tts = kokoro()
         voice, words, shots, align_rate = narrate(data, tts)
     engine = getattr(tts, "engine", "kokoro"); data["_engine"] = engine
-    if engine == "elevenlabs": print(f"voice: {tts.label()}, {tts.chars} new characters sent")
+    if engine == "elevenlabs": print(f"voice: {tts.label()}, {tts.reused} lines already recorded, {tts.chars} new characters sent")
     key = json.dumps({"lines": [dict(strip(l), shots=[strip(s) for s in l["shots"]]) for l in data["lines"]],
                       "pace": data.get("pace"), "voice": data.get("voice"), "hook": data["hook_text"],
                       "engine": engine, "v": VIDEO_VERSION}, sort_keys=True).encode()

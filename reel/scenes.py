@@ -2831,6 +2831,366 @@ def lunarmirror(a, rng):
             if back: glow(c, *b0, 230, (170, 255, 200), int(200 * (1 - q)))
     return Shot(bg, draw, "dust", 0)
 
+# ---------- Carroll A. Deering ----------
+GALE = ((0, (14, 20, 34)), (.4, (52, 66, 86)), (.56, (128, 138, 146)), (1, (10, 18, 28)))
+
+@lru_cache(None)
+def _schooner(sail=(176, 176, 172), light=(150, 180, 210)):
+    """Five-masted schooner, bow to the right, 1120x780."""
+    def f(p):
+        hull = (12, 14, 22, 255)
+        xs = [150, 310, 470, 630, 790]
+        for i, x in enumerate(xs):
+            top, w = 40 + 6 * abs(i - 2), 132
+            p.line([(x, 620), (x + 6, top)], hull, 11)
+            p.poly([(x - 6, 235), (x - w + 22, 185), (x - w, 588), (x - 6, 592)], sail + (240,))      # gaff sail
+            p.line([(x - 4, 240), (x - w + 14, 180)], hull, 7); p.line([(x - 2, 594), (x - w - 8, 590)], hull, 8)
+            p.line([(x - 45, 225), (x - 55, 588)], (112, 114, 118, 255), 3)
+            p.line([(x - 88, 208), (x - 98, 586)], (112, 114, 118, 255), 3)
+            p.poly([(x, top + 22), (x - w + 34, 172), (x - 6, 222)], tuple(int(v * .84) for v in sail) + (235,))
+        for x0, y0, x1 in ((806, 120, 930), (812, 210, 1005), (820, 320, 1075)):                          # jibs
+            p.poly([(x0, y0), (x1, 590 - (x1 - 930) * .28), (x0 + 35, 600)], tuple(int(v * .92) for v in sail) + (235,))
+        p.line([(796, 46), (1100, 540)], hull, 4)
+        p.poly([(10, 600), (300, 622), (650, 622), (960, 590), (925, 690), (870, 750), (90, 750), (40, 700)], hull)
+        p.line([(940, 602), (1105, 538)], hull, 13)
+        p.line([(16, 612), (300, 634), (650, 634), (950, 603)], (96, 108, 124, 255), 7)
+        p.rect((70, 576, 170, 625), hull, 5); p.rect((660, 585, 740, 628), hull, 5)
+    return rim(smooth((1120, 780), f), light)
+
+def schooner(a, rng):
+    """The Deering: mode aground | sailing | storm | blast."""
+    mode = a.get("mode", "aground")
+    bg = sky(STORM if mode == "storm" else DUSK if mode == "sailing" else GALE, a.get("seed", 61), .3)
+    k = a.get("scale", .88)
+    s = _schooner((214, 178, 150), (255, 190, 130)) if mode == "sailing" else _schooner()
+    s = s.resize((int(1120 * k), int(780 * k)), Image.LANCZOS)
+    x0, y0 = a.get("x", 585), a.get("y", 960)
+    r = random.Random(8)
+    bits = [(r.uniform(-1, 1), r.uniform(.5, 1.3), r.uniform(14, 46), r.uniform(-300, 300)) for _ in range(46)]
+    base = y0 + 330 * k
+    def draw(c, t, p):
+        if mode == "aground":
+            waves(c, t, base - 95, 1.1)
+            put(c, s, x0, y0 + 2 * math.sin(t * 1.4), 5 + .5 * math.sin(t * 1.1))
+            d = ImageDraw.Draw(c)
+            d.polygon([(0, base + 70), (250, base + 18), (640, base + 2), (980, base + 26), (CW, base + 60), (CW, CH), (0, CH)], fill=(58, 66, 70))
+            for j in range(3):                                   # surf rolling over the sandbar
+                y = base + 12 + j * 74
+                pts = [(x, y + 13 * math.sin(x / 60 + t * (1.6 + .3 * j) + j * 2) + 8 * math.sin(x / 23 - t * 2.4)) for x in range(0, CW + 20, 20)]
+                d.polygon(pts + [(CW, y + 60 + j * 14), (0, y + 60 + j * 14)], fill=((40, 66, 82), (28, 52, 70), (18, 38, 54))[j])
+                d.line(pts, fill=(196, 212, 216), width=11 - 2 * j)
+            d.rectangle([0, base + 210, CW, CH], fill=(18, 38, 54))
+        elif mode == "blast":
+            waves(c, t, base - 95, 1.2)
+            q = min(1, max(0, (p - .22) / .6))
+            if q < .25: put(c, s, x0, y0, 5)
+            if q > 0:
+                glow(c, x0, base - 170, 260 + 620 * q, (255, 176, 88), 250 * (1 - q) + 20)
+                d = ImageDraw.Draw(c)
+                for i in range(70):                              # billowing spray and smoke
+                    u = (i * 37 % 70) / 70; rise = (1 - (1 - q) ** 3) * 760 * u
+                    x = x0 + math.sin(i * 2.4) * (90 + 190 * u) * (.5 + .7 * q); rad = (46 + 70 * u) * (.5 + .6 * q)
+                    v = 70 + int(80 * u) + (i * 29) % 26
+                    d.ellipse([x - rad, base - rise - rad, x + rad, base - rise + rad], fill=(v, v + 6, v + 13))
+                for vx, vy, size, spin in bits:
+                    x = x0 + vx * 560 * q; y = base - 120 - vy * 900 * q + 760 * q * q; an = math.radians(spin * q * 2)
+                    dx, dy = size * math.cos(an), size * math.sin(an)
+                    d.line([x - dx, y - dy, x + dx, y + dy], fill=(20, 16, 18), width=13)
+            waves(c, t, base - 5, 1.5)
+        else:
+            storm = mode == "storm"; bob = math.sin(t * (2 if storm else 1.1))
+            put(c, s, x0 + a.get("drift", 80) * (p - .5), y0 + (18 if storm else 8) * bob, (6 if storm else 1.2) * bob)
+            waves(c, t, base - 70, 2.4 if storm else .9)
+    return Shot(bg, draw, "rain" if mode == "storm" else "mist", .55 if mode != "sailing" else .25)
+
+def galley(a, rng):
+    """Ship's kitchen: iron stove, pots steaming, plates laid. cold=True lets the fire and steam die."""
+    bg = _room(66, (62, 42, 32)); d = ImageDraw.Draw(bg)
+    d.ellipse([800, 610, 1010, 820], fill=(24, 18, 18)); d.ellipse([824, 634, 986, 796], fill=(74, 98, 118))
+    d.rectangle([60, 700, 560, 726], fill=(96, 62, 38))
+    for x in (100, 210, 320, 430):
+        d.rounded_rectangle([x, 616, x + 74, 700], 14, fill=(150, 146, 132), outline=INK, width=6)
+        d.arc([x + 58, 634, x + 104, 682], 270, 90, fill=(150, 146, 132), width=11)
+    d.rectangle([640, 0, 730, 1010], fill=(26, 27, 33)); d.line([654, 0, 654, 1010], fill=(84, 88, 100), width=8)
+    d.rectangle([110, 1000, 860, 1052], fill=(44, 46, 54)); d.line([110, 1003, 860, 1003], fill=(130, 136, 148), width=7)
+    d.rectangle([140, 1052, 830, 1470], fill=(28, 29, 36))
+    for x in (160, 760): d.rectangle([x, 1470, x + 50, 1530], fill=(20, 20, 26))
+    d.rounded_rectangle([520, 1100, 790, 1400], 16, fill=(38, 40, 48), outline=(84, 88, 100), width=7)
+    d.rectangle([500, 1230, 530, 1262], fill=(130, 136, 148))
+    d.rectangle([890, 1190, CW, 1232], fill=(104, 66, 40)); d.rectangle([960, 1232, 1010, 1560], fill=(58, 36, 26))
+    for x in (985, 1130):
+        d.ellipse([x - 78, 1160, x + 78, 1200], fill=(206, 204, 192), outline=(120, 118, 108), width=5)
+    def pots(p):
+        p.rect((10, 80, 270, 260), (84, 90, 104, 255), 26); p.rect((0, 66, 280, 94), (128, 136, 152, 255), 12)
+        p.line([(34, 110), (34, 236)], (170, 178, 194), 9)
+        p.rect((345, 130, 565, 260), (120, 70, 44, 255), 22); p.line([(560, 160), (680, 140)], (74, 46, 32), 20)
+        p.line([(368, 150), (368, 240)], (206, 140, 92), 8)
+        p.oval((350, 116, 560, 150), (196, 148, 84, 255), (74, 44, 30), 7)
+    sprite = smooth((690, 270), pots)
+    cold = a.get("cold")
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c); fire = 0 if cold else 1
+        d.rounded_rectangle([190, 1110, 470, 1300], 14, fill=(16, 14, 18), outline=(84, 88, 100), width=7)
+        if fire:
+            for i in range(8):
+                x = 222 + i * 31; h = 70 + 40 * math.sin(t * 9 + i * 1.9) + 20 * math.sin(t * 15 + i)
+                d.polygon([(x - 26, 1290), (x + 4 * math.sin(t * 8 + i), 1290 - h), (x + 26, 1290)], fill=(255, 150 + i % 3 * 24, 62))
+            glow(c, 330, 1210, 460 + 18 * math.sin(t * 11), (255, 160, 80), 150)
+            d = ImageDraw.Draw(c)
+        for x in (250, 330, 410): d.line([x, 1112, x, 1298], fill=(28, 29, 36), width=13)
+        c.paste(sprite, (150, 742), sprite)
+        if fire:
+            for i in range(26):
+                q = (t * .3 + i / 26) % 1; left = i % 2
+                x = (290 if left else 600) + 55 * math.sin(i * 3.3 + t * .9 + q * 4) * (.4 + q)
+                glow(c, x, (800 if left else 850) - 420 * q, 44 + 95 * q, (226, 226, 220), 105 * (1 - q))
+        d = ImageDraw.Draw(c); sway = 34 * math.sin(t * 1.1)     # lamp swings with the hull
+        d.line([905, 0, 905 + sway, 470], fill=(20, 18, 20), width=7)
+        glow(c, 905 + sway, 520, 430, AMBER, 95 if fire else 60)
+        d.rounded_rectangle([868 + sway, 470, 942 + sway, 570], 16, fill=(255, 188, 88), outline=INK, width=8)
+    return Shot(bg, draw, "dust", .08)
+
+def lightship(a, rng):
+    """The Deering passes the Cape Lookout lightship. focus=shout: a lone figure calls out; focus=crew: men idling."""
+    focus = a.get("focus")
+    bg = sky(DUSK, 71, .22)
+    if focus:
+        d = ImageDraw.Draw(bg)
+        d.rectangle([0, 1130, CW, 1300], fill=(40, 48, 66))
+        for x, w in ((90, 24), (1040, 24)): d.rectangle([x, 0, x + w * 2, 1300], fill=(16, 13, 18))
+        d.polygon([(138, 130), (640, 40), (640, 640), (138, 690)], fill=(196, 160, 138))
+        d.line([(138, 692), (660, 640)], fill=(16, 13, 18), width=16)
+        planks(bg, 1290, (54, 36, 30))
+        d.rectangle([0, 1120, CW, 1146], fill=(18, 15, 20))
+        for x in range(20, CW, 120): d.rectangle([x, 1140, x + 22, 1300], fill=(18, 15, 20))
+    man, woman = person("man"), None
+    small = _schooner((214, 178, 150), (255, 190, 130)).resize((760, 529), Image.LANCZOS)
+    def boat(p):
+        red = (142, 44, 38, 255)
+        p.poly([(10, 250), (600, 250), (560, 380), (60, 380)], red); p.line([(10, 254), (600, 254)], (226, 120, 90), 9)
+        p.rect((180, 180, 420, 252), (196, 186, 166, 255), 8)
+        for x in (215, 285, 355): p.oval((x, 200, x + 32, 232), INK)
+        p.line([(300, 180), (300, 60)], (20, 18, 24), 16); p.rect((266, 20, 334, 80), (255, 214, 130, 255), 10, INK, 7)
+        p.text((300, 316), "CAPE LOOKOUT", 58, (240, 232, 214, 255))
+    ls = smooth((620, 400), boat)
+    def draw(c, t, p):
+        if focus == "shout":
+            glow(c, 594, 800, 520, (255, 190, 130), 120)
+            big = man.resize((420, 868), Image.LANCZOS); put(c, big, 594, 1130 + 5 * math.sin(t * 1.6))
+            d = ImageDraw.Draw(c)
+            for i in range(3):                                   # the call going out
+                q = (t * .8 + i / 3) % 1; rad = 90 + 260 * q
+                d.arc([660 - rad, 800 - rad, 660 + rad, 800 + rad], -32, 32, fill=(255, int(214 - 90 * q), int(140 - 60 * q)), width=int(15 - 9 * q))
+        elif focus == "crew":
+            for i, (x, y, k) in enumerate(((220, 1060, .9), (420, 1120, 1.02), (790, 1070, .92), (980, 1130, 1.04), (610, 1160, 1.08))):
+                m = man.resize((int(300 * k), int(620 * k)), Image.BILINEAR)
+                if i % 2: m = m.transpose(Image.FLIP_LEFT_RIGHT)
+                put(c, m, x + 26 * math.sin(t * .8 + i * 1.7), y, 1.5 * math.sin(t * 1.3 + i))
+        else:
+            put(c, small, 330 + 330 * p, 880 + 6 * math.sin(t), 1.2 * math.sin(t * .9))
+            waves(c, t, 1085, .8)
+            glow(c, 760, 1025, 380 + 60 * math.sin(t * 2.4), (255, 214, 130), 150)
+            put(c, ls, 760, 1180 + 9 * math.sin(t * 1.3), 1.6 * math.sin(t * 1.1))
+            d = ImageDraw.Draw(c)
+            pts = [(x, 1330 + 14 * math.sin(x / 80 + t * 1.6)) for x in range(0, CW + 24, 24)]
+            d.polygon(pts + [(CW, CH), (0, CH)], fill=(16, 30, 48)); d.line(pts, fill=(96, 84, 96), width=5)
+    return Shot(bg, draw, "mist", .2)
+
+def noanchor(a, rng):
+    """Bow of the ship: the chain hangs from the hull with nothing on it."""
+    bg = sky(DUSK, 74, .22); d = ImageDraw.Draw(bg)
+    d.polygon([(0, 560), (760, 640), (980, 560), (880, 900), (700, 1420), (0, 1560)], fill=(24, 24, 36))
+    d.line([(0, 566), (760, 646), (978, 566)], fill=(190, 130, 104), width=12)
+    for k in range(1, 6): d.line([(0, 560 + k * 165), (900 - k * 48, 640 + k * 130)], fill=(36, 36, 52), width=6)
+    d.line([(940, 590), (CW, 470)], fill=(20, 18, 28), width=34)
+    d.ellipse([600, 740, 700, 830], fill=INK, outline=(150, 112, 96), width=13)
+    def draw(c, t, p):
+        waves(c, t, 1330, .9); d = ImageDraw.Draw(c); sw = 34 * math.sin(t * 1.5)
+        for i in range(8):
+            u = i / 8; x, y = 650 + sw * u * u, 800 + i * 44
+            box = [x - 20, y, x + 20, y + 56] if i % 2 else [x - 9, y, x + 9, y + 56]
+            d.rounded_rectangle(box, 16, outline=(196, 178, 164), width=11)
+        x, y = 650 + sw, 1240                                    # dashed ghost of the missing anchor
+        glow(c, x, y, 230, AMBER, 60); d = ImageDraw.Draw(c)
+        for k in range(5): d.line([x, y - 70 + k * 40, x, y - 48 + k * 40], fill=AMBER, width=11)
+        for k in range(9): d.arc([x - 110, y - 90, x + 110, y + 118], 10 + k * 18, 20 + k * 18, fill=AMBER, width=11)
+        d.line([x - 58, y - 44, x - 18, y - 44], fill=AMBER, width=11); d.line([x + 18, y - 44, x + 58, y - 44], fill=AMBER, width=11)
+    return Shot(bg, draw, "mist", .15)
+
+def messcabin(a, rng):
+    """The captain's cabin, turned over."""
+    bg = _room(77, (54, 36, 30)); d = ImageDraw.Draw(bg)
+    d.ellipse([800, 520, 1030, 750], fill=(22, 18, 20)); d.ellipse([826, 546, 1004, 724], fill=(66, 88, 108))
+    d.rectangle([90, 860, 640, 1420], fill=(84, 52, 34), outline=(40, 24, 18), width=10)      # chest, drawers pulled out
+    for i, out in enumerate((60, 10, 92)):
+        y = 890 + i * 175
+        d.rectangle([125, y, 605, y + 140], fill=(18, 12, 12))
+        d.polygon([(125 - out * .5, y + 40 + out * .4), (605 + out * .5, y + 40 + out * .4), (605 + out * .5, y + 140 + out * .4), (125 - out * .5, y + 140 + out * .4)], fill=(112, 70, 44), outline=(40, 24, 18))
+        d.ellipse([350, y + 76 + out * .4, 382, y + 108 + out * .4], fill=(206, 164, 92))
+    d.polygon([(250, 900), (420, 890), (440, 1040), (330, 1010), (240, 1060)], fill=(170, 160, 142))   # shirt hanging out
+    def chair(p):
+        c = (120, 74, 46, 255)
+        p.rect((40, 230, 300, 268), c, 6)
+        for x in (52, 262): p.rect((x, 268, x + 24, 470), c, 6)
+        for x in (52, 262): p.rect((x, 20, x + 24, 240), c, 6)
+        for y in (40, 100, 160): p.rect((60, y, 280, y + 24), c, 5)
+    ch = rim(smooth((340, 490), chair), AMBER).rotate(78, Image.BICUBIC, expand=True)
+    bg.paste(ch, (570, 1170), ch)
+    r = random.Random(4); d = ImageDraw.Draw(bg)
+    for _ in range(17):
+        x, y, an = r.randint(60, 1100), r.randint(1450, 1700), r.uniform(-.7, .7)
+        w, h = 74, 42; co, si = math.cos(an), math.sin(an)
+        d.polygon([(x + u * w * co - v * h * si, y + (u * w * si + v * h * co) * .7) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=(206, 194, 164), outline=(96, 80, 62))
+        d.line([x - 40 * co, y - 28 * si, x + 40 * co, y + 28 * si], fill=(110, 92, 72), width=5)
+    drift = [(r.uniform(150, 1040), r.uniform(0, 1), r.uniform(0, 6)) for _ in range(4)]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c); sway = 46 * math.sin(t * 1.2)
+        d.line([700, 0, 700 + sway, 560], fill=(20, 18, 20), width=7)
+        glow(c, 700 + sway, 610, 640, AMBER, 125); d = ImageDraw.Draw(c)
+        d.rounded_rectangle([662 + sway, 560, 738 + sway, 664], 16, fill=(255, 188, 88), outline=INK, width=8)
+    return Shot(bg, draw, "dust", .08)
+
+def bottlenote(a, rng):
+    """A bottle in the surf; note=True opens the letter, hoax=True stamps it."""
+    note = a.get("note") or a.get("hoax")
+    bg = sky(MORNING, 81, .16) if not note else sky(((0, (120, 104, 82)), (1, (74, 60, 46))), 82, .3)
+    d = ImageDraw.Draw(bg)
+    if not note: d.polygon([(0, 1270), (500, 1210), (CW, 1250), (CW, CH), (0, CH)], fill=(150, 126, 94))
+    def glass(p):
+        g = (70, 126, 108, 225)
+        p.rect((130, 50, 520, 210), g, 60); p.poly([(500, 62), (610, 104), (610, 156), (500, 198)], g); p.rect((600, 100, 690, 160), g, 10)
+        p.rect((680, 106, 740, 154), (150, 104, 66, 255), 8)
+        p.rect((190, 92, 480, 168), (232, 216, 176, 255), 34); p.line([(210, 130), (460, 130)], (150, 126, 92), 6)
+        p.line([(170, 74), (490, 74)], (196, 236, 220, 255), 11)
+    b = smooth((760, 260), glass).rotate(14, Image.BICUBIC, expand=True)
+    def paper(p):
+        p.poly([(20, 40), (780, 10), (800, 700), (400, 726), (10, 690)], (228, 210, 168, 255))
+        for y in (240, 470): p.line([(22, y), (790, y - 12)], (190, 168, 126), 5)
+        r = random.Random(9)
+        for y in (110, 175, 520, 585, 645):
+            x = 80
+            while x < 690:
+                w = r.randint(24, 80); p.line([(x, y), (x + w / 3, y - r.randint(4, 12)), (x + w * .7, y + 3), (x + w, y - 4)], (74, 62, 60), 5); x += w + 22
+        p.text((400, 345), "SHIP CAPTURED", 104, (62, 34, 30, 255))
+    sheet = smooth((820, 740), paper) if note else None
+    def stamp(p):
+        p.rect((14, 14, 606, 246), (236, 214, 176, 255), 26, (186, 34, 28, 255), 20); p.text((310, 126), "HOAX", 190, (186, 34, 28, 255))
+    st = smooth((620, 260), stamp).rotate(13, Image.BICUBIC, expand=True)
+    def draw(c, t, p):
+        if note:
+            put(c, sheet, 594, 960, -3)
+            if a.get("hoax") and p > .12:
+                k = 1 + .5 * max(0, 1 - (p - .12) / .1)
+                put(c, st.resize((int(st.width * k), int(st.height * k)), Image.BILINEAR), 610, 990)
+            return
+        d = ImageDraw.Draw(c); run = 1210 + 34 * math.sin(t * 1.1)
+        d.polygon([(0, 1090), (CW, 1090), (CW, 1250), (0, 1250)], fill=(64, 92, 108))
+        pts = [(x, run + 16 * math.sin(x / 90 + t) + 7 * math.sin(x / 31 - t * 2)) for x in range(0, CW + 24, 24)]
+        d.polygon([(0, 1140)] + pts + [(CW, 1140)], fill=(92, 122, 132)); d.line(pts, fill=(236, 236, 226), width=15)
+        d.ellipse([260, 1330, 930, 1392], fill=(104, 84, 62))
+        put(c, b, 594, 1260)
+        glow(c, 440, 1190, 190, (255, 240, 200), 70 + 40 * math.sin(t * 2))
+    return Shot(bg, draw, "dust", .1 if note else .25)
+
+def shoalmap(a, rng):
+    """North Carolina coast; route=True: the long way home from Brazil."""
+    route = a.get("route"); land, ink = (92, 80, 52), (52, 36, 24)
+    bg = sky(((0, (172, 146, 104)), (1, (140, 112, 78))), 84, .22); d = ImageDraw.Draw(bg)
+    for v in range(0, CH, 160):
+        d.line([v, 0, v, CH], fill=(132, 106, 76), width=3); d.line([0, v, CW, v], fill=(132, 106, 76), width=3)
+    if route:
+        d.polygon([(0, 0), (430, 0), (380, 330), (410, 520), (330, 640), (250, 760), (265, 940), (205, 960), (170, 800), (0, 770)], fill=land)
+        d.polygon([(330, 1330), (520, 1290), (700, 1330), (830, 1420), (1010, 1500), (1100, 1600), (1000, 1800), (900, CH), (300, CH), (250, 1600)], fill=land)
+        for x, y, w in ((330, 1010, 150), (520, 1060, 90), (640, 1075, 50)): d.ellipse([x, y, x + w, y + 30], fill=land)
+        d.ellipse([782, 1180, 812, 1220], fill=ink)
+        for x, y, s in ((205, 520, "VIRGINIA"), (610, 1215, "BARBADOS"), (720, 1480, "BRAZIL")):
+            d.text((x, y), s, font=font(66), fill=ink, anchor="mm", stroke_width=5, stroke_fill=(150, 122, 86))
+        pts = [(1060, 1560), (1070, 1420), (950, 1280), (800, 1190), (760, 980), (640, 780), (500, 640), (405, 530)]
+    else:
+        d.polygon([(0, 0), (720, 0), (770, 300), (700, 480), (640, 700), (560, 860), (420, 960), (330, 1130), (170, 1260), (0, 1330)], fill=land)
+        d.line([(800, 0), (850, 330), (905, 600), (935, 830), (760, 940), (600, 1080), (520, 1230), (400, 1290)], fill=land, width=26, joint="curve")
+        for i in range(9):
+            for j in range(3): d.ellipse([950 + i * 21 + j * 5, 850 + i * 17 + j * 30, 958 + i * 21 + j * 5, 858 + i * 17 + j * 30], fill=ink)
+        for x, y, s in ((330, 560, "NORTH\nCAROLINA"), (690, 1330, "CAPE LOOKOUT")):
+            d.multiline_text((x, y), s, font=font(72), fill=ink if y > 900 else (206, 180, 132), anchor="mm", align="center", stroke_width=4, stroke_fill=(150, 122, 86) if y > 900 else (70, 58, 38))
+        d.text((900, 730), "CAPE HATTERAS", font=font(66), fill=ink, anchor="rm", stroke_width=5, stroke_fill=(170, 146, 104))
+    mini = _schooner().resize((230, 160), Image.LANCZOS)
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if route:
+            end = min(1, p * 1.2) * (len(pts) - 1); x, y = pts[0]
+            for k in range(int(end * 5) + 1):
+                u = min(end, k / 5); i = min(int(u), len(pts) - 2); f = u - i
+                x, y = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
+                d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=(150, 30, 26))
+            m = mini.transpose(Image.FLIP_LEFT_RIGHT); put(c, m, x + 30, y - 70)
+        else:
+            q = min(1, p * 3)
+            for k in range(2):
+                r = 40 + (t * 70 + k * 60) % 120; d.ellipse([1030 - r, 925 - r, 1030 + r, 925 + r], outline=(170, 34, 28), width=8)
+            w = 34 * q
+            for s in (-1, 1): d.line([1030 - w, 925 - s * w, 1030 + w, 925 + s * w], fill=(170, 34, 28), width=18)
+    return Shot(bg, draw, "dust")
+
+def casefiles(a, rng):
+    """Five folders land on a desk. empty=True: one open folder with nothing in it."""
+    bg = sky(((0, (62, 42, 30)), (1, (36, 24, 20))), 88, .22); d = ImageDraw.Draw(bg)
+    for y in range(0, CH, 210): d.line([0, y, CW, y + 14], fill=(26, 17, 15), width=7)
+    def folder(p):
+        p.rect((20, 14, 260, 80), (176, 138, 84, 255), 14); p.rect((10, 50, 670, 450), (204, 166, 104, 255), 12, (92, 68, 44, 255), 6)
+        p.rect((150, 170, 530, 320), (234, 222, 190, 255), 6, (120, 96, 70, 255), 5)
+        for y in (215, 245, 275): p.line([(185, y), (495, y)], (130, 110, 86), 6)
+    fo = smooth((680, 460), folder)
+    def opened(p):
+        p.rect((10, 10, 470, 660), (204, 166, 104, 255), 14, (92, 68, 44, 255), 6); p.rect((470, 10, 930, 660), (216, 180, 118, 255), 14, (92, 68, 44, 255), 6)
+        p.rect((520, 60, 885, 612), (236, 226, 198, 255), 4)
+        p.text((702, 330), "?", 330, (150, 34, 28, 255))
+        p.text((240, 330), "CAUSE:", 110, (74, 50, 34, 255))
+    op = smooth((940, 670), opened)
+    def draw(c, t, p):
+        glow(c, 300, 560, 900, AMBER, 95)
+        if a.get("empty"): put(c, op, 594, 980, -2); return
+        for i in range(5):
+            q = min(1, max(0, (p - i * .13) * 6))
+            if q: put(c, fo, 594 + (i % 2 * 2 - 1) * 60, 800 + i * 118 - 700 * (1 - q) ** 2, (-7, 5, -3, 8, -4)[i])
+        n = min(5, sum(p > i * .13 for i in range(5)))
+        ImageDraw.Draw(c).text((594, 640), f"{n} DEPARTMENTS" if n > 1 else "1 DEPARTMENT", font=font(104), fill=AMBER, anchor="mm", stroke_width=9, stroke_fill=INK)
+    return Shot(bg, draw, "dust")
+
+def suspects(a, rng):
+    """One theory per shot: show = mutiny | pirates | rum. (Storm uses schooner.)"""
+    show = a.get("show", "mutiny"); bg = sky(NIGHT, 91, .24); d = ImageDraw.Draw(bg)
+    man = person("man"); crate = None
+    if show == "mutiny":
+        planks(bg, 1290, (44, 31, 27)); d.rectangle([540, 0, 610, 1300], fill=(12, 10, 14))
+    if show == "rum":
+        bg = _room(93, (40, 30, 28)); b = barrel(300, 400)
+        for x, y in ((-40, 700), (240, 700), (820, 720), (-90, 1060), (170, 1080), (760, 1080), (980, 1050)): bg.paste(b, (x, y), b)
+    other = ship(sail=(66, 68, 80)).transpose(Image.FLIP_LEFT_RIGHT).resize((560, 450), Image.LANCZOS)
+    ours = _schooner().resize((820, 571), Image.LANCZOS)
+    def bottle(p):
+        for i in range(4):
+            x = 60 + i * 105
+            p.rect((x, 110, x + 76, 300), (74, 110, 72, 255), 16); p.rect((x + 24, 40, x + 52, 130), (74, 110, 72, 255), 6); p.line([(x + 14, 130), (x + 14, 270)], (170, 214, 160), 7)
+        p.rect((10, 210, 500, 440), (126, 84, 48, 255), 6, (50, 32, 20, 255), 9)
+        for y in (285, 360): p.line([(14, y), (496, y)], (50, 32, 20), 8)
+    cr = smooth((510, 450), bottle)
+    def draw(c, t, p):
+        if show == "mutiny":
+            glow(c, 300, 960, 420, AMBER, 120)
+            put(c, man, 250, 1090 + 3 * math.sin(t * 2))
+            for i, x in enumerate((740, 890, 1040)): put(c, man, x - 70 * p, 1080 + (i % 2) * 50 + 5 * math.sin(t * 3 + i))
+        elif show == "pirates":
+            put(c, ours, 470, 860 + 6 * math.sin(t), math.sin(t)); waves(c, t, 1070, .9)
+            put(c, other, 1010 - 190 * p, 1070 + 9 * math.sin(t * 1.3), -2 * math.sin(t * 1.2))
+            d = ImageDraw.Draw(c); pts = [(x, 1290 + 18 * math.sin(x / 85 + t * 1.8)) for x in range(0, CW + 24, 24)]
+            d.polygon(pts + [(CW, CH), (0, CH)], fill=(9, 22, 38)); d.line(pts, fill=(48, 72, 94), width=5)
+        else:
+            glow(c, 594, 800, 700, AMBER, 120); put(c, cr, 594, 1130)
+        label = {"mutiny": "MUTINY?", "pirates": "PIRATES?", "rum": "RUM RUNNERS?"}[show]
+        ImageDraw.Draw(c).text((594, 560), label, font=font(140), fill=AMBER, anchor="mm", stroke_width=10, stroke_fill=INK)
+    return Shot(bg, draw, "mist" if show != "rum" else "dust", .3 if show != "rum" else .1)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -2843,4 +3203,6 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   snowdoor, snowfield, bootprint, bolted, firewindow, snowwood,
                                   common, nightsigns, council, sootwater, blazingstar, treerings, smokemap,
                                   moonout, tidewall, hatchlings, nightlife, eclipse, leaning, climates,
-                                  mooncrash, moondrift, lunarmirror)}
+                                  mooncrash, moondrift, lunarmirror,
+                                  schooner, galley, lightship, noanchor, messcabin, bottlenote, shoalmap,
+                                  casefiles, suspects)}

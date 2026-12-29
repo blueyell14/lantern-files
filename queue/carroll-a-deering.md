@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-29-carroll-a-deering.json
 category: historical mystery
 topic: The Carroll A. Deering, 1921: a five-masted schooner aground off Cape Hatteras with every sail set and nobody aboard
 hook: Dinner is on the stove, every sail is up, and there is nobody on the ship.

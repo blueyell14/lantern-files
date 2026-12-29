@@ -1,0 +1,473 @@
+{
+ "topic": "The Carroll A. Deering, 1921: five-masted schooner aground off Cape Hatteras with nobody aboard",
+ "category": "historical mystery",
+ "hook_type": "you are there",
+ "hook_text": "WHERE IS\nTHE CREW?",
+ "cover_title": "DINNER FOR\nNOBODY",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "schooner",
+  "args": {
+   "y": 1130
+  }
+ },
+ "caption": "1921: sails set, dinner on the stove, nobody aboard. What made the whole crew leave? 👇",
+ "hashtags": [
+  "#ghostship",
+  "#capehatteras",
+  "#unsolvedmysteries",
+  "#history"
+ ],
+ "keywords": [
+  "Carroll A. Deering",
+  "ghost ship",
+  "Cape Hatteras",
+  "Diamond Shoals shipwreck",
+  "1921 mystery"
+ ],
+ "pinned_comment": "Mutiny, pirates, rum runners or a storm? None was ever proved. Which one fits the missing anchors best?",
+ "cta": "Comment your theory, and send this to the friend who'd stay for dinner.",
+ "sources": [
+  "https://www.nps.gov/caha/learn/historyculture/theghostship.htm",
+  "https://www.ncpedia.org/ghost-ship-caroll-deering-still",
+  "https://www.dncr.nc.gov/blog/2016/01/31/carroll-deering-ghost-ship",
+  "https://en.wikipedia.org/wiki/Carroll_A._Deering"
+ ],
+ "lines": [
+  {
+   "say": "Dinner's on the stove. You're *alone* on this ship.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "galley",
+     "camera": "in"
+    },
+    {
+     "scene": "galley",
+     "camera": "out"
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "It's February, *1921,* off Cape Hatteras, North Carolina.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "shoalmap",
+     "camera": "in"
+    },
+    {
+     "scene": "schooner",
+     "camera": "right",
+     "args": {
+      "scale": 0.6,
+      "y": 1030
+     }
+    }
+   ],
+   "ambience": "wind"
+  },
+  {
+   "say": "She's the Carroll A. Deering. Five masts, less than two years old, her sails still *set.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "schooner",
+     "camera": "in"
+    },
+    {
+     "scene": "schooner",
+     "camera": "close"
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "She lay stranded *four* days before anyone got aboard.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "schooner",
+     "camera": "out",
+     "args": {
+      "scale": 0.7,
+      "y": 1010
+     }
+    }
+   ]
+  },
+  {
+   "say": "Where's the *crew?*",
+   "speed": 0.92,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "deck",
+     "camera": "in",
+     "args": {
+      "wheel": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "*Gone.*",
+   "speed": 0.86,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "deck",
+     "camera": "left"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "The lifeboats are gone. So are their *belongings.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "davits",
+     "camera": "in"
+    }
+   ],
+   "cue": {
+    "sound": "rope",
+    "at": "lifeboats"
+   }
+  },
+  {
+   "say": "The ship's log and navigation gear? *Missing.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "logbook",
+     "camera": "close",
+     "args": {
+      "text": [
+       "MISSING:",
+       "ship's log",
+       "navigation",
+       "gear"
+      ]
+     }
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "And the captain's cabin is a *mess.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "messcabin",
+     "camera": "in"
+    }
+   ],
+   "cue": {
+    "sound": "creak",
+    "at": "end"
+   }
+  },
+  {
+   "say": "Now go back a few days. She's sailing home to Virginia, from *Brazil.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "schooner",
+     "camera": "left",
+     "args": {
+      "mode": "sailing",
+      "scale": 0.8
+     }
+    },
+    {
+     "scene": "shoalmap",
+     "camera": "in",
+     "args": {
+      "route": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "She passes a lightship. A man shouts that she's lost her *anchors.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lightship",
+     "camera": "right"
+    },
+    {
+     "scene": "lightship",
+     "camera": "in",
+     "args": {
+      "focus": "shout"
+     }
+    },
+    {
+     "scene": "noanchor",
+     "camera": "in"
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "But he doesn't act like an *officer.* And the crew is just milling around.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lightship",
+     "camera": "close",
+     "args": {
+      "focus": "shout"
+     }
+    },
+    {
+     "scene": "lightship",
+     "camera": "out",
+     "args": {
+      "focus": "crew"
+     }
+    }
+   ]
+  },
+  {
+   "say": "So who was running the *ship?*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "The wreck is a danger to other ships. In March, it's *dynamited.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "schooner",
+     "camera": "out",
+     "args": {
+      "scale": 0.6,
+      "y": 1030
+     }
+    },
+    {
+     "scene": "schooner",
+     "camera": "in",
+     "args": {
+      "mode": "blast"
+     }
+    }
+   ],
+   "ambience": "sea"
+  },
+  {
+   "say": "Then, in April, a man says he found a *bottle* with a note inside.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "bottlenote",
+     "camera": "in"
+    },
+    {
+     "scene": "bottlenote",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "It says the ship was *captured.*",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "bottlenote",
+     "camera": "in",
+     "args": {
+      "note": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "It's a *hoax.* He wrote it himself.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "bottlenote",
+     "camera": "close",
+     "args": {
+      "hoax": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Herbert Hoover opens an investigation. *Five* government departments take part.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "casefiles",
+     "camera": "in"
+    },
+    {
+     "scene": "casefiles",
+     "camera": "rise"
+    }
+   ]
+  },
+  {
+   "say": "Mutiny?",
+   "speed": 0.9,
+   "pause": 0.5,
+   "shots": [
+    {
+     "scene": "suspects",
+     "camera": "in",
+     "args": {
+      "show": "mutiny"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Pirates?",
+   "speed": 0.9,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "suspects",
+     "camera": "right",
+     "args": {
+      "show": "pirates"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Rum runners?",
+   "speed": 0.9,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "suspects",
+     "camera": "close",
+     "args": {
+      "show": "rum"
+     }
+    }
+   ]
+  },
+  {
+   "say": "A *storm?*",
+   "speed": 0.9,
+   "pause": 0.5,
+   "shots": [
+    {
+     "scene": "schooner",
+     "camera": "in",
+     "args": {
+      "mode": "storm",
+      "scale": 0.85
+     },
+     "shake": true
+    }
+   ]
+  },
+  {
+   "say": "All *theories.* Not one was ever proved.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "casefiles",
+     "camera": "in",
+     "args": {
+      "empty": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "And no trace of the crew was *ever* found.",
+   "speed": 0.88,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "schooner",
+     "camera": "out",
+     "args": {
+      "scale": 0.55,
+      "y": 1050
+     },
+     "ambience": "sea"
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "So you're back in the galley. Dinner's still on the *stove.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "galley",
+     "camera": "left"
+    },
+    {
+     "scene": "galley",
+     "camera": "close"
+    }
+   ],
+   "ambience": "interior"
+  },
+  {
+   "say": "What would make a whole crew leave *before* they ate?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ]
+  }
+ ],
+ "pace": 1.09,
+ "ambience": "sea",
+ "status": "draft",
+ "youtube_title": "Dinner Was On The Stove. The Crew Was Gone. | Carroll A. Deering"
+}

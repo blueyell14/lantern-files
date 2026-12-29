@@ -41,11 +41,17 @@
    "shots": [
     {
      "scene": "galley",
-     "camera": "in"
+     "camera": "in",
+     "args": {
+      "cold": true
+     }
     },
     {
      "scene": "galley",
-     "camera": "out"
+     "camera": "out",
+     "args": {
+      "cold": true
+     }
     }
    ],
    "ambience": "interior"
@@ -102,9 +108,9 @@
    ]
   },
   {
-   "say": "Where's the *crew?*",
-   "speed": 0.92,
-   "pause": 0.35,
+   "say": "Where's the *crew?* *Gone.*",
+   "speed": 0.9,
+   "pause": 0.9,
    "shots": [
     {
      "scene": "deck",
@@ -112,14 +118,7 @@
      "args": {
       "wheel": true
      }
-    }
-   ]
-  },
-  {
-   "say": "*Gone.*",
-   "speed": 0.86,
-   "pause": 0.9,
-   "shots": [
+    },
     {
      "scene": "deck",
      "camera": "left"
@@ -343,9 +342,9 @@
    ]
   },
   {
-   "say": "Mutiny?",
+   "say": "Mutiny? Pirates?",
    "speed": 0.9,
-   "pause": 0.5,
+   "pause": 0.45,
    "shots": [
     {
      "scene": "suspects",
@@ -353,14 +352,7 @@
      "args": {
       "show": "mutiny"
      }
-    }
-   ]
-  },
-  {
-   "say": "Pirates?",
-   "speed": 0.9,
-   "pause": 0.45,
-   "shots": [
+    },
     {
      "scene": "suspects",
      "camera": "right",
@@ -371,9 +363,9 @@
    ]
   },
   {
-   "say": "Rum runners?",
+   "say": "Rum runners? A *storm?*",
    "speed": 0.9,
-   "pause": 0.35,
+   "pause": 0.5,
    "shots": [
     {
      "scene": "suspects",
@@ -381,14 +373,7 @@
      "args": {
       "show": "rum"
      }
-    }
-   ]
-  },
-  {
-   "say": "A *storm?*",
-   "speed": 0.9,
-   "pause": 0.5,
-   "shots": [
+    },
     {
      "scene": "schooner",
      "camera": "in",
@@ -438,11 +423,17 @@
    "shots": [
     {
      "scene": "galley",
-     "camera": "left"
+     "camera": "left",
+     "args": {
+      "cold": true
+     }
     },
     {
      "scene": "galley",
-     "camera": "close"
+     "camera": "close",
+     "args": {
+      "cold": true
+     }
     }
    ],
    "ambience": "interior"
@@ -468,6 +459,6 @@
  ],
  "pace": 1.09,
  "ambience": "sea",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "Dinner Was On The Stove. The Crew Was Gone. | Carroll A. Deering"
 }

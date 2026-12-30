@@ -1,0 +1,440 @@
+{
+ "topic": "Original scary story: a shepherd charts missing stars above a forest and the gap becomes a shape",
+ "category": "original scary story",
+ "hook_type": "shocking number",
+ "hook_text": "WHO TOOK\nTHE STARS?",
+ "cover_title": "THE GAP IN\nTHE STARS",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "stargap",
+  "args": {
+   "night": 6,
+   "shade": 0.9,
+   "eyes": "open"
+  }
+ },
+ "caption": "Original fiction: stars go out above the forest, and the gap has a shape. Would you notice? 👇",
+ "hashtags": [
+  "#scarystories",
+  "#horrorstory",
+  "#creepy",
+  "#nightsky"
+ ],
+ "keywords": [
+  "original scary story",
+  "missing stars story",
+  "short horror story",
+  "night sky horror",
+  "animated horror"
+ ],
+ "pinned_comment": "This one is original fiction. On which night did you work out the shape: three, four or six?",
+ "cta": "Comment the night you worked it out, and send this to the friend who loves stargazing.",
+ "sources": [
+  "original fiction"
+ ],
+ "lines": [
+  {
+   "say": "Nine stars are *missing* tonight. There's not one cloud.",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 1,
+      "out": true,
+      "mark": true
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "close",
+     "args": {
+      "night": 1,
+      "mark": true
+     }
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "In this made-up story, Maren is a shepherd. She counts the stars to stay awake.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "flock",
+     "camera": "in",
+     "args": {
+      "label": "FICTION"
+     }
+    },
+    {
+     "scene": "flock",
+     "camera": "rise",
+     "args": {
+      "count": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "She knows this sky by heart. So she *draws* the gap.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "out",
+     "args": {
+      "night": 1,
+      "watch": true
+     }
+    },
+    {
+     "scene": "starpage",
+     "camera": "in",
+     "args": {
+      "night": 1
+     }
+    }
+   ]
+  },
+  {
+   "say": "The next night, *thirty* stars are gone.",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 2,
+      "out": true,
+      "mark": true,
+      "label": "NIGHT 2"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Now, clouds have soft edges. And clouds drift.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "right",
+     "args": {
+      "night": 0,
+      "clouds": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "This dark has a *sharp* edge. And it stays right there, above the trees.",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "close",
+     "args": {
+      "night": 2,
+      "mark": true
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "out",
+     "args": {
+      "night": 2,
+      "shade": 0.45,
+      "watch": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Night three. She draws a line around it. It looks like a *hill.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 3,
+      "out": true,
+      "mark": true,
+      "label": "NIGHT 3"
+     }
+    },
+    {
+     "scene": "starpage",
+     "camera": "close",
+     "args": {
+      "night": 3,
+      "line": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "But there's no hill behind that forest.",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "rise",
+     "args": {
+      "night": 3,
+      "shade": 0.5,
+      "watch": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Night four. Under the round part, the line spreads out *wide.* On both sides.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 4,
+      "out": true,
+      "mark": true,
+      "label": "NIGHT 4"
+     }
+    },
+    {
+     "scene": "starpage",
+     "camera": "in",
+     "args": {
+      "night": 4,
+      "line": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Her dog won't face the trees anymore. The sheep push against the far fence.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "flock",
+     "camera": "close",
+     "args": {
+      "afraid": true,
+      "night": 4
+     }
+    },
+    {
+     "scene": "flock",
+     "camera": "left",
+     "args": {
+      "afraid": true,
+      "night": 4
+     }
+    }
+   ]
+  },
+  {
+   "say": "On the sixth night, she holds her drawing up to the sky.",
+   "speed": 0.96,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "out",
+     "args": {
+      "night": 6,
+      "watch": true
+     }
+    },
+    {
+     "scene": "starpage",
+     "camera": "rise",
+     "args": {
+      "night": 6,
+      "held": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "It's a *head.* It's a pair of shoulders.",
+   "speed": 0.88,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "starpage",
+     "camera": "close",
+     "args": {
+      "night": 6,
+      "held": true,
+      "done": true
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 6,
+      "trace": true,
+      "shade": 0.6
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "The stars never went out. Something is *standing* in front of them.",
+   "speed": 0.92,
+   "pause": 0.5,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "out",
+     "args": {
+      "night": 6,
+      "shade": 0.85,
+      "watch": true
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "left",
+     "args": {
+      "night": 6,
+      "shade": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "say": "And every night, it covers more sky. Because every night, it's *closer.*",
+   "speed": 0.9,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 5,
+      "grow": true,
+      "shade": 0.8
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "close",
+     "args": {
+      "night": 6,
+      "grow": true,
+      "shade": 0.85
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Maren looks up, into the middle of the dark. She finds two *new* stars.",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "rise",
+     "args": {
+      "night": 6,
+      "shade": 0.9,
+      "watch": true
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "in",
+     "args": {
+      "night": 6,
+      "shade": 0.9,
+      "eyes": true
+     }
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "She starts to count them. And then, they *blink.*",
+   "speed": 0.86,
+   "pause": 1.0,
+   "shots": [
+    {
+     "scene": "stargap",
+     "camera": "close",
+     "args": {
+      "night": 6,
+      "shade": 0.9,
+      "eyes": "open"
+     }
+    },
+    {
+     "scene": "stargap",
+     "camera": "out",
+     "args": {
+      "night": 6,
+      "shade": 0.9,
+      "eyes": "open",
+      "blink": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "So, how well do *you* know your own sky?",
+   "speed": 0.96,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 1
+     }
+    }
+   ],
+   "ambience": "forest"
+  },
+  {
+   "say": "If nine stars went missing tonight, would you even notice?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "close",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "out"
+    }
+   ]
+  }
+ ],
+ "pace": 1.09,
+ "ambience": "forest",
+ "status": "draft",
+ "youtube_title": "The Stars Went Out One By One. Then They Blinked. | Scary Story"
+}

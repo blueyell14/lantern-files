@@ -3191,6 +3191,191 @@ def suspects(a, rng):
         ImageDraw.Draw(c).text((594, 560), label, font=font(140), fill=AMBER, anchor="mm", stroke_width=10, stroke_fill=INK)
     return Shot(bg, draw, "mist" if show != "rum" else "dust", .3 if show != "rum" else .1)
 
+# --- the gap in the stars (fiction) ---
+STARNIGHT = ((0, (6, 10, 30)), (.35, (14, 26, 58)), (.56, (34, 60, 98)), (1, (5, 8, 16)))
+WOODLINE = 1170                                     # the tree tops start here; the thing stands behind them
+GAPSTAGE = {1: (760, 190), 2: (830, 325), 3: (860, 385), 4: (900, 560), 5: (960, 680), 6: (1020, 800)}   # size, height
+
+def _gap_shape(stage):
+    """Head and shoulders as a polygon. Each stage is bigger and stands higher over the trees: it is coming closer."""
+    lo = int(stage); u = stage - lo; a, b = GAPSTAGE[lo], GAPSTAGE[min(6, lo + 1)]
+    size, high = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u
+    half = [(.22 * math.sin(k * math.pi / 16), .25 - .25 * math.cos(k * math.pi / 16)) for k in range(14)]
+    half += [(.105, .50), (.12, .56), (.22, .60), (.38, .635), (.48, .68), (.535, .76), (.56, .88), (.60, 1.3)]
+    top = WOODLINE - high
+    return [(594 + x * size, top + y * size) for x, y in half] + [(594 - x * size, top + y * size) for x, y in reversed(half)]
+
+def _inside(x, y, poly):
+    hit = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0: hit = not hit
+    return hit
+
+@lru_cache(None)
+def _gap_stars():
+    """(x, y, radius, night it goes out). Exactly nine go out on night 1 and thirty in all by night 2."""
+    r = random.Random(401); shapes = {k: _gap_shape(k) for k in GAPSTAGE}; out = []; n = {1: 0, 2: 0}
+    for _ in range(40000):
+        x, y = r.uniform(20, CW - 20), r.uniform(60, WOODLINE - 12)
+        k = next((s for s in shapes if _inside(x, y, shapes[s])), 9)
+        if k in n and (n[k] >= {1: 9, 2: 21}[k] or y > WOODLINE - (45 if k == 1 else 18)): continue
+        if k not in n and sum(q[3] not in n for q in out) >= 230: continue
+        if any(math.hypot(x - q[0], y - q[1]) < (44 if k == 1 else 37 if k == 2 else 38) for q in out): continue
+        out.append((x, y, 9 if k == 1 else r.choice((4, 5, 6)) if k < 9 else r.choice((3, 4, 5, 7)), k))
+        if k in n: n[k] += 1
+    return tuple(out)
+
+def _star(c, x, y, s, t, k=1.0):
+    tw = k * (.82 + .18 * math.sin(t * 2.3 + x))
+    if tw <= .03: return
+    glow(c, x, y, s * 5, (170, 200, 255), 150 * tw)
+    ImageDraw.Draw(c).ellipse([x - s * tw, y - s * tw, x + s * tw, y + s * tw], fill=(240, 243, 255))
+
+@lru_cache(None)
+def _sheep():
+    def f(p):
+        for x in (62, 92, 150, 180): p.line([(x, 120), (x, 172)], (16, 16, 26), 12)
+        for x, y, q in ((60, 85, 42), (100, 65, 46), (145, 70, 46), (180, 92, 40), (120, 105, 48)): p.oval((x - q, y - q, x + q, y + q), (172, 180, 200, 255))
+        p.oval((196, 58, 250, 118), (24, 24, 36, 255)); p.poly([(200, 74), (178, 62), (206, 60)], (24, 24, 36, 255))
+    return smooth((260, 180), f)
+
+@lru_cache(None)
+def _dog():
+    def f(p):
+        k = (14, 14, 22, 255)
+        p.poly([(60, 210), (70, 120), (120, 70), (165, 90), (170, 210)], k); p.oval((105, 30, 175, 100), k)
+        p.poly([(160, 50), (212, 72), (206, 90), (160, 92)], k); p.poly([(108, 48), (120, 8), (142, 40)], k)
+        p.line([(66, 200), (26, 206), (12, 188)], k, 14)
+    return rim(smooth((230, 220), f), AMBER, 5, 3, .8)
+
+def _nightwood(cloudy=.12):
+    """The background sky and the tree sprite that goes in front of the thing."""
+    bg = sky(STARNIGHT, 403, cloudy)
+    trees = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); d = ImageDraw.Draw(trees)
+    _treeline(d, random.Random(405), WOODLINE + 150, (13, 24, 38, 255), 130, 185, 58)
+    _treeline(d, random.Random(407), WOODLINE + 290, (7, 14, 24, 255), 200, 300, 92)
+    d.rectangle([0, WOODLINE + 140, CW, CH], fill=(7, 14, 24, 255))
+    return bg, trees
+
+def stargap(a, rng):
+    """Stars over the forest, some missing. night: 0-6, how much sky the dark shape covers (0 = every star is there);
+    out: the newest stars go out during the shot; mark: rings where they were; shade: 0-1, how visible the shape is;
+    trace: an amber line is drawn round the gap; grow: the shape swells from the night before; clouds: ordinary clouds
+    drift over; eyes: two new stars open in the middle ("open": already there); blink: and shut; watch: Maren in front with her lantern, sheep around her; label."""
+    night = a.get("night", 0); bg, trees = _nightwood(); stars = _gap_stars()
+    puff = Image.fromarray((np.clip(noise(CW * 2, 520, 240, 9) * 1.7 - .55, 0, 1) * np.sin(np.linspace(0, math.pi, 520))[:, None] * 235).astype("uint8")).filter(ImageFilter.GaussianBlur(26))
+    d = ImageDraw.Draw(trees); hill = [(0, 1420), (330, 1365), (740, 1360), (CW, 1410)]
+    d.polygon(hill + [(CW, CH), (0, CH)], fill=(24, 40, 50, 255)); d.line(hill, fill=(62, 88, 104, 255), width=6)
+    for x, y in ((130, 1500), (310, 1590), (1060, 1510), (930, 1630), (150, 1700)): put(trees, _sheep(), x, y)
+    def draw(c, t, p):
+        at = night
+        if a.get("grow"): at = night - 1 + min(1, p * 1.25)
+        if night and a.get("shade"):
+            m = Image.new("L", (CW // 2, CH // 2), 0)
+            ImageDraw.Draw(m).polygon([(x / 2, y / 2) for x, y in _gap_shape(max(1, at))], fill=int(255 * a["shade"]))
+            c.paste((3, 4, 11), (0, 0), m.resize((CW, CH), Image.BILINEAR))
+        d = ImageDraw.Draw(c); lost = 0
+        shape = _gap_shape(max(1, at)) if a.get("grow") else None
+        for i, (x, y, s, k) in enumerate(stars):
+            gone = 0.0
+            if shape: gone = float(_inside(x, y, shape))
+            elif k < night or (k == night and not a.get("out")): gone = 1.0
+            elif k == night: lost += 1; gone = min(1, max(0, (p - .06 - .055 * (lost % 9)) * 9))
+            if gone < 1: _star(c, x, y, s, t, 1 - gone)
+            if gone and a.get("mark") and k <= night:
+                q = min(1, gone * 1.2); r = (24 if night == 1 else 14) + 26 * (1 - q)
+                d.ellipse([x - r, y - r, x + r, y + r], outline=AMBER, width=7 if night == 1 else 4)
+        if a.get("trace"):
+            pts = [q for q in _gap_shape(night) if q[1] < WOODLINE + 60]; pts = pts[len(pts) // 2:] + pts[:len(pts) // 2]
+            pts = pts[:max(2, int(len(pts) * min(1, p * 1.7)))]; d.line(pts, fill=AMBER, width=9, joint="curve")
+        if a.get("clouds"):
+            off = int(80 + t * 60); c.paste(Image.new("RGB", puff.size, (96, 112, 146)), (-off, 560), puff)
+        if a.get("eyes"):
+            o = 1 if a["eyes"] == "open" else min(1, max(0, (p - .12) * 5)); top = WOODLINE - GAPSTAGE[night][1]; ey = top + .25 * GAPSTAGE[night][0]
+            if a.get("blink"): o = 1 - max(0, 1 - abs(p - .48) / .11)
+            for x in (594 - 74, 594 + 74):
+                glow(c, x, ey, 105, (190, 215, 255), 200 * o)
+                if o > .04: d.ellipse([x - 19, ey - 19 * o, x + 19, ey + 19 * o], fill=(248, 250, 255))
+                elif a.get("blink"): d.line([x - 19, ey, x + 19, ey], fill=(60, 74, 104), width=4)
+        c.paste(trees, (0, 0), trees)
+        if a.get("watch"): _ada(c, 594, 1500, 560, t)
+        if a.get("label"): _tag(d, 594, 420, a["label"], 110)
+    return Shot(bg, draw, "none", .12)
+
+def flock(a, rng):
+    """The hill pasture under the stars: Maren, her sheep, her dog. count: stars light up amber one by one with numbers;
+    afraid: the sheep crowd against the near fence and the dog faces away from the woods; label."""
+    bg, trees = _nightwood(); scared = a.get("afraid"); night = a.get("night", 0)
+    for x, y, s, k in _gap_stars():
+        if k > night: _star(bg, x, y, s, 0)
+    if scared:
+        m = Image.new("L", (CW, CH), 0); ImageDraw.Draw(m).polygon(_gap_shape(night), fill=45); bg.paste((3, 4, 11), (0, 0), m)
+    bg.paste(trees, (0, 0), trees); d = ImageDraw.Draw(bg)
+    d.polygon([(0, 1400), (300, 1350), (700, 1345), (CW, 1390), (CW, CH), (0, CH)], fill=(24, 40, 50))
+    d.line([(0, 1400), (300, 1350), (700, 1345), (CW, 1390)], fill=(62, 88, 104), width=6)
+    sh = _sheep(); spots = ([(150, 1560), (360, 1600), (830, 1590), (1040, 1550), (250, 1690), (480, 1710), (720, 1715), (960, 1690)] if scared
+                            else [(150, 1470), (330, 1560), (1040, 1480), (900, 1590), (170, 1680)])
+    picks = sorted((q for q in _gap_stars() if q[3] == 9 and 480 < q[1] < 900 and 150 < q[0] < 1040), key=lambda q: q[0])[::6][:7]
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        for i, (x, y) in enumerate(spots):
+            q = sh if (i % 2 or scared) else sh.transpose(Image.FLIP_LEFT_RIGHT)
+            put(c, q, x + (3 * math.sin(t * 9 + i * 2) if scared else 0), y + 2 * math.sin(t * 1.5 + i))
+        if scared:
+            glow(c, 594, 1560, 330, AMBER, 90); put(c, _dog().resize((276, 264), Image.LANCZOS), 594, 1545 + 2 * math.sin(t * 7))
+            for x in range(-10, CW, 150): d.rectangle([x, 1720, x + 26, CH], fill=(30, 22, 24))
+            for y in (1770, 1870): d.rectangle([0, y, CW, y + 24], fill=(44, 32, 32))
+        else:
+            _ada(c, 594, 1400, 470, t); put(c, _dog(), 800, 1550)
+        if a.get("count"):
+            for i, (x, y, s, _) in enumerate(picks):
+                if p * 1.2 > i / len(picks):
+                    d.ellipse([x - 24, y - 24, x + 24, y + 24], outline=AMBER, width=5)
+                    d.text((x, y - 58), str(i + 1), font=font(56), fill=AMBER, anchor="mm", stroke_width=5, stroke_fill=INK)
+        if a.get("label"): _tag(d, 594, 420, a["label"], 110)
+    return Shot(bg, draw, "none", .12)
+
+def starpage(a, rng):
+    """Her drawing of that same sky: ink dots are stars, empty rings are missing ones. night: 0-6 as in stargap;
+    line: a line is drawn round the gap (done: already there); held: she holds it up against the real sky; label."""
+    night = a.get("night", 1); held = a.get("held"); shape = [q for q in _gap_shape(max(1, night)) if q[1] < WOODLINE]
+    shape = shape[len(shape) // 2:] + shape[:len(shape) // 2]
+    K = .78; W0, H0 = 960, 920; pt = lambda x, y: (W0 / 2 + (x - 594) * K, 50 + (y - 300) * K)
+    def page(p):
+        p.poly([(6, 14), (W0 - 12, 4), (W0 - 4, H0 - 10), (14, H0 - 2)], (222, 208, 172, 255))
+        p.poly([(W0 - 90, H0 - 8), (W0 - 4, H0 - 90), (W0 - 84, H0 - 82)], (188, 170, 132, 255))
+        for x, y, s, k in _gap_stars():
+            x, y = pt(x, y)
+            if not (40 < x < W0 - 40 and 40 < y < H0 - 40): continue
+            if k <= night: p.oval((x - 10, y - 10, x + 10, y + 10), None, (150, 52, 40), 3)
+            else: p.oval((x - s * 1.2, y - s * 1.2, x + s * 1.2, y + s * 1.2), (46, 38, 44, 255))
+        r = random.Random(411); x = 40
+        while x < W0 - 70:                                  # ink trees along the bottom
+            h = r.randint(90, 150); y = pt(0, WOODLINE)[1] + 92
+            p.line([(x, y), (x + 24, y - h), (x + 48, y)], (46, 38, 44), 6); x += 44
+    sheet = smooth((W0, H0), page)
+    if held: bg, trees = _nightwood(); bg.paste(trees, (0, 0), trees)
+    else: bg = _room(413, (44, 32, 28))
+    for q in (_gap_stars() if held else ()): 
+        if q[3] > night: _star(bg, q[0], q[1], q[2], 0)
+    hand = smooth((200, 260), lambda p: (p.line([(100, 260), (100, 130)], (24, 26, 40), 96), p.oval((48, 50, 152, 160), (176, 122, 92, 255)), p.oval((70, 10, 116, 110), (190, 134, 100, 255))))
+    def draw(c, t, p):
+        im = sheet.copy(); d = ImageDraw.Draw(im); pts = [pt(x, y) for x, y in shape]
+        if a.get("line") or a.get("done"):
+            n = len(pts) if a.get("done") else max(2, int(len(pts) * min(1, p * 1.5)))
+            if a.get("done"):
+                f = Image.new("L", im.size, 0); ImageDraw.Draw(f).polygon(pts, fill=95); im.paste((40, 26, 30, 255), (0, 0), f)
+            d.line(pts[:n], fill=(150, 40, 30, 255), width=11, joint="curve")
+            if n < len(pts):
+                x, y = pts[n - 1]; d.line([(x, y), (x + 78, y - 150)], fill=(70, 44, 32, 255), width=20); d.line([(x, y), (x + 14, y - 27)], fill=(24, 20, 24, 255), width=14)
+        y = 930 + (5 * math.sin(t * 1.4) if held else 0); glow(c, 594, 1300, 760, AMBER, 70)
+        put(c, im, 594, y, 0 if held else 1.6)
+        if held:
+            for x in (150, 1038): put(c, hand, x, y + 440)
+        else: candle(c, 1090, 1370, t)
+        if a.get("label"): _tag(ImageDraw.Draw(c), 594, 400, a["label"], 110)
+    return Shot(bg, draw, "dust", .05)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -3205,4 +3390,5 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   moonout, tidewall, hatchlings, nightlife, eclipse, leaning, climates,
                                   mooncrash, moondrift, lunarmirror,
                                   schooner, galley, lightship, noanchor, messcabin, bottlenote, shoalmap,
-                                  casefiles, suspects)}
+                                  casefiles, suspects,
+                                  stargap, flock, starpage)}

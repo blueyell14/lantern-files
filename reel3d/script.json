@@ -1,0 +1,12 @@
+{"lines":[
+{"say":"Three men *vanished* from this lighthouse.","speed":0.98,"pause":0.3},
+{"say":"Today, nobody lives here. Come. I'll take you *back.*","speed":0.98,"pause":2.3},
+{"say":"December, *1900.* A passing ship looks for the light. There isn't *one.*","speed":1.02,"pause":0.35},
+{"say":"Days later, a relief keeper steps *inside.*","speed":1.02,"pause":0.25},
+{"say":"The kitchen is tidy. The beds are *unmade.* The clock has *stopped.*","speed":1.02,"pause":0.3},
+{"say":"Two men took their coats. The third left his *behind.*","speed":1.0,"pause":0.45},
+{"say":"Outside, the iron railings are *twisted.*","speed":1.02,"pause":0.25},
+{"say":"The official theory? One giant *wave.*","speed":0.98,"pause":1.0},
+{"say":"But no bodies were *ever* found.","speed":0.92,"pause":0.6},
+{"say":"So why did the third man step outside without his *coat?*","speed":0.96,"pause":0.6}
+]}

@@ -1,0 +1,28 @@
+name: Render 3D frames
+# Draws the frames of a 3D sample in parallel. It never posts anything: the frames are only saved as a download here.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["reel3d/RENDER"]
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libxfixes3 libxxf86vm1 libxrender1
+      - run: pip install -q bpy==5.3.1 numpy
+      - name: Draw this part
+        run: |
+          read first last w h spp < reel3d/RENDER
+          n=$(( (last - first + 17) / 18 )); a=$(( first + ${{ matrix.part }} * n )); b=$(( a + n )); [ $b -gt $last ] && b=$last
+          python reel3d/flannan.py $a-$b --res $w $h --spp $spp --out frames | grep -v Saved
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.part }}", path: frames/, retention-days: 5, compression-level: 0 }

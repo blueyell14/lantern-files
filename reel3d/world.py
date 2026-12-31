@@ -154,7 +154,7 @@ def hull(L, B, D, m, sheer=.25, parent=None, n=32, inner=None, open_=True):
     V = []; ys = np.linspace(-L/2, L/2, n); prof = np.linspace(0, 1, 9)
     for y in ys:
         u = y/(L/2); b = B/2*max(1-max(u, 0)**2.4, .012)*(1-.22*max(-u, 0)**3); top = D+sheer*(abs(u)**2.2)*(1.35 if u > 0 else .8)
-        row = [(b*sin(p*pi/2)**.72, y+.12*L*0, D*.98-(D)*cos(p*pi/2)*1.0+(top-D)*p**2) for p in prof]; V += [(-x, yy, z) for x, yy, z in row[::-1]]+row[1:]
+        row = [(b*sin(p*pi/2)**.5, y+.12*L*0, D*.98-(D)*cos(p*pi/2)*1.0+(top-D)*p**2) for p in prof]; V += [(-x, yy, z) for x, yy, z in row[::-1]]+row[1:]
     k = 17; o = obj('hull', V, gridf(n, k)+[tuple(range(k))], m, parent=parent, solid=.05 if open_ else 0)
     if inner: o.data.materials.append(inner); o.modifiers['s'].material_offset = 1; o.modifiers['s'].offset = 1
     return o, lambda u: (B/2*max(1-max(u, 0)**2.4, .012)*(1-.22*max(-u, 0)**3), D+sheer*(abs(u)**2.2)*(1.35 if u > 0 else .8))
@@ -178,15 +178,29 @@ def place_deck(P):
 def boat(P, L=6.4):
     w1 = wood('hullw', (.20, .165, .13), (.30, .26, .21)); w2 = wood(); o, edge = hull(L, 2.05, .72, w1, .26, P.root, inner=w2); f = lambda u: edge(u)
     for s in (-1, 1): tube([(s*(f(u)[0]+.015), u*L/2, f(u)[1]) for u in np.linspace(-1, .995, 40)], .035, w2, 8, parent=P.root); tube([(s*(f(u)[0]*.93+.02), u*L/2, f(u)[1]-.22) for u in np.linspace(-1, .99, 40)], .018, w2, 6, parent=P.root)
-    for y in (-2.1, -.9, .3, 1.5): box(f(y/(L/2))[0]*2*.95, .30, .05, w2, parent=P.root, loc=(0, y, .43))
+    k = L/6.4
+    for y in (-2.1*k, -.9*k, .3*k, 1.35*k): box(f(y/(L/2))[0]*2*.95, .30, .05, w2, parent=P.root, loc=(0, y, .43))
     for i in range(9): u = -.85+i*.2; b, _ = f(u); tube([(b*.97*sin(a), u*L/2, .72*(1-cos(a))+.02) for a in np.linspace(-1.45, 1.45, 15)], .022, w2, 6, parent=P.root)
     box(.9, L*.78, .03, w2, parent=P.root, loc=(0, -.2, .10)); P.z = lambda x, y: .13
     for s in (-1, 1): tube([(s*.2, .9, .62), (s*1.05, 1.0, .80), (s*2.6, 1.3, -.05)], .026, w1, 8, parent=P.root); box(.16, .60, .025, w1, parent=P.root, loc=(s*2.75, 1.33, -.14), rot=(0, s*.35, s*-1.4))
-    P.marks.update(centre=(0, -.3), bow=(0, 2.35), stern=(0, -2.75), seat1=(-.42, -2.1), seat2=(.42, -2.1), seat3=(-.46, -.9), seat4=(.46, -.9), seat5=(-.46, .3), seat6=(.46, .3), seat7=(0, 1.5))
+    P.marks.update(centre=(0, -.3*k), bow=(0, 2.1*k if L > 6 else 1.05), stern=(0, -2.6*k), seat1=(-.38, -2.1*k), seat2=(.38, -2.1*k), seat3=(-.42, -.9*k), seat4=(.42, -.9*k), seat5=(-.42, .3*k), seat6=(.42, .3*k), seat7=(0, 1.35*k))
+def dry_boat(P, L=6.4, B=2.05, D=.72):         # no sea inside the boat: the water is see-through wherever it is inside the hull
+    m = MATS['water']; n, l = m.node_tree.nodes, m.node_tree.links; out = next(x for x in n if x.type == 'OUTPUT_MATERIAL'); src = out.inputs[0].links[0].from_socket
+    def op(k, a, b=0.):
+        q = n.new('ShaderNodeMath'); q.operation = k
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)): q.inputs[i].default_value = v
+            else: l.new(v, q.inputs[i])
+        return q.outputs[0]
+    g = n.new('ShaderNodeTexCoord'); g.object = P.root; sp = n.new('ShaderNodeSeparateXYZ'); l.new(g.outputs['Object'], sp.inputs[0]); x, y, z = sp.outputs; u = op('DIVIDE', y, L/2)
+    bow = op('SUBTRACT', 1., op('POWER', op('MAXIMUM', u, 0.), 2.4)); aft = op('SUBTRACT', 1., op('MULTIPLY', op('POWER', op('MAXIMUM', op('MULTIPLY', u, -1.), 0.), 3.), .22))
+    c = op('MAXIMUM', op('DIVIDE', op('SUBTRACT', D*.98, z), D), 0.); rnd = op('POWER', op('MAXIMUM', op('SUBTRACT', 1., op('MULTIPLY', c, c)), 0.), .25)
+    half = op('MULTIPLY', op('MULTIPLY', op('MULTIPLY', bow, aft), rnd), B/2*.985); inside = op('MULTIPLY', op('LESS_THAN', op('ABSOLUTE', x), half), op('LESS_THAN', op('ABSOLUTE', u), .985))
+    t = n.new('ShaderNodeBsdfTransparent'); mx = n.new('ShaderNodeMixShader'); l.new(inside, mx.inputs[0]); l.new(src, mx.inputs[1]); l.new(t.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], out.inputs[0])
 def place_lifeboat(P):
-    boat(P); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .12), foam=(.75, 1.3, (.50, .62, .68))); outdoors(P); rocking(P, S, 1.1)
+    boat(P); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .06), foam=(.75, 1.3, (.50, .62, .68))); dry_boat(P); outdoors(P); rocking(P, S, 1.1)
 def place_ghostship(P):
-    boat(P, 5.); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .12), foam=(.75, 1.3, (.50, .62, .68))); P.moon = (12, 70, 33); outdoors(P); rocking(P, S, 1.)
+    boat(P, 5.); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .06), foam=(.75, 1.3, (.50, .62, .68))); dry_boat(P, 5.); P.moon = (12, 70, 33); outdoors(P); rocking(P, S, 1.)
     r = P.ship = empty('ghost', None, (1.5, 34, -1.2)); r['z'] = -1.2; w = wood('shipw', (.030, .024, .022), (.058, .046, .038)); hull(24, 6.4, 3.4, w, 1.3, r, 40, open_=False); wd = wood()
     box(5.6, 20, .1, wd, parent=r, loc=(0, -.8, 3.15)); st = box(5.0, 4.6, 1.7, w, parent=r, loc=(0, -9.4, 3.1)); lit = P.o.get('lamp', True)
     for x in (-1.5, 0, 1.5): box(.8, .1, .8, mat('winlit', (1, .58, .22), emit=3.2) if lit else black(), parent=r, loc=(x, -11.72, 3.5))
@@ -396,7 +410,7 @@ class Person:
         if s.skirt: s.skirt.hide_render = sit or kn
         for o, f, sx in s.legs:
             hip = np.array([sx*.105, .0, .80+dz])
-            if sit: kne = hip+(sx*.05, -.40, .03); ft = np.array([kne[0], kne[1]-.05, max(kne[2]-.42, .06)])
+            if sit: kne = hip+(sx*.02, -.40, .03); ft = np.array([kne[0], kne[1]-.05, max(kne[2]-.42, .06)])
             elif kn: kne = np.array([sx*.11, -.16, .08]) if sx > 0 else np.array([sx*.12, -.36, .44]); ft = np.array([sx*.11, .26, .07]) if sx > 0 else np.array([sx*.12, -.36, .06])
             else:
                 q = sin(gait*pi+(sx > 0)*pi) if w else 0; c = max(0, cos(gait*pi+(sx > 0)*pi)) if w else 0; ft = np.array([sx*.115, -.24*q, .06+.10*c]); kne = (hip+ft)/2+np.array([0, -.05-.13*c, .03*c])

@@ -2,7 +2,7 @@
 Runs Saturdays. Job: learn from real numbers and tell the other bots what to do more or less of.
 
 1. Read analytics.csv, every file in scripts/, and playbook.md if it exists.
-2. Run: python analyze.py (writes insights.md).
+2. Run: python analyze.py (writes insights.md). In analytics.csv the "look" column is flat (old art), engraving (one test) or 3d.
 3. Rewrite playbook.md with at most 8 short rules, each with its evidence, for example:
    "- Hooks that start with an object outperform hooks that start with a date (median retention 61% vs 44%, 4 vs 3 posts)."
    - Only rules backed by at least 3 posts in each group being compared. Never invent or estimate numbers.

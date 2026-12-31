@@ -1,5 +1,6 @@
 """python render.py scripts/<id>.json  ->  out/<id>/ (reel, cover, caption, QC report...)"""
-import hashlib, json, math, os, random, re, shutil, subprocess, sys, zipfile
+import hashlib, json, math, multiprocessing, os, random, re, shutil, subprocess, sys, zipfile
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 import numpy as np, soundfile as sf
 from PIL import Image, ImageChops, ImageDraw
@@ -269,53 +270,81 @@ def overlay_text(img, data, t):
             d.text((W / 2, 420 + i * 170), text, font=font(size), fill=AMBER if i else "white",
                    anchor="mm", stroke_width=11, stroke_fill=INK)
 
-def render_video(data, shots, words, work):
-    groups = group_words(words)
-    painter, stats = Painter(), {"max_caption": 0}
-    prev, segments, frame0 = None, [], 0
-    for k, spec in enumerate(shots):
-        f1 = round(spec["end"] * FPS)
-        seg, last = work / f"shot{k:03}.mp4", work / f"shot{k:03}.png"
-        segments.append(seg)
-        if seg.exists() and last.exists():                       # resume after a crash
-            prev, frame0 = Image.open(last).convert("RGB"), f1
-            continue
-        shot, args = build_shot(spec, k)
-        tmp = work / f"tmp{k:03}.mp4"
-        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
-            "-crf", "21", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-g", "60", str(tmp)],
-            stdin=subprocess.PIPE)
-        n = f1 - frame0
-        for i in range(n):
-            t = (frame0 + i) / FPS
-            if spec["scene"] == "narrator":
-                talking = [w for w in words if w[0] <= t < w[1]]
-                if talking:
-                    a, b, word, _, _ = talking[0]
-                    letters = re.sub(r"[^a-z]", "", word.lower()) or "a"
-                    ch = letters[min(len(letters) - 1, int((t - a) / (b - a + 1e-6) * len(letters)))]
-                    args["_mouth"] = 3 if ch in "a" else 2 if ch in "ei" else 4 if ch in "ouw" else 0 if ch in "mbp" else 1
-                else:
-                    args["_mouth"] = 0
-            img = painter.frame(shot, spec, t, i / max(1, n - 1))
-            if prev is not None and i < 6:
-                img = Image.blend(prev, img, (i + 1) / 7)
-            clean = img
-            img = img.copy()
-            overlay_text(img, data, t)
-            live = [g for j, g in enumerate(groups)
-                    if g[0][0] - .05 <= t < min(g[-1][1] + .45, groups[j + 1][0][0] - .05 if j + 1 < len(groups) else 1e9)]
-            if live: draw_caption(img, live[0], t, stats)
-            ff.stdin.write(img.tobytes())
-        ff.stdin.close()
-        if ff.wait(): raise RuntimeError(f"ffmpeg failed on shot {k}")
-        clean.save(last); tmp.rename(seg)
-        prev, frame0 = clean, f1
+def frame_range(shots, k):
+    return (round(shots[k - 1]["end"] * FPS) if k else 0), round(shots[k]["end"] * FPS)
+
+def set_mouth(args, words, t):
+    """Narrator lip shape for the sound being spoken at time t."""
+    talking = [w for w in words if w[0] <= t < w[1]]
+    if not talking: args["_mouth"] = 0; return
+    a, b, word, _, _ = talking[0]
+    letters = re.sub(r"[^a-z]", "", word.lower()) or "a"
+    ch = letters[min(len(letters) - 1, int((t - a) / (b - a + 1e-6) * len(letters)))]
+    args["_mouth"] = 3 if ch in "a" else 2 if ch in "ei" else 4 if ch in "ouw" else 0 if ch in "mbp" else 1
+
+def plain_frame(painter, shots, words, k, i, shot, args, prev):
+    """Frame i of shot k before any text, crossfaded from the previous shot's last frame."""
+    f0, f1 = frame_range(shots, k); t = (f0 + i) / FPS
+    if shots[k]["scene"] == "narrator": set_mouth(args, words, t)
+    img = painter.frame(shot, shots[k], t, i / max(1, f1 - f0 - 1))
+    return Image.blend(prev, img, (i + 1) / 7) if prev is not None and i < 6 else img
+
+def last_frame(painter, shots, words, k):
+    """Redraws only the final frame of shot k, so the next shot never has to wait for this one."""
+    if k < 0: return None
+    f0, f1 = frame_range(shots, k); i = f1 - f0 - 1
+    prev = last_frame(painter, shots, words, k - 1) if i < 6 else None
+    return plain_frame(painter, shots, words, k, i, *build_shot(shots[k], k), prev)
+
+_job = {}
+
+def start_worker(data, shots, words, work):
+    _job.update(data=data, shots=shots, words=words, work=work, painter=Painter(), groups=group_words(words))
+
+def render_shot(k):
+    """Draws and encodes one shot. Scenes must depend only on (t, p), never on earlier frames.
+    Returns the widest caption drawn."""
+    data, shots, words, work, painter, groups = (_job[n] for n in ("data", "shots", "words", "work", "painter", "groups"))
+    seg, tmp, stats = work / f"shot{k:03}.mp4", work / f"tmp{k:03}.mp4", {"max_caption": 0}
+    prev = last_frame(painter, shots, words, k - 1)
+    shot, args = build_shot(shots[k], k)
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "21", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-g", "60", str(tmp)],
+        stdin=subprocess.PIPE)
+    f0, f1 = frame_range(shots, k)
+    for i in range(f1 - f0):
+        t = (f0 + i) / FPS
+        img = plain_frame(painter, shots, words, k, i, shot, args, prev)
+        overlay_text(img, data, t)
+        live = [g for j, g in enumerate(groups)
+                if g[0][0] - .05 <= t < min(g[-1][1] + .45, groups[j + 1][0][0] - .05 if j + 1 < len(groups) else 1e9)]
+        if live: draw_caption(img, live[0], t, stats)
+        ff.stdin.write(img.tobytes())
+    ff.stdin.close()
+    if ff.wait(): raise RuntimeError(f"ffmpeg failed on shot {k}")
+    tmp.rename(seg)
+    return stats["max_caption"]
+
+def render_video(data, shots, words, work, meanwhile):
+    """Draws every shot, one per CPU core at a time, and runs meanwhile() (the sound mix) alongside.
+    RENDER_WORKERS overrides the number of cores used."""
+    segments = [work / f"shot{k:03}.mp4" for k in range(len(shots))]
+    todo = [k for k, seg in enumerate(segments) if not seg.exists()]           # resume after a crash
+    todo.sort(key=lambda k: shots[k]["start"] - shots[k]["end"])               # longest first: cores finish together
+    workers = int(os.environ.get("RENDER_WORKERS") or os.cpu_count() or 1)
+    with ProcessPoolExecutor(max(1, min(workers, len(todo))), multiprocessing.get_context("spawn"),
+                             start_worker, (data, shots, words, work)) as pool:
+        jobs = [pool.submit(render_shot, k) for k in todo]
+        try:
+            extra = meanwhile()
+            stats = {"max_caption": max([j.result() for j in jobs], default=0)}
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True); raise
     # measure every caption so the report is right even after a resume
-    probe = Image.new("RGB", (W, H))
+    groups, probe = group_words(words), Image.new("RGB", (W, H))
     for g in groups: draw_caption(probe, g, g[0][0] + .2, stats)
-    return segments, stats, groups
+    return segments, stats, groups, extra
 
 def make_cover(data, path):
     shot, _ = build_shot(data.get("cover", {"scene": "fogship"}), 1)
@@ -336,8 +365,11 @@ def quality_control(video, cover, data, shots, words, align_rate, stats, au):
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
     a = next(s for s in info["streams"] if s["codec_type"] == "audio")
     dur, mb = float(info["format"]["duration"]), int(info["format"]["size"]) / 1e6
-    loud = loudness(video)
-    black = run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf", "blackdetect=d=0.1:pix_th=0.08", "-an", "-f", "null", "-"])
+    with ThreadPoolExecutor(2) as pool:
+        loud = pool.submit(loudness, video)
+        black = pool.submit(run, ["ffmpeg", "-hide_banner", "-i", str(video), "-vf", "blackdetect=d=0.1:pix_th=0.08",
+                                  "-an", "-f", "null", "-"])
+        loud, black = loud.result(), black.result()
     first = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-frames:v", "1", "-f", "rawvideo",
                             "-pix_fmt", "gray", "-"], capture_output=True).stdout
     bright = float(np.frombuffer(first, "uint8").mean())
@@ -460,8 +492,8 @@ def main(path, tts):
     digest = hashlib.sha1(key + timeline + b"".join(p.read_bytes() for p in
              [ROOT / "reel" / "art.py", ROOT / "reel" / "scenes.py"])).hexdigest()[:10]
     work = ROOT / "work" / f"{path.stem}-{digest}"; work.mkdir(parents=True, exist_ok=True)
-    au = mix(data, voice, shots, words, work / "mix.wav")
-    segments, stats, groups = render_video(data, shots, words, work)
+    segments, stats, groups, au = render_video(data, shots, words, work,
+                                               lambda: mix(data, voice, shots, words, work / "mix.wav"))
     (work / "list.txt").write_text("".join(f"file '{s.resolve()}'\n" for s in segments))
     video = out / "reel.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"), "-i", str(work / "mix.wav"),

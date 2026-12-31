@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from PIL import Image, ImageChops, ImageDraw
 from reel import audio as A
+from reel3d import plan3d
 from reel.art import CW, CH, AMBER, INK, font, noise
 from reel.scenes import SCENES
 
@@ -47,10 +48,13 @@ def check_script(path, data):
         n = sum(len(l["say"].split()) for l in data["lines"])
         if not SHORT_WORDS[0] <= n <= SHORT_WORDS[1]:
             raise ValueError(f"{n} spoken words; a short video needs {SHORT_WORDS[0]}-{SHORT_WORDS[1]}")
+    three_d = data.get("look") == "3d"
+    if data.get("look", "3d") != "3d": raise ValueError('"look" must be "3d" (leave it out only for the old flat scenes)')
+    if three_d: plan3d.check(data, path)
     cues = 0
     for i, line in enumerate(data["lines"], 1):
         for s in line["shots"]:
-            if s["scene"] not in SCENES: raise ValueError(f"unknown scene {s['scene']}")
+            if not three_d and s["scene"] not in SCENES: raise ValueError(f"unknown scene {s['scene']}")
             if "sfx" in s:
                 raise ValueError(f"line {i}: per-shot 'sfx' is retired; use the line's 'ambience' and an optional 'cue'")
             if s.get("ambience", "none") not in A.BEDS: raise ValueError(f"line {i}: unknown ambience {s['ambience']}")
@@ -107,6 +111,10 @@ def narrate(data, tts):
         for i in range(1, n):
             near = min((start + a for a, _ in times), key=lambda x: abs(x - cuts[i]))
             if abs(near - cuts[i]) < .5: cuts[i] = near
+        for i, shot in enumerate(line["shots"]):          # "on": this shot starts on that word
+            hit = [a for (a, _), w in zip(times, clean) if shot.get("on") and re.sub(r"\W", "", w).lower() == re.sub(r"\W", "", shot["on"]).lower()]
+            if i and hit: cuts[i] = start + hit[0]
+        if any(b - a < .5 for a, b in zip(cuts, cuts[1:])): raise ValueError(f"line {li + 1}: a shot lasts under half a second; move an \"on\" word or use fewer shots")
         for i, shot in enumerate(line["shots"]):
             shots.append(dict(shot, start=0 if not shots else cuts[i], end=cuts[i + 1], line=li, say=" ".join(clean)))
         voice.append(seg); start += dur
@@ -423,6 +431,7 @@ def kokoro():
 
 def main(path, tts):
     path = Path(path); data = json.loads(path.read_text())
+    if data.get("look") == "3d": raise SystemExit(f"{path.name} is a 3D script: .github/workflows/render3d.yml draws it (see reel3d/README.md)")
     check_script(path, data)
     out = ROOT / "out" / path.stem; out.mkdir(parents=True, exist_ok=True)
     sound_keys = ("ambience", "cue", "hush")

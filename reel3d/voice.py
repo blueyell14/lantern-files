@@ -1,5 +1,5 @@
 """Alan a little higher and less raspy, from the approved recording (timing untouched, so mouths and captions still match).
-python voice.py in.wav out.wav [semitones 2.0] [smooth 0-1]"""
+python voice.py in.wav out.wav [semitones 2.0] [smooth 0.6]"""
 import sys, numpy as np, soundfile as sf, pyworld as pw
 from scipy.ndimage import median_filter, gaussian_filter1d
 from scipy.signal import stft, istft
@@ -12,8 +12,8 @@ def smoother(x, sr, semi=2.0, k=1.0):
     sp = np.exp(gaussian_filter1d(np.log(sp), 1.2*k+1e-3, axis=0)); ap = np.where(v[:, None], ap**(1+.45*k), ap)                 # steadier tone, a little less breath noise
     r = 2**(semi/12); m = sp.shape[1]; q = 2**(semi*.35/12); sp = np.stack([np.interp(np.arange(m)/q, np.arange(m), row) for row in sp])   # vocal tract follows only slightly, so he stays Alan
     return pw.synthesize(np.where(v, g*r, 0), np.ascontiguousarray(sp), np.ascontiguousarray(ap), sr, 5)[:len(x)]
+def approved(x, sr, semi=2.0, k=.6):
+    y = smoother(x, sr, semi, k); y = np.pad(y, (0, len(x)-len(y))).astype('f'); y = A.peq(y, 3400, -1.8, .8); y = A.high_shelf(y, 7500, -2.0)
+    return (y*np.sqrt(np.mean(x**2)/np.mean(y**2))).astype('float32')
 if __name__ == '__main__':
-    x, sr = sf.read(sys.argv[1]); semi = float(sys.argv[3]) if len(sys.argv) > 3 else 2.; k = float(sys.argv[4]) if len(sys.argv) > 4 else 1.
-    y = np.pad(smoother(x, sr, semi, k), (0, 0)); y = np.pad(y, (0, len(x)-len(y))).astype('f')
-    y = A.peq(y, 3400, -1.8, .8); y = A.high_shelf(y, 7500, -2.0)
-    y *= np.sqrt(np.mean(x**2)/np.mean(y**2)); sf.write(sys.argv[2], y, sr)
+    x, sr = sf.read(sys.argv[1]); sf.write(sys.argv[2], approved(x, sr, *map(float, sys.argv[3:5])), sr)

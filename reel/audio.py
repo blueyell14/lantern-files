@@ -189,10 +189,10 @@ def level(s):
     ref = np.sqrt(np.mean(rms[on] ** 2)); s = s * (VOICE_RMS / ref); rms = rms * (VOICE_RMS / ref)
     k = 15                                                 # 0.3 s window either side, spoken frames only
     p = np.where(on, rms ** 2, 0.0); box = np.ones(2 * k + 1)
-    local = np.sqrt(np.convolve(p, box, "same") / np.maximum(np.convolve(on * 1.0, box, "same"), 1))
+    local = np.sqrt(np.convolve(p, box)[k:k + n] / np.maximum(np.convolve(on * 1.0, box)[k:k + n], 1))
     want = np.clip(-.65 * 20 * np.log10(np.maximum(local, 1e-4) / VOICE_RMS), -5, 6)
-    want = np.where(np.convolve(on * 1.0, box, "same") > 0, want, 0)
-    want = np.convolve(np.pad(want, 6, "edge"), np.ones(13) / 13, "valid")
+    want = np.where(np.convolve(on * 1.0, box)[k:k + n] > 0, want, 0)
+    want = np.convolve(np.pad(want, 6, "edge"), np.ones(13) / 13, "valid")[:n]
     g = np.interp(np.arange(len(s)), np.arange(n) * hop + hop / 2, 10 ** (want / 20))
     return (s * g).astype("float32")
 

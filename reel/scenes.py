@@ -3376,6 +3376,232 @@ def starpage(a, rng):
         if a.get("label"): _tag(ImageDraw.Draw(c), 594, 400, a["label"], 110)
     return Shot(bg, draw, "dust", .05)
 
+# --- the green Sahara (what if the desert turned green again) ---
+SAND, GRASS, OCHRE = (206, 150, 88), (88, 122, 62), (112, 40, 24)
+
+def _curve(pts, n=8):
+    """A smooth closed outline through a few points (Catmull-Rom)."""
+    out, m = [], len(pts)
+    for i in range(m):
+        a, b, c, e = (pts[(i + k) % m] for k in (-1, 0, 1, 2))
+        for j in range(n):
+            u = j / n
+            out.append(tuple(.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * u * u
+                                   + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * u ** 3) for k in (0, 1)))
+    return out
+
+@lru_cache(None)
+def _beast(kind, col=OCHRE):
+    """Animal silhouettes facing left: hippo, giraffe, elephant, cow. All drawn on a 640x560 sheet, feet at y 540."""
+    def f(p):
+        k = col + (255,)
+        leg = lambda x, y, w, lean=0: p.poly([(x - w / 2, y), (x + w / 2, y), (x + w / 2 + lean, 540), (x - w / 2 + lean, 540)], k)
+        if kind == "hippo":
+            for x in (262, 330, 500, 556): leg(x, 420, 56)
+            p.poly(_curve([(600, 330), (560, 235), (440, 200), (310, 214), (232, 222), (170, 238), (112, 290), (52, 320), (34, 370),
+                           (62, 412), (130, 418), (190, 408), (240, 440), (330, 476), (450, 482), (560, 460), (604, 400)]), k)
+            p.oval((196, 188, 234, 236), k); p.oval((150, 222, 186, 252), k); p.oval((46, 300, 82, 334), k)
+            p.line([(600, 330), (622, 390)], k, 14)
+        elif kind == "giraffe":
+            for x, q in ((250, -8), (290, 6), (410, -4), (446, 10)): leg(x, 330, 22, q)
+            p.poly(_curve([(452, 300), (420, 262), (330, 240), (268, 190), (214, 60), (190, 34), (176, 60), (206, 150), (232, 260), (244, 340), (330, 366), (430, 362)]), k)
+            p.poly(_curve([(214, 34), (170, 28), (110, 62), (112, 82), (160, 84), (208, 76)]), k)
+            p.line([(196, 34), (192, 6)], k, 9); p.line([(210, 36), (210, 10)], k, 9); p.line([(450, 296), (474, 390)], k, 9)
+        elif kind == "elephant":
+            for x in (258, 330, 470, 536): leg(x, 390, 58)
+            p.poly(_curve([(576, 330), (556, 200), (440, 140), (320, 150), (230, 120), (150, 150), (112, 230), (92, 340), (84, 450), (104, 500),
+                           (124, 470), (128, 380), (160, 320), (220, 330), (260, 420), (400, 440), (550, 430)]), k)
+            p.line([(150, 300), (92, 330), (54, 312)], (226, 206, 170), 13); p.line([(574, 280), (600, 380)], k, 10)
+            p.line(_curve([(236, 170), (300, 190), (312, 270), (262, 318), (228, 260)])[:34], tuple(int(v * .6) for v in col), 8)
+        else:
+            for x in (270, 312, 470, 508): leg(x, 390, 24)
+            p.poly(_curve([(540, 320), (520, 266), (400, 262), (290, 250), (210, 226), (150, 250), (120, 302), (150, 318), (214, 310), (262, 390), (400, 420), (520, 404)]), k)
+            p.line(_curve([(206, 230), (170, 190), (176, 130), (214, 104), (190, 150), (196, 196)])[:26], k, 11); p.line([(538, 300), (556, 420)], k, 9)
+    return smooth((640, 560), f)
+
+def _fit(im, w, flip=False):
+    im = im.resize((int(w), int(im.height * w / im.width)), Image.LANCZOS)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+
+@lru_cache(None)
+def _artist(col=OCHRE):
+    """A thin rock-art figure with a stick."""
+    return smooth((200, 340), lambda p: (p.oval((78, 10, 122, 62), col + (255,)), p.line([(100, 50), (104, 190)], col, 30), p.line([(104, 185), (66, 330)], col, 17),
+                  p.line([(104, 185), (146, 330)], col, 17), p.line([(100, 90), (40, 140), (30, 70)], col, 13), p.line([(102, 90), (160, 130)], col, 13), p.line([(26, 20), (36, 250)], col, 7)))
+
+def rockart(a, rng):
+    """A sandstone wall with ochre drawings (our own drawing, not a copy of a real panel). focus: hippo (one big one) or
+    herd (elephant, giraffe, hippo, people, cattle); draw: the picture appears stroke by stroke, left to right;
+    sand: drifts climb the wall; hand: a hand beside it; label."""
+    bg = sky(((0, (92, 58, 40)), (.3, (176, 112, 70)), (.62, (214, 148, 92)), (1, (92, 56, 40))), 501, .3); d = ImageDraw.Draw(bg); r = random.Random(503)
+    for k in range(8):                                             # rock layers
+        y = 150 + k * 215; pts = [(x, y + 24 * math.sin(x / 210 + k * 2) + r.randint(-7, 7)) for x in range(0, CW + 60, 60)]
+        d.line(pts, fill=(136, 84, 54), width=7, joint="curve"); d.line([(x, yy + 9) for x, yy in pts], fill=(226, 168, 112), width=4)
+    for _ in range(16):
+        x, y = r.choice([r.randint(0, 170), r.randint(1010, CW)]), r.randint(200, 1500); d.line([(x, y), (x + r.randint(-30, 30), y + 70), (x + r.randint(-50, 50), y + 150)], fill=(112, 68, 46), width=6)
+    art = layer()
+    if a.get("focus", "hippo") == "hippo": put(art, _fit(_beast("hippo"), 860), 604, 1000)
+    else:
+        for kind, w, x, y, fl in (("elephant", 520, 330, 800, 0), ("giraffe", 640, 850, 800, 0), ("hippo", 400, 780, 1210, 0), ("cow", 330, 250, 1200, 1)): put(art, _fit(_beast(kind), w, fl), x, y)
+        for x, y in ((470, 1170), (560, 1200)): put(art, _artist(), x, y)
+    worn = np.clip((noise(CW, CH, 46, 505) * .6 + noise(CW, CH, 5, 507) * .4 - .24) * 4.2, .12, 1) * .95      # flaked paint
+    alpha = np.asarray(art.getchannel("A"), float) * worn; art.putalpha(Image.fromarray(alpha.astype("uint8")))
+    if not a.get("draw"): bg.paste(art, (0, 0), art)
+    palm = smooth((330, 420), lambda p: (p.poly(_curve([(90, 240), (240, 230), (262, 330), (220, 420), (120, 420), (80, 330)]), (74, 44, 34, 255)),
+                  [p.line([(x0, 270), (x1, y1)], (74, 44, 34), 38) for x0, x1, y1 in ((110, 78, 110), (150, 140, 70), (190, 200, 84), (226, 262, 130))], p.line([(92, 330), (24, 240)], (74, 44, 34), 40)))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        if a.get("draw"):
+            m = Image.new("L", c.size, 0); e = 120 + 1050 * min(1, p * 1.3)
+            ImageDraw.Draw(m).rectangle([0, 0, e, CH], fill=255); c.paste(art, (0, 0), ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(26)), art.getchannel("A")))
+            if p < .8: put(c, palm, e + 40, 1080 + 60 * math.sin(p * 30), -14)
+        if a.get("hand"): put(c, palm, 960, 1290 - 60 * min(1, p * 2), -10)
+        glow(c, 600, 940, 800, (255, 206, 130), 70 + 6 * math.sin(t * 5))
+        lift = 330 * min(1, p * 1.1) if a.get("sand") else 0
+        for k, col in enumerate(((184, 130, 76), (206, 152, 92))):
+            d.polygon([(x, 1610 + 110 * k - lift * (1 - .3 * k) + 40 * math.sin(x / 260 + k * 2)) for x in range(0, CW + 40, 40)] + [(CW, CH), (0, CH)], fill=col)
+        if a.get("label") and p > .05: _tag(d, 594, 470, a["label"], 110)
+    return Shot(bg, draw, "dust", .05)
+
+def _acacia(d, x, y, k, dark=(40, 52, 32), leaf=(66, 96, 48)):
+    d.line([(x, y), (x - 6 * k, y - 110 * k)], fill=dark, width=int(16 * k))
+    for q in (-70, -20, 40, 80): d.line([(x - 6 * k, y - 90 * k), (x + q * k, y - 172 * k)], fill=dark, width=max(2, int(8 * k)))
+    for q, h, w in ((-70, 176, 80), (10, 200, 110), (84, 178, 74)): d.ellipse([x + (q - w) * k, y - (h + 26) * k, x + (q + w) * k, y - (h - 24) * k], fill=leaf)
+
+def _desert(green):
+    """The same plain, twice: dunes, or grass with a big lake."""
+    bg = sky(((0, (44, 92, 140)), (.36, (150, 184, 184)), (.47, (236, 210, 158)), (1, (60, 80, 50))) if green else
+             ((0, (70, 74, 112)), (.34, (206, 146, 108)), (.47, (248, 200, 134)), (1, (120, 78, 50))), 511, .16)
+    d = ImageDraw.Draw(bg); glow(bg, 900, 800, 420, (255, 224, 160), 190); d.ellipse([846, 746, 954, 854], fill=(255, 240, 200))
+    d.polygon([(0, 960), (120, 900), (210, 780), (330, 770), (380, 880), (520, 930), (700, 970), (CW, 985), (CW, 1300), (0, 1300)], fill=(92, 98, 84) if green else (160, 104, 74))
+    ground = sky(((0, (132, 156, 84)), (.4, (86, 122, 58)), (1, (38, 62, 36))) if green else ((0, (232, 176, 108)), (.4, (206, 148, 86)), (1, (120, 76, 46))), 513, .14, (CW, CH - 980)); bg.paste(ground, (0, 980))
+    r = random.Random(515)
+    if green:
+        d.ellipse([-120, 1090, 1010, 1400], fill=(150, 160, 96)); d.ellipse([-100, 1098, 990, 1388], fill=(58, 122, 144)); d.ellipse([40, 1110, 800, 1220], fill=(120, 172, 178))
+        for x, y, k in ((90, 1050, .7), (420, 1030, .5), (640, 1034, .55), (1090, 1160, 1.5)): _acacia(d, x, y, k)
+        for _ in range(420):
+            x, y = r.randint(0, CW), r.randint(1400, CH); h = 20 + (y - 1380) * .1; d.line([(x, y), (x + r.randint(-12, 12), y - h)], fill=r.choice([(116, 150, 70), (60, 92, 46), (150, 160, 84)]), width=5)
+    else:
+        for k, (y, col) in enumerate(((1090, (222, 164, 98)), (1240, (206, 146, 84)), (1440, (184, 126, 72)), (1680, (150, 98, 58)))):
+            f = lambda x: y + 60 * math.sin(x / (230 + 40 * k) + k * 1.9) + 24 * math.sin(x / 90 + k)
+            top = [(x, f(x)) for x in range(0, CW + 30, 30)]; d.polygon(top + [(CW, CH), (0, CH)], fill=col); d.line(top, fill=tuple(min(255, v + 34) for v in col), width=7, joint="curve")
+            for j in range(1, 5): d.line([(x, yy + 26 * j + 5 * math.sin(x / 24 + j)) for x, yy in top[::1]], fill=tuple(int(v * .92) for v in col), width=4)
+    return bg
+
+def sahara(a, rng):
+    """One plain in the Sahara. state: dry (default), green, greening or drying (one fades into the other as the shot runs).
+    animals: hippos in the lake, giraffe and elephant; people: a camp with cattle; empty: the same camp, cold and left behind;
+    walkers: a line of people leaving; label."""
+    st = a.get("state", "dry"); dry, wet = (None if st == "green" else _desert(False)), (None if st == "dry" else _desert(True)); mix = st in ("greening", "drying")
+    dark = (34, 34, 30); hut = smooth((300, 220), lambda p: (p.poly(_curve([(20, 214), (50, 90), (150, 24), (250, 90), (280, 214), (150, 222)]), (92, 70, 48, 255)),
+                                                              [p.line([(150, 24), (x, 214)], (64, 46, 34), 6) for x in (60, 105, 195, 240)], p.poly([(118, 216), (128, 130), (172, 130), (182, 216)], (26, 20, 20, 255))))
+    ribs = smooth((300, 220), lambda p: ([p.line(_curve([(x0, 214), (x0 + (150 - x0) * .35, 100), (150, 30), (150, 30)])[:20], (74, 50, 38), 11) for x0 in (24, 84, 216, 276)], p.line([(60, 120), (240, 120)], (74, 50, 38), 8)))
+    folk = [rim(_artist(dark), (255, 226, 160), -5, 3, .8)]; folk.append(_fit(folk[0], 170, True))
+    def draw(c, t, p):
+        if mix:
+            q = min(1, max(0, (p - .1) * 1.4)); c.paste(wet if st == "greening" else dry, (0, 0), Image.new("L", c.size, int(255 * q)))
+        green = {"dry": 0, "green": 1}.get(st, (q if st == "greening" else 1 - q) if mix else 0); d = ImageDraw.Draw(c)
+        if green > .6:
+            for k in range(9): y = 1130 + k * 27; x = (k * 173 + t * 26) % 760 + 60; d.line([(x, y), (x + 90 + 5 * k, y)], fill=(176, 212, 206), width=4)
+        if a.get("animals"):
+            for kind, w, x, y, fl in (("giraffe", 520, 960, 1190, 0), ("elephant", 330, 760, 1010, 0)): put(c, _fit(_beast(kind, dark), w, fl), x + 14 * p, y + 3 * math.sin(t * 2 + x))
+            for x, y, w in ((270, 1200, 300), (560, 1290, 400)):         # only the back and head show
+                h = _fit(_beast("hippo", dark), w); h = h.crop((0, 0, h.width, int(h.height * .7))); yy = y + 5 * math.sin(t * 1.4 + x); put(c, h, x - 20 * p, yy)
+                d.line([(x - w * .6, yy + h.height / 2), (x + w * .6, yy + h.height / 2)], fill=(176, 212, 206), width=7)
+        if a.get("people"):
+            for x, y in ((960, 1330), (1110, 1390)): put(c, hut, x, y)
+            put(c, folk[0], 640, 1360 + 2 * math.sin(t * 2)); put(c, folk[1], 770, 1380); glow(c, 850, 1480, 130, (255, 170, 80), 190 + 40 * math.sin(t * 11))
+            for x, y, w in ((210, 1420, 380), (430, 1480, 420)): put(c, _fit(_beast("cow", (64, 40, 30)), w, True), x + 10 * p, y)
+        if a.get("empty"):
+            put(c, ribs.resize((480, 352), Image.LANCZOS), 760, 1190); put(c, ribs, 360, 1130)
+            for k in range(7): an = k * .9; d.ellipse([500 + 74 * math.cos(an) - 22, 1420 + 26 * math.sin(an) - 15, 500 + 74 * math.cos(an) + 22, 1420 + 26 * math.sin(an) + 15], fill=(86, 66, 54))
+            for k in range(26): x, y = (k * 131 + t * 420) % (CW + 200) - 100, 1080 + (k * 67) % 480; d.line([(x, y), (x + 90, y - 6)], fill=(240, 200, 140), width=3)
+        if a.get("walkers"):
+            for k in range(6): put(c, _artist((44, 28, 26)).resize((130 - 9 * k, 221 - 15 * k), Image.LANCZOS), 300 + 120 * k + 50 * p, 1240 - 22 * k + 4 * abs(math.sin(t * 5 + k)))
+        if a.get("label") and p > .05: _tag(d, 594, 500, a["label"], 110)
+    return Shot(wet if st in ("green", "drying") else dry, draw, "dust", .05)
+
+_AFRICA = [(300, 560), (400, 520), (520, 500), (610, 512), (622, 560), (700, 590), (760, 566), (860, 580), (905, 590), (930, 660), (985, 770), (1040, 870), (1120, 876),
+           (1080, 960), (980, 1070), (930, 1170), (950, 1290), (880, 1390), (850, 1480), (770, 1600), (680, 1660), (610, 1640), (590, 1540), (550, 1400), (580, 1270),
+           (530, 1160), (510, 1060), (440, 1030), (330, 1060), (240, 1020), (170, 930), (150, 850), (170, 760), (220, 660)]
+_SAHARA = [(230, 660), (300, 590), (420, 570), (610, 600), (700, 640), (880, 630), (915, 700), (960, 790), (860, 850), (700, 840), (520, 860), (350, 850), (180, 830), (190, 740)]
+
+def africamap(a, rng):
+    """Map of Africa with the Sahara marked. green: 0-1 how green it is; to: it changes to this; lakes: big lakes shown;
+    rain: the rain belt climbs north into it; count: it flips green and dry again and again while a counter runs to this
+    number; ring: an amber outline; label. Shapes are simplified and lakes are not to scale."""
+    bg = sky(((0, (30, 62, 84)), (1, (16, 36, 54))), 521, .2); d = ImageDraw.Draw(bg)
+    for k in range(9): d.line([(0, 200 + k * 220), (CW, 200 + k * 220)], fill=(44, 82, 102), width=3); d.line([(60 + k * 140, 0), (60 + k * 140, CH)], fill=(44, 82, 102), width=3)
+    land, zone = _curve(_AFRICA, 5), _curve(_SAHARA, 6)
+    m = Image.new("L", bg.size, 0); ImageDraw.Draw(m).polygon(land, fill=255); tex = sky(((0, (128, 118, 72)), (.5, (96, 116, 62)), (1, (120, 112, 70))), 523, .2); bg.paste(tex, (0, 0), m)
+    d.line(land + land[:2], fill=(232, 214, 170), width=7, joint="curve")
+    z = Image.new("L", bg.size, 0); ImageDraw.Draw(z).polygon(zone, fill=255); soft = ImageChops.multiply(z.filter(ImageFilter.GaussianBlur(14)), m)
+    sandy, lush = sky(((0, (226, 172, 104)), (1, (206, 148, 84))), 525, .2), sky(((0, (78, 136, 62)), (1, (62, 118, 52))), 527, .3)
+    ld = ImageDraw.Draw(lush)
+    for x, y, w, h in ((640, 790, 74, 40), (420, 720, 40, 22), (300, 780, 30, 18), (790, 720, 34, 20), (540, 650, 26, 15)): ld.ellipse([x - w, y - h, x + w, y + h], fill=(64, 150, 190), outline=(190, 226, 232), width=5)
+    g0, g1 = a.get("green", 0), a.get("to", a.get("green", 0)); total = a.get("count")
+    def draw(c, t, p):
+        q = min(1, p * 1.25); g = g0 + (g1 - g0) * q
+        if total: g = .5 - .5 * math.cos(p * 7 * 2 * math.pi)
+        c.paste(Image.blend(sandy, lush, g), (0, 0), soft); d = ImageDraw.Draw(c)
+        if a.get("rain"):
+            y0 = 1050 - 330 * q
+            for k in range(34):
+                x = 200 + (k * 113) % 720; y = y0 - 70 + (k * 47 + t * 260) % 230; d.line([(x, y), (x - 10, y + 44)], fill=(160, 214, 240), width=7)
+            for x in (330, 594, 858): d.line([(x, 1170), (x, y0 + 150)], fill=AMBER, width=13); d.polygon([(x, y0 + 100), (x - 34, y0 + 156), (x + 34, y0 + 156)], fill=AMBER)
+        if a.get("ring"): d.line(zone + zone[:2], fill=AMBER, width=10, joint="curve")
+        if total: _tag(d, 594, 420, f"{int(total * min(1, p * 1.2))}+ TIMES", 130)
+        elif a.get("label") and p > .05: _tag(d, 594, 420, a["label"], 110)
+        elif a.get("name", True): _tag(d, 594, 420, "SAHARA", 110, fill=(255, 244, 220))
+    return Shot(bg, draw, "dust")
+
+def wobble(a, rng):
+    """Earth leaning like a spinning top: its axis slowly draws a circle. label: words at top (one trip round)."""
+    bg = sky(((0, (3, 3, 12)), (.6, (18, 14, 40)), (1, (4, 4, 14))), 531, .4); d = ImageDraw.Draw(bg)
+    for _ in range(320): x, y, s = rng.randrange(CW), rng.randrange(CH), rng.choice([1, 2, 2, 3, 5]); d.ellipse([x, y, x + s, y + s], fill=(232, 234, 255))
+    def art(p):
+        p.oval((8, 8, 552, 552), (40, 92, 140, 255)); s = .5
+        p.poly([(280 + (x - 594) * .42, 262 + (y - 900) * .36) for x, y in _curve(_AFRICA, 4)], (104, 126, 70, 255)); p.poly([(280 + (x - 594) * .42, 262 + (y - 900) * .36) for x, y in _curve(_SAHARA, 4)], (222, 170, 104, 255))
+        p.poly(_curve([(150, 90), (240, 40), (360, 44), (440, 100), (330, 110), (230, 116)]), (96, 118, 88, 255))
+    g = smooth((560, 560), art); yy, xx = np.mgrid[0:560, 0:560] / 560; sh = Image.fromarray((np.clip((xx * .8 + yy * .5 - .6) * 2, 0, .75) * 255).astype("uint8"))
+    g.paste(Image.new("RGB", g.size, (4, 6, 14)), (0, 0), ImageChops.multiply(sh, g.getchannel("A"))); g = rim(g, (170, 220, 255), -8, -7)
+    G = (594, 1040)
+    def draw(c, t, p):
+        an = -2.4 + p * 5.6; dx, dy = 190 * math.cos(an), 52 * math.sin(an); top = (G[0] + dx, G[1] - 440 + dy); d = ImageDraw.Draw(c)
+        d.ellipse([G[0] - 190, G[1] - 492, G[0] + 190, G[1] - 388], outline=(120, 110, 100), width=5)
+        d.line([(G[0] + 190 * math.cos(-2.4 + 5.6 * p * k / 40), G[1] - 440 + 52 * math.sin(-2.4 + 5.6 * p * k / 40)) for k in range(41)], fill=AMBER, width=12, joint="curve")
+        d.line([top, (2 * G[0] - top[0], 2 * G[1] - top[1])], fill=(236, 226, 206), width=13)
+        put(c, g, G[0], G[1], -math.degrees(math.atan2(dx, 440))); glow(c, top[0], top[1], 70, AMBER, 230); d.line([top, (G[0] + dx * .62, G[1] - 440 * .62 + dy * .62)], fill=(236, 226, 206), width=13)
+        if a.get("label") and p > .05: _tag(d, 594, 430, a["label"], 110)
+    return Shot(bg, draw, "dust")
+
+def lakeroad(a, rng):
+    """Imagined, near future: a desert highway that runs straight into a new lake. eyes: something surfaces and looks; label."""
+    bg = _desert(True); d = ImageDraw.Draw(bg); d.rectangle([0, 1000, CW, 1330], fill=(52, 112, 136)); d.rectangle([0, 1000, CW, 1040], fill=(130, 178, 180))
+    for x, y, k in ((90, 1010, .6), (1080, 1012, .7)): _acacia(d, x, y, k)
+    d.polygon([(0, 1330), (CW, 1330), (CW, CH), (0, CH)], fill=(196, 152, 92)); d.polygon([(470, 1250), (718, 1250), (1100, CH), (88, CH)], fill=(54, 54, 62))
+    d.polygon([(440, 1215), (748, 1215), (764, 1290), (424, 1290)], fill=(50, 94, 114))
+    for y, h, w in ((1320, 40, 7), (1420, 60, 11), (1560, 90, 16), (1750, 130, 24)): d.polygon([(594 - w, y), (594 + w, y), (594 + w * 1.4, y + h), (594 - w * 1.4, y + h)], fill=(240, 214, 130))
+    r = random.Random(541)
+    for _ in range(170):
+        x, y = r.choice([r.randint(0, 300), r.randint(900, CW)]), r.randint(1340, 1760); d.line([(x, y), (x + r.randint(-14, 14), y - r.randint(30, 80))], fill=r.choice([(96, 134, 62), (62, 98, 48)]), width=6)
+    d.line([(960, 1500), (960, 1170)], fill=(70, 72, 80), width=18); d.polygon([(960, 1010), (1062, 1186), (858, 1186)], fill=(188, 44, 32)); d.polygon([(960, 1054), (1026, 1168), (894, 1168)], fill=(244, 236, 214))
+    put(bg, _fit(_beast("hippo", (22, 22, 26)), 96), 960, 1118)
+    head = smooth((420, 190), lambda p: (p.poly(_curve([(20, 170), (50, 96), (120, 74), (210, 68), (300, 74), (370, 96), (400, 170), (210, 196)]), (58, 48, 50, 255)),
+                  [p.oval((x - 26, 40, x + 26, 92), (58, 48, 50, 255)) for x in (118, 302)], [p.oval((x - 17, 58, x + 17, 112), (80, 62, 60, 255)) for x in (62, 358)], [p.oval((x - 14, 104, x + 14, 126), (26, 20, 24, 255)) for x in (176, 244)]))
+    def draw(c, t, p):
+        d = ImageDraw.Draw(c)
+        for k in range(13): x = (k * 197 + t * 30) % (CW + 160) - 80; y = 1050 + (k * 43) % 220; d.line([(x, y), (x + 100, y)], fill=(150, 196, 200), width=4)
+        if a.get("eyes"):
+            up = min(1, max(0, (p - .1) * 3)); h = int(190 * up)
+            if h > 4:
+                put(c, head.crop((0, 0, 420, h)), 594, 1200 - h / 2 + 4 * math.sin(t * 2))
+                if up == 1 and not .55 < p < .62:
+                    for x in (502, 686): d.ellipse([x - 13, 1062 + 4 * math.sin(t * 2), x + 13, 1088 + 4 * math.sin(t * 2)], fill=AMBER)
+            for k in (0, 1): w = 230 + 90 * ((t * .5 + k * .5) % 1); d.ellipse([594 - w, 1200 - w * .13, 594 + w, 1200 + w * .13], outline=(176, 212, 210), width=5)
+        if a.get("label") and p > .05: _tag(d, 594, 500, a["label"], 110)
+    return Shot(bg, draw, "dust", .05)
+
 SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pantry, hold, davits, pump,
                                   logbook, chart, lifeboat, narrator, theories, forest, house, space,
                                   lighthouse, lamproom, keepers, quarters, slate, landing,
@@ -3391,4 +3617,5 @@ SCENES = {f.__name__: f for f in (sea, fogship, deck, family, vanish, cabin, pan
                                   mooncrash, moondrift, lunarmirror,
                                   schooner, galley, lightship, noanchor, messcabin, bottlenote, shoalmap,
                                   casefiles, suspects,
-                                  stargap, flock, starpage)}
+                                  stargap, flock, starpage,
+                                  rockart, sahara, africamap, wobble, lakeroad)}

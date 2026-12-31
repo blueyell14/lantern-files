@@ -1,0 +1,414 @@
+{
+ "topic": "What if the Sahara turned green again? Rock art hippos, a wobbling planet and more than 230 green periods",
+ "category": "what-if",
+ "hook_type": "ending first",
+ "hook_text": "HIPPOS IN\nTHE SAHARA?",
+ "cover_title": "THE SAHARA\nWAS GREEN",
+ "voice": "bm_george",
+ "cover": {
+  "scene": "rockart"
+ },
+ "caption": "The green Sahara was real. The next one is imagined. What would you draw on the rock? 👇",
+ "hashtags": [
+  "#sahara",
+  "#whatif",
+  "#ancienthistory",
+  "#earthscience"
+ ],
+ "keywords": [
+  "green Sahara",
+  "what if the Sahara turned green",
+  "Sahara rock art",
+  "African humid period",
+  "Earth wobble"
+ ],
+ "pinned_comment": "Real: the rock art, the lakes and the 230+ green periods. Imagined: the highway and what's in the water. Which part surprised you?",
+ "cta": "Comment what you'd draw, and send this to someone who thinks deserts never change.",
+ "sources": [
+  "https://www.nature.com/scitable/knowledge/library/green-sahara-african-humid-periods-paced-by-82884405/",
+  "https://theconversation.com/the-sahara-desert-used-to-be-a-green-savannah-new-research-explains-why-216555"
+ ],
+ "lines": [
+  {
+   "say": "The hippos are gone. The desert kept their *picture.*",
+   "speed": 0.95,
+   "pause": 0.35,
+   "shots": [
+    {
+     "scene": "rockart",
+     "camera": "in"
+    },
+    {
+     "scene": "sahara",
+     "camera": "out"
+    }
+   ],
+   "ambience": "none"
+  },
+  {
+   "say": "Ancient rock art in the *Sahara* shows hippos. And elephants. And giraffes.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "rockart",
+     "camera": "left",
+     "args": {
+      "focus": "herd"
+     }
+    },
+    {
+     "scene": "rockart",
+     "camera": "out",
+     "args": {
+      "focus": "herd"
+     }
+    }
+   ]
+  },
+  {
+   "say": "So what if all of that came *back?* We'll imagine it. But first, the part that's *real.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "in",
+     "args": {
+      "state": "greening",
+      "label": "IMAGINED"
+     }
+    },
+    {
+     "scene": "rockart",
+     "camera": "rise",
+     "args": {
+      "label": "REAL"
+     }
+    }
+   ]
+  },
+  {
+   "say": "At its greenest, thousands of years ago, plants covered nearly *everything.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "rise",
+     "args": {
+      "state": "greening"
+     }
+    },
+    {
+     "scene": "sahara",
+     "camera": "left",
+     "args": {
+      "state": "green",
+      "animals": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Some lakes were as large as the *Caspian Sea.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "africamap",
+     "camera": "in",
+     "args": {
+      "green": 1
+     }
+    }
+   ]
+  },
+  {
+   "say": "People hunted here. Later, more and more of them kept *herds.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "right",
+     "args": {
+      "state": "green",
+      "people": true
+     }
+    },
+    {
+     "scene": "sahara",
+     "camera": "close",
+     "args": {
+      "state": "green",
+      "people": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "Then the rain *faded.*",
+   "speed": 0.94,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "in",
+     "args": {
+      "state": "drying"
+     }
+    }
+   ]
+  },
+  {
+   "say": "By about five thousand years ago, many of their camps were *empty.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "left",
+     "args": {
+      "walkers": true
+     }
+    },
+    {
+     "scene": "sahara",
+     "camera": "close",
+     "args": {
+      "empty": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "So what turns a whole desert on, and *off?*",
+   "speed": 0.96,
+   "pause": 0.4,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 1
+     }
+    }
+   ]
+  },
+  {
+   "say": "The planet does. Earth *wobbles,* like a slow spinning top.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "wobble",
+     "camera": "in"
+    },
+    {
+     "scene": "wobble",
+     "camera": "close"
+    }
+   ]
+  },
+  {
+   "say": "One wobble takes about *twenty-one thousand* years.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "wobble",
+     "camera": "out",
+     "args": {
+      "label": "21,000 YEARS"
+     }
+    }
+   ]
+  },
+  {
+   "say": "At the right point, Africa's monsoon grows *stronger.* The rain moves north.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "africamap",
+     "camera": "out",
+     "args": {
+      "rain": true,
+      "name": false
+     }
+    },
+    {
+     "scene": "africamap",
+     "camera": "in",
+     "args": {
+      "rain": true,
+      "to": 1,
+      "name": false
+     }
+    }
+   ]
+  },
+  {
+   "say": "And this didn't happen *once.*",
+   "speed": 0.92,
+   "pause": 0.5,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "in"
+    }
+   ]
+  },
+  {
+   "say": "It's happened more than *two hundred and thirty* times.",
+   "speed": 0.94,
+   "pause": 0.8,
+   "shots": [
+    {
+     "scene": "africamap",
+     "camera": "in",
+     "args": {
+      "count": 230
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Now, *imagine* the next one. Grass climbs over the dunes.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "rise",
+     "args": {
+      "state": "greening",
+      "label": "IMAGINED"
+     }
+    }
+   ]
+  },
+  {
+   "say": "A desert highway runs straight into a *lake.*",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "lakeroad",
+     "camera": "in",
+     "args": {
+      "label": "IMAGINED"
+     }
+    }
+   ]
+  },
+  {
+   "say": "And something in the water is looking *back.*",
+   "speed": 0.92,
+   "pause": 0.9,
+   "shots": [
+    {
+     "scene": "lakeroad",
+     "camera": "close",
+     "args": {
+      "eyes": true
+     }
+    }
+   ],
+   "hush": true
+  },
+  {
+   "say": "Could it happen? A warmer world *may* strengthen those rains. How much is still uncertain.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "africamap",
+     "camera": "right",
+     "args": {
+      "rain": true,
+      "to": 0.6,
+      "name": false
+     }
+    },
+    {
+     "scene": "africamap",
+     "camera": "out",
+     "args": {
+      "green": 0.5,
+      "label": "HOW MUCH?"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Even the last ending is *unclear.* Some records say within two centuries. Others say much slower.",
+   "speed": 0.98,
+   "pause": 0.25,
+   "shots": [
+    {
+     "scene": "sahara",
+     "camera": "left",
+     "args": {
+      "state": "drying"
+     }
+    },
+    {
+     "scene": "sahara",
+     "camera": "out",
+     "args": {
+      "empty": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "But somebody saw this place *alive,* and left a picture on the rock.",
+   "speed": 0.95,
+   "pause": 0.45,
+   "shots": [
+    {
+     "scene": "rockart",
+     "camera": "in",
+     "args": {
+      "draw": true
+     }
+    },
+    {
+     "scene": "rockart",
+     "camera": "out",
+     "args": {
+      "focus": "herd",
+      "sand": true
+     }
+    }
+   ]
+  },
+  {
+   "say": "If your home was about to change *forever,* what would you draw?",
+   "speed": 0.94,
+   "pause": 0.2,
+   "shots": [
+    {
+     "scene": "narrator",
+     "camera": "in",
+     "args": {
+      "pose": 2
+     }
+    },
+    {
+     "scene": "narrator",
+     "camera": "close"
+    }
+   ]
+  }
+ ],
+ "pace": 1.09,
+ "ambience": "none",
+ "status": "draft",
+ "youtube_title": "What If the Sahara Turned Green Again? | It Has 230+ Times"
+}

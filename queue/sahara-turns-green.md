@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2026-12-31-sahara-turns-green.json
 category: what-if
 topic: What if the Sahara turned green again? (turn: it has happened more than 230 times; label the modern-day scenes as imagined)
 hook: In the middle of the Sahara, someone painted a hippo on the rock.

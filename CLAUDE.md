@@ -22,6 +22,18 @@ Never edit another bot's files except to change a status as your steps say.
 - 160-220 spoken words (45-90 s). Short plain sentences.
 - History: every claim must appear in a source you opened; list the URLs.
 
+## Short-video test (the owner asked for it on 2026-12-31; it wins over the lengths above and below)
+The next 6 videos are short, to see if people watch longer and share more. A test script has "format": "short".
+Count the scripts that have it and are not rejected: once there are 6, new scripts go back to the standard length.
+- 30-40 s: 75-100 spoken words (aim for 85-95), about 8-11 lines. One idea, one turn, one ending. Cut background, not the scare.
+- The first line and first shot are the creepiest moment of the whole story. Any other opening (such as a modern-day
+  scene) comes after it and counts toward the 40 s.
+- The last line is something a viewer would send to one particular friend: a dare, a choice or an unsettling question
+  about their own life. "cta" names that friend ("Send this to whoever would open the door"). Never beg for shares.
+- 2 hush beats instead of 3-4. Every other rule stays, including sources and saying what is fiction or imagined.
+- Lean toward original scary stories and what-ifs: at least 4 of the 6.
+How it is judged: experiments/short-test.md.
+
 ## Visual standard
 - Show what is being said. Each shot under 4.5 s; never the same scene+camera twice in a row.
 - The narrator (the Lantern Keeper) appears only for big questions and the ending.

@@ -14,10 +14,15 @@ CAP_Y, CAP_W = 1370, 860                      # inside Reels safe area
 VIDEO_VERSION = 4          # bump when frame-drawing code in this file changes (invalidates cached shots)
 MAX_CUES = 8               # story cues per video, house limit (also at most one per three lines)
 MAX_BEDS = 12
+LENGTHS = {"standard": (45, 90), "short": (30, 40)}      # seconds, chosen by the script's "format"
+SHORT_WORDS = (75, 100)    # spoken words that fit a "short" video
 CAMERAS = {  # (zoom0, zoom1, x0, x1, y0, y1): zoom 1 = whole canvas
     "in": (1.02, 1.14, .5, .5, .5, .5), "out": (1.16, 1.02, .5, .5, .5, .5),
     "left": (1.11, 1.11, .72, .28, .5, .5), "right": (1.11, 1.11, .28, .72, .5, .5),
     "close": (1.28, 1.38, .5, .5, .46, .46), "rise": (1.12, 1.12, .5, .5, .7, .35)}
+
+def length_limits(data):
+    return LENGTHS[data.get("format", "standard")]
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -37,6 +42,11 @@ def check_script(path, data):
     if len(data["caption"]) > 125:
         raise ValueError(f"caption is {len(data['caption'])} characters; keep it to 125 or fewer (one or two short lines)")
     if data.get("ambience", "none") not in A.BEDS: raise ValueError(f"ambience must be one of {list(A.BEDS)}")
+    if data.get("format", "standard") not in LENGTHS: raise ValueError(f'"format" must be one of {list(LENGTHS)}')
+    if data.get("format") == "short":
+        n = sum(len(l["say"].split()) for l in data["lines"])
+        if not SHORT_WORDS[0] <= n <= SHORT_WORDS[1]:
+            raise ValueError(f"{n} spoken words; a short video needs {SHORT_WORDS[0]}-{SHORT_WORDS[1]}")
     cues = 0
     for i, line in enumerate(data["lines"], 1):
         for s in line["shots"]:
@@ -323,13 +333,14 @@ def quality_control(video, cover, data, shots, words, align_rate, stats, au):
     first = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-frames:v", "1", "-f", "rawvideo",
                             "-pix_fmt", "gray", "-"], capture_output=True).stdout
     bright = float(np.frombuffer(first, "uint8").mean())
+    shortest, longest_ok = length_limits(data)
     longest = max(s["end"] - s["start"] for s in shots)
     checks = [
         ("Resolution 1080x1920", f"{v['width']}x{v['height']}", (v["width"], v["height"]) == (W, H)),
         ("Frame rate 30", v["r_frame_rate"], v["r_frame_rate"] == "30/1"),
         ("H.264 yuv420p", f"{v['codec_name']} {v['pix_fmt']}", v["codec_name"] == "h264" and v["pix_fmt"] == "yuv420p"),
         ("AAC audio", f"{a['codec_name']} {a['sample_rate']} Hz", a["codec_name"] == "aac"),
-        ("Duration 45-90 s", f"{dur:.1f} s", 45 <= dur <= 90),
+        (f"Duration {shortest}-{longest_ok} s", f"{dur:.1f} s", shortest <= dur <= longest_ok),
         ("File size under 100 MB", f"{mb:.1f} MB", mb < 100),
         ("Loudness -15 to -13 LUFS", loud["input_i"], -15 <= float(loud["input_i"]) <= -13),
         ("True peak at most -1 dBTP", loud["input_tp"], float(loud["input_tp"]) <= -1),
@@ -419,9 +430,9 @@ def main(path, tts):
     if getattr(tts, "engine", "kokoro") == "elevenlabs": tts.takes = ROOT / "voice" / path.stem
     try:
         voice, words, shots, align_rate = narrate(data, tts)
-        long = len(voice) / A.SR
-        if getattr(tts, "engine", "kokoro") == "elevenlabs" and long > 89.5:      # a little over the 90 s limit: read slightly faster
-            pace = data.get("pace", 1.0); data["pace"] = round(min(1.16, pace * long / 88), 3)
+        long, top = len(voice) / A.SR, length_limits(data)[1]
+        if getattr(tts, "engine", "kokoro") == "elevenlabs" and long > top - .5:      # a little over the limit: read slightly faster
+            pace = data.get("pace", 1.0); data["pace"] = round(min(1.16, pace * long / (top - 2)), 3)
             print(f"narration is {long:.1f} s; pace {pace} -> {data['pace']}")
             voice, words, shots, align_rate = narrate(data, tts)
     except Exception as e:

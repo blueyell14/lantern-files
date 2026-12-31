@@ -283,8 +283,8 @@ def s6(cam):
     def draw(t, f):
         o = back((t-t0-.15)/1.0, .5) if t > t0+.15 else 0; d['door'].rotation_euler = (0, 0, -1.9*o); w = clamp((t-ins+.45)/1.7); st = (1-ramp(t, 15.4, 15.9))
         k['r'].location = (1.38, lerp(4.8, 2.75, w), .03*abs(sin(t*5))*st*(w > 0)); k['r'].rotation_euler = (0, .03*sin(t*5)*st, 0); g = .10*sin(t*5)*st; k['pose']([(-.30, -.05+g, .84), (.30, -.05-g, .84)], head=(.45*sin((t-15)*1.5), .05))
-        L.pose(t, loc=(-.42, -.68, 0), yaw=lerp(.20, .95, ramp(t, t0+.45, t0+1.5)), hand=(-.12, -.52, 1.28), off=(.30, -.16, .95), head=(lerp(.0, .75, ramp(t, t0+.15, t0+.8)), .02), look=(.3*ramp(t, t0+.1, t0+.5), 0), mouth=mouth(f), blink=blinks(t, (t0+.2,)), brow=.1, wind=.12+.5*o)
-        u = (t-t0)/2.96; aim(cam, (lerp(.10, .35, ease(u)), lerp(-3.3, -2.9, ease(u)), 1.45), (lerp(-.05, .22, ease(u)), 2.2, 1.32), 20); seamless = 0
+        L.pose(t, loc=(-.42, -.68, 0), yaw=lerp(.20, .62, ramp(t, t0+.45, t0+1.5)), hand=(-.12, -.52, 1.28), off=(.30, -.16, .95), head=(lerp(.0, .75, ramp(t, t0+.15, t0+.8)), .02), look=(.3*ramp(t, t0+.1, t0+.5), 0), mouth=mouth(f), blink=blinks(t, (t0+.2,)), brow=.1, wind=.12+.5*o)
+        u = (t-t0)/2.96; aim(cam, (lerp(.10, .35, ease(u)), lerp(-3.3, -2.9, ease(u)), 1.45), (lerp(-.05, .06, ease(u)), 2.2, 1.32), 20); seamless = 0
     return draw
 def s7(cam):
     d = interior(); L = LanternMan(energy=12); light('AREA', 26, (.38, .55, 1), (2.6, -1.5, 2.6), 1.6, look=(-1, 1.5, .8)); light('AREA', 14, (1, .62, .35), (-.4, -1.6, 2.5), 1.8, look=(-1, 1.6, .9))
@@ -324,13 +324,13 @@ def s8(cam):
     thr = at(5, 'third')
     def draw(t, f):
         u = clamp((t-20.91)/3.75); q = ramp(t, thr-.35, thr+.55); tch = ramp(t, thr+.6, thr+1.1); c.rotation_euler = (.03*sin(t*2)*tch, .075*sin((t-thr-1)*3.4)*tch*math.exp(-max(0, t-thr-1.2)*.8), pi)
-        x = lerp(1.05, .52, q); L.pose(t, loc=(x, -2.45, 0), yaw=lerp(-1.0, -1.25, q), hand=lerp((-.30, -.36, 1.30), (-.16, -.48, 1.24), q), off=lerp((.30, -.12, .92), (.12, -.62, 1.28), tch), offcurl=.25, walk=.7*sin(clamp((t-thr+.35)/.9)*pi), gait=t/.5, head=(-.35, .0), look=(-.25, .0), mouth=mouth(f), blink=blinks(t, (thr+.2,)), brow=lerp(.1, -.3, q), wind=.08)
+        x = lerp(1.05, .52, q); L.pose(t, loc=(x, -2.45, 0), yaw=lerp(-2.35, -1.38, q), hand=lerp((-.30, -.44, 1.26), (-.16, -.48, 1.24), q), off=lerp((.30, -.12, .92), (.12, -.62, 1.28), tch), offcurl=.25, walk=.7*sin(clamp((t-thr+.35)/.9)*pi), gait=t/.5, head=(-.35, .0), look=(-.25, .0), mouth=mouth(f), blink=blinks(t, (thr+.2,)), brow=lerp(.1, -.3, q), wind=.08)
         e = ease(u); aim(cam, (lerp(.80, -.30, e), lerp(.75, .05, e), 1.52), (lerp(.35, .02, e), -3.0, lerp(1.45, 1.40, e)), lerp(25, 26, e))
     return draw
 
 # ---------- the west landing ----------
 def landing(seed=8):
-    n = sky(); setsky(n, STORM, cover=.36, gain=1.9); fog((.070, .115, .145), .012); rng = np.random.default_rng(seed); rk = mat('cliff', (.050, .048, .046), .55, col2=(.105, .098, .088), scale=1.7, bump=1.0, stretch=(1, 1, 2.4), coat=.25)
+    n = sky(); setsky(n, STORM, cover=.36, gain=1.9); fog((.070, .115, .145), .012); rng = np.random.default_rng(seed); rk = mat('cliff', (.050, .048, .046), .85, col2=(.105, .098, .088), scale=1.7, bump=1.0, stretch=(1, 1, 2.4))
     X, Y = np.meshgrid(np.linspace(-9, 9, 130), np.linspace(-6, 7, 100)); led = 1/(1+np.exp((Y-1.75-.5*noise2(X*.9, X*.3))*7)); Z = -7+7*led+.16*noise2(X*1.1, Y*1.3)+.05*noise2(X*4, Y*4, 2)+np.clip((-Y-5.0), 0, 9)*1.0+np.clip(-X-3.4, 0, 9)*1.2*led
     fl = np.exp(-((X-.2)/2.6)**6-((Y-.1)/1.35)**6); Z = Z*(1-fl)+fl*(.02*noise2(X*4, Y*4)); obj('ledge', np.stack([X, Y, Z], -1).reshape(-1, 3), gridf(100, 130), rk)
     for _ in range(26): s = rng.uniform(.12, .42); x = rng.choice((-1, 1))*rng.uniform(2.3, 5); rock((x, rng.uniform(-2.4, 1.6), .08), s, rk, rng)
@@ -382,7 +382,7 @@ def s10(cam):
     fz = at(7, 'wave')+.42; t0 = 27.14                                              # time freezes here
     def draw(t, f):
         s = min(t, fz)+(1-math.exp(-max(0, t-fz)*3))*.10+max(0, t-fz)*.012; k = ease((s-t0+.25)/(fz-t0+.35)); w = wave(k, s*.8); w[:, :, 2] -= lerp(6.5, 1.0, k); w[:, :, 1] += lerp(9, 3.6, k); upd(o, w.reshape(-1, 3))
-        lip = w[62]; ix = ((base[:, 0]+26)/52*239).astype(int); a = max(0, s-t0-.55); p = lip[ix]+vel*a*.75*(.4+base[:, 1:2])+np.array([0, 0, -1.])*(1.6*a*a*base[:, 2:3]*1.0); p[:, 0] += base[:, 1]*.4; p[:, 2] = np.maximum(p[:, 2], .1)
+        lip = w[62]; ix = ((base[:, 0]+26)/52*239).astype(int); a = max(0, s-t0-.55); p = lip[ix]+vel*a*.75*(.4+base[:, 1:2])+np.array([0, 0, -1.])*(1.6*a*a*base[:, 2:3]*1.0); p[:, 0] += base[:, 1]*.4; p[:, 2] = np.maximum(p[:, 2], .1); p[:, 2] -= 90*((t >= 30.62) & (p[:, 1] < .7))
         upd(dv, (p[:, None]+ic[None]*(sz*clamp(a*2))[:, None, None]).reshape(-1, 3)); seatime(S, s*1.7)
         fr = ramp(t, fz-.1, fz+.35); L.pose(s if t < fz else t*.35+fz*.65, loc=(-.25, -.15, .02), yaw=lerp(2.75, 2.45, fr), hand=lerp((-.40, -.30, 1.22), (-.38, -.46, 1.80), ramp(t, 27.9, fz)), off=(.36, -.12, .95), head=(lerp(.0, .25, fr), lerp(.10, .34, ramp(t, 27.4, 28.6))), look=(0, .2), mouth=mouth(f), blink=blinks(t), brow=.6, wind=lerp(1.6, .5, fr), vel=(0, .30*(1-fr)), flamek=lerp(1, 1.8, ramp(t, 27.9, fz)))
         if t < 30.62:
@@ -400,9 +400,9 @@ def s11(cam):
         u = clamp((t-t0)/(end-t0)); out = ramp(t, end-.52, end-.30); pt = ramp(t, coatw-.55, coatw-.05)*(1-ramp(t, coatw+.45, coatw+.7)); ln = ramp(t, end-.95, end-.55)
         for o, e in zip(warm, e0): o.data.energy = e*(1-.93*out)
         lm.face.data.energy = ff*1.5*(1-out)
-        lm.pose(t, loc=(.10, -2.30, 0), yaw=pi-.10+.10*u, hand=lerp((-.36, -.42, 1.36), (-.12, -.46, 1.50), ln), off=lerp((.32, -.14, 1.0), (.62, -.02, 1.38), pt), offcurl=lerp(.4, .12, pt), head=(lerp(.05, .24*0, pt)+.10*pt-.08*ln, -.02-.14*ln, .05*sin(u*4)), look=(.22*pt, -.12*ln), mouth=max(mouth(f), .35*ln*(1-out)), blink=blinks(t, (t0+.5, coatw-.6)), brow=lerp(-.15, .55, ramp(t, t0+.8, t0+1.8))-.3*ln, smile=.15, wind=.1, flamek=max(1-out, .004)*(1+.4*sin(t*31)*ln))
+        lm.pose(t, loc=(.10, -2.30, 0), yaw=pi-.10+.10*u, hand=lerp((-.16, -.50, 1.37), (-.10, -.46, 1.48), ln), off=lerp((.32, -.14, 1.0), (.62, -.02, 1.38), pt), offcurl=lerp(.4, .12, pt), head=(lerp(.05, .24*0, pt)+.10*pt-.08*ln, -.02-.14*ln, .05*sin(u*4)), look=(.22*pt, -.12*ln), mouth=max(mouth(f), .35*ln*(1-out)), blink=blinks(t, (t0+.5, coatw-.6)), brow=lerp(-.15, .55, ramp(t, t0+.8, t0+1.8))-.3*ln, smile=.15, wind=.1, flamek=max(1-out, .004)*(1+.4*sin(t*31)*ln))
         c.rotation_euler = (0, .012*sin(t*1.9), pi); e = ease(u)*.6+u*.4
-        aim(cam, (lerp(-.28, -.02, e), lerp(-.02, -.62, e), lerp(1.60, 1.62, e)), (lerp(-.12, .04, e), -2.4, lerp(1.50, 1.58, e)), 30, focus=lerp(2.1, 1.55, e), f=3.2)
+        aim(cam, (lerp(-.28, -.02, e), lerp(-.02, -.62, e), lerp(1.60, 1.62, e)), (lerp(-.12, .04, e), -2.4, lerp(1.47, 1.54, e)), 27, focus=lerp(2.1, 1.55, e), f=3.2)
     return draw
 S8 = {}
 _s8 = s8
@@ -412,7 +412,8 @@ SHOTS = [(s1, 0, 2.45), (s2, 2.45, None), (s3, None, 8.05), (s4, 8.05, 10.65), (
 b0 = at(1, 'back')+.1; SHOTS[1] = (s2, 2.45, b0); SHOTS[2] = (s3, b0, 8.05)
 if __name__ == '__main__':
     A = sys.argv[1:]; opt = lambda k, n, d: [int(x) for x in A[A.index(k)+1:A.index(k)+1+n]] if k in A else d
-    frames = [int(x) for x in A[0].split(',') if x] if ',' in A[0] else list(range(int(A[0].split('-')[0]), int(A[0].split('-')[1]), opt('--step', 1, [1])[0]))
+    frames = [f for x in A[0].split(',') if x for f in (range(int(x.split('-')[0]), int(x.split('-')[1])) if '-' in x else [int(x)])]
+    if '--part' in A: i, n = opt('--part', 2, None); frames = frames[i::n]                 # every n-th frame, so each machine gets an equal share
     w, h = opt('--res', 2, [720, 1280]); spp = opt('--spp', 1, [10])[0]; out = A[A.index('--out')+1] if '--out' in A else HERE+'/frames'; os.makedirs(out, exist_ok=True)
     for fn, a, b in SHOTS:
         fr = [f for f in frames if round(a*FPS) <= f < round(b*FPS) and not os.path.exists(f'{out}/{f:05}.png')]

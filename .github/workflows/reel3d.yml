@@ -35,9 +35,8 @@ jobs:
       - run: pip install -q bpy==5.3.1 numpy
       - name: Draw this part
         run: |
-          read first last w h spp < reel3d/RENDER
-          n=$(( (last - first + 17) / 18 )); a=$(( first + ${{ matrix.part }} * n )); b=$(( a + n )); [ $b -gt $last ] && b=$last
-          python reel3d/flannan.py $a-$b --res $w $h --spp $spp --out frames | grep -v Saved
+          read frames w h spp < reel3d/RENDER          # e.g. "0-1118 810 1440 12" or "0-60,300-420 810 1440 12"
+          python reel3d/flannan.py $frames --part ${{ matrix.part }} 18 --res $w $h --spp $spp --out frames | grep -v Saved
       - uses: actions/upload-artifact@v4
         with: { name: "frames-${{ matrix.part }}", path: frames/, retention-days: 5, compression-level: 0 }
   pack:
@@ -52,10 +51,15 @@ jobs:
         with: { path: parts, pattern: "frames-*", run-id: "${{ needs.plan.outputs.run }}", github-token: "${{ github.token }}" }
       - name: Pack each part as a near-lossless clip on this branch
         run: |
-          rm -rf reel3d/clips; mkdir -p reel3d/clips
-          for d in parts/*/; do
-            first=$(ls "$d" | head -1 | cut -d. -f1); n=$(ls "$d" | wc -l); echo "$d first $first, $n frames"
-            ffmpeg -loglevel error -framerate 30 -start_number $((10#$first)) -i "$d%05d.png" -c:v libx264 -preset slow -crf 13 -pix_fmt yuv444p "reel3d/clips/$first-$n.mkv"
-          done
+          rm -rf reel3d/clips all; mkdir -p reel3d/clips all; mv parts/*/*.png all/
+          python3 - <<'PY'
+          import os, subprocess
+          fs = sorted(int(x[:5]) for x in os.listdir('all')); runs = []
+          for f in fs:
+              if runs and f == runs[-1][-1] + 1: runs[-1].append(f)
+              else: runs.append([f])
+          for r in runs:
+              print(r[0], len(r)); subprocess.run(['ffmpeg', '-loglevel', 'error', '-framerate', '30', '-start_number', str(r[0]), '-i', 'all/%05d.png', '-frames:v', str(len(r)), '-c:v', 'libx264', '-preset', 'slow', '-crf', '13', '-pix_fmt', 'yuv444p', f'reel3d/clips/{r[0]:05}-{len(r)}.mkv'], check=True)
+          PY
           git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add reel3d/clips; git commit -qm "3D sample: rendered clips [skip ci]"; git pull -q --rebase origin "${{ github.ref_name }}"; git push -q

@@ -291,7 +291,7 @@ class LanternMan:
         n = 20; v = []
         for i in range(n):
             u = i/(n-1); w = u
-            rx = .186*(1+.16*sin(min(w*2.2, 1)*pi*.8))*math.sqrt(max(1-w**2.6, .0009)); rz = .232*(.95+.20*sin(min(w*1.9, 1)*pi*.72))*math.sqrt(max(1-w**2.4, .0009))
+            rx = .186*(1+.16*sin(min(w*2.2, 1)*pi*.8))*math.sqrt(max(1-w**2.6, .000004)); rz = .232*(.95+.20*sin(min(w*1.9, 1)*pi*.72))*math.sqrt(max(1-w**2.4, .000004))
             cy = -.135+.38*w; cz = .012-.13*w**2.2+.03*sin(w*pi)
             for b in np.linspace(0, 2*pi, 40, endpoint=False):
                 x, zz = cos(b), sin(b); pk = 1+.13*max(zz, 0)**6

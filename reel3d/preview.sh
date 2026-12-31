@@ -20,6 +20,8 @@ import sys, json, glob, os; from PIL import Image, ImageDraw
 w = sys.argv[1]; S = json.load(open(w+'/tl.json'))['shots']; fs = sorted(glob.glob(w+'/pv/*.png')); k = 6; W, H = 270, 480
 c = Image.new('RGB', (W*min(k, len(fs)), (H+22)*-(-len(fs)//k))); d = ImageDraw.Draw(c)
 for i, f in enumerate(fs):
-    n = int(os.path.basename(f)[:5]); s = next((j for j, x in enumerate(S, 1) if round(x['start']*30) <= n < round(x['end']*30)), len(S)); x, y = W*(i % k), (H+22)*(i//k); im = Image.open(f).convert('RGB').point(lambda v: int(255*(v/255)**.86)); c.paste(im, (x, y+22)); d.text((x+4, y+5), f"shot {s} | {n/30:.1f} s | {S[s-1]['place']}", fill='white')
+    n = int(os.path.basename(f)[:5]); s = next((j for j, x in enumerate(S, 1) if round(x['start']*30) <= n < round(x['end']*30)), len(S)); x, y = W*(i % k), (H+22)*(i//k); im = Image.open(f).convert('RGB').point(lambda v: int(255*(v/255)**.86)); c.paste(im, (x, y+22)); h = im.convert('L').histogram(); dark = sum(h[:21])/sum(h)
+    if dark > .95: print(f'TOO DARK: shot {s} is {dark:.0%} black, so the quality check would block the video. Raise cam.fill or change the mood.')
+    d.text((x+4, y+5), f"shot {s} | {n/30:.1f} s | {S[s-1]['place']}", fill='white')
 c.save(w+'/preview.png'); print('look at', w+'/preview.png', c.size)
 PY

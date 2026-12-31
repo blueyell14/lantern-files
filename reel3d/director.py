@@ -122,7 +122,7 @@ class Shot:
         if do == 'point': tp = s.where(k.get('target', 'centre'), t)[0]; ay = clamp(near(facing(at_, tp), yaw)-yaw, -.5, 1.5); off = lerp(off, (.16+.52*sin(ay), -.10-.56*max(cos(ay), 0), 1.40), v); curl = lerp(.45, .12, v); hd = [lerp(toc*.6, ay*.7, ramp(t, T, T+.5)*(1-.7*ramp(t, T+1.5, T+2.1))), 0, 0]; look = [.2*v*np.sign(ay), 0]
         if do == 'look': z, h = s.where(k.get('target', 'centre'), t); a_ = clamp(near(facing(at_, z), yaw)-yaw, -1.1, 1.1); hd = [lerp(toc*.6, a_, v), lerp(0, clamp(math.atan2(z[2]+(h or 0)-at_[2]-1.7, max(.5, np.hypot(z[0]-at_[0], z[1]-at_[1]))), -.4, .4), v), 0]; look = [.25*v*np.sign(a_), 0]; brow = -.2*v; hand = lerp(hand, (-.30, -.50, 1.34), v)
         if do == 'lookback': hd = [lerp(0, clamp(cy, -1.35, 1.35), v), .02, 0]; look = [.28*v*np.sign(cy), 0]; brow = .25*v
-        if do == 'blowout': o = ramp(t, s.t1-.52, s.t1-.30); g = ramp(t, s.t1-1.0, s.t1-.55); hand = lerp((-.18, -.50, 1.36), (-.10, -.46, 1.50), g); hd[1] = lerp(hd[1], -.14, g); fl = max(1-o, .004); s.L.face.data.energy = 2.4*(1-o)+.02; smile = .1; mouth = max(mouth, .35*g*(1-o)); brow = -.3*g; s.dim(1-.93*o)
+        if do == 'blowout': o = ramp(t, s.t1-.52, s.t1-.30); g = ramp(t, s.t1-1.0, s.t1-.55); hand = lerp((-.18, -.50, 1.36), (-.10, -.46, 1.50), g); hd[1] = lerp(hd[1], -.14, g); fl = max(1-o, .004); s.L.face.data.energy = 2.4*(1-o)+.02; smile = .1; mouth = max(mouth, .35*g*(1-o)); brow = -.3*g; s.dim(1-.93*o); s.moonlit(at_, pos, o)
         if do == 'walk': hd = [clamp(cy, -.5, .5)*.35, .0, 0]; brow = -.3
         if k.get('mood') == 'grave': brow = min(brow, -.35); smile = 0.
         dr = {'storm': 1.5, 'dusk': .5, 'day': .4, 'mist': .3, 'night': .6}.get(s.P.mood, .1); dr = .10 if ind else dr
@@ -131,6 +131,11 @@ class Shot:
     def dim(s, k):
         if not hasattr(s, 'e0'): s.e0 = [(o, o.data.energy) for o in bpy.data.objects if o.type == 'LIGHT' and o.parent is None]
         for o, e in s.e0: o.data.energy = e*k
+    def moonlit(s, k, pos, o):  # the flame is out: cold moonlight from the side keeps his outline readable (never a black screen)
+        if not hasattr(s, 'ml'):
+            d = bpy.data.lights.new('moonlit', 'AREA'); d.color = (.42, .60, 1); d.size = .9; s.ml = bpy.data.objects.new('moonlit', d); C.scene.collection.objects.link(s.ml); s.ml.rotation_mode = 'QUATERNION'
+        k = Vector(k); v = Vector((pos[0]-k.x, pos[1]-k.y, 0)).normalized(); p = k+v*.55+Vector((-v.y, v.x, 0))*1.15+Vector((0, 0, 2.05))
+        s.ml.location = p; s.ml.rotation_quaternion = (k+Vector((0, 0, 1.35))-p).to_track_quat('-Z', 'Y'); s.ml.data.energy = 9*o
     def trip(s, t, u):         # the years run back: sun and moon race over a scene that stays still
         P = s.P; n = P.sky; v = ease(u)*.75+u*.25; days = v*3.; dk = ease(.5-.5*cos(days*2*pi))*(1-ramp(u, .8, 1)); fin = ramp(u, .74, 1); arc = (days % 1)*2*pi; m = MOODS[P.mood if P.mood != 'day' else 'night']
         L = s.cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); h = math.atan2(L.x, L.y); sp = lambda a: Vector((-30*cos(a), 62, 30*sin(a)+6)); R = Matrix.Rotation(-h, 3, 'Z'); c = Vector((s.pos[0], s.pos[1], 0)); s.sun.location = R @ sp(arc-pi/2)+c if dk > .02 else (0, 0, -90); s.mo.location = R @ (sp(arc+pi/2) if fin < .9 else Vector((13, 60, 32)))+c

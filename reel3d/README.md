@@ -67,7 +67,7 @@ Table height is `"lift": 0.81` for a small prop on the cabin table, 0.55 for the
 Open `work/<id>-3d/preview.png` and check **every** picture. Fix and run again:
 `bash reel3d/preview.sh scripts/<id>.json x 5,7` shows only shots 5 and 7, three moments each, so you can see the movement.
 - Is the thing the narrator names in the picture, big enough for a phone, and not hidden behind something?
-- Is anyone cut off, inside a wall, floating or facing the wrong way? Is it too dark to read (raise cam.fill)?
+- Is anyone cut off, inside a wall, floating or facing the wrong way? Is it too dark to read (raise cam.fill)? The preview prints TOO DARK for shots the quality check would block.
 - Subject in the upper 60% of the picture: captions sit at about 70% of the height, the hook text at 25-40% in the first 2.4 s.
 - Do two neighbouring shots look alike? Change the size and the angle.
 - Does it say anything the facts don't? (Clothes, dates, number of people.)

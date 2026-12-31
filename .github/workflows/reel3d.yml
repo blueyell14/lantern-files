@@ -18,7 +18,7 @@ jobs:
         run: |
           # pushing RENDER draws new frames; pushing only COLLECT packs the frames of an earlier run
           if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -qx reel3d/RENDER; then echo "draw=true" >> $GITHUB_OUTPUT; echo "run=${{ github.run_id }}" >> $GITHUB_OUTPUT
-          else echo "draw=false" >> $GITHUB_OUTPUT; echo "run=$(cat reel3d/COLLECT)" >> $GITHUB_OUTPUT; fi
+          else echo "draw=false" >> $GITHUB_OUTPUT; echo "run=$(cut -d" " -f1 reel3d/COLLECT)" >> $GITHUB_OUTPUT; fi
   frames:
     needs: plan
     if: needs.plan.outputs.draw == 'true'
@@ -46,7 +46,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: pip install -q imageio-ffmpeg && sudo ln -s "$(python3 -c 'import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+        timeout-minutes: 3
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: "frames-*", run-id: "${{ needs.plan.outputs.run }}", github-token: "${{ github.token }}" }
       - name: Pack each part as a near-lossless clip on this branch

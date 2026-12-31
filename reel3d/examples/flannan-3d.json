@@ -1,0 +1,46 @@
+{
+ "status": "draft",
+ "look": "3d",
+ "format": "short",
+ "topic": "Example for the 3D look: the Flannan Isles lighthouse keepers",
+ "category": "historical mystery",
+ "hook_type": "ending first",
+ "hook_text": "NOBODY\nKNOWS WHY",
+ "cover_title": "THE EMPTY\nLIGHTHOUSE",
+ "cover": {"shot": 3, "moment": 0.3},
+ "caption": "Three keepers vanished in 1900. Would you have gone outside?",
+ "hashtags": ["#mystery", "#history", "#lighthouse"],
+ "keywords": ["Flannan Isles", "lighthouse mystery"],
+ "pinned_comment": "The giant wave is the official theory, not a proven fact.",
+ "cta": "Send this to whoever would have gone outside.",
+ "youtube_title": "Three Men Vanished From This Lighthouse | Flannan Isles",
+ "sources": ["https://www.nlb.org.uk/history/flannan-isles/"],
+ "ambience": "wind",
+ "pace": 1.0,
+ "lines": [
+  {"say": "Three men *vanished* from this lighthouse.", "speed": 0.98, "pause": 0.3, "shots": [
+    {"place": "lighthouse", "era": "now", "phone": true, "cam": {"move": "follow", "size": "wide", "angle": 4}, "keeper": {"do": "walk", "at": "near", "to": "path"}}]},
+  {"say": "Today, nobody lives here. Come. I'll take you *back.*", "speed": 0.98, "pause": 2.3, "shots": [
+    {"place": "lighthouse", "era": "now", "cam": {"move": "push", "size": "waist", "angle": 8}, "keeper": {"do": "beckon", "at": "path", "when": "Come"}},
+    {"on": "back", "place": "lighthouse", "travel": [2026, 1900], "cam": {"move": "pull", "size": "full", "angle": -6, "aim": 1.9}, "keeper": {"at": "path"}}]},
+  {"say": "December, *1900.* A passing ship looks for the light. There isn't *one.*", "speed": 1.02, "pause": 0.35, "ambience": "sea", "shots": [
+    {"place": "deck", "mood": "night", "cam": {"move": "push", "on": "captain", "size": "full", "angle": -35}, "people": [{"look": "captain", "at": "rail", "turn": 100, "do": "hold"}]},
+    {"on": "There", "place": "lighthouse", "mood": "night", "place_options": {"lamp": false}, "cam": {"move": "rise", "on": [0, 15.6, 6], "dist": 21, "height": 0.5, "lens": 30}}]},
+  {"say": "Days later, a relief keeper steps *inside.*", "speed": 1.02, "pause": 0.25, "ambience": "interior", "shots": [
+    {"place": "cabin", "mood": "lamp", "place_options": {"door": 1, "clock_stopped": true}, "cam": {"move": "push", "on": "person1", "size": "full", "angle": -12}, "people": [{"look": "sailor", "at": "door", "to": [0.9, 1.3]}]}]},
+  {"say": "The kitchen is tidy. The beds are *unmade.* The clock has *stopped.*", "speed": 1.02, "pause": 0.3, "shots": [
+    {"place": "cabin", "mood": "lamp", "place_options": {"clock_stopped": true}, "cam": {"move": "left", "on": "table", "size": "waist", "angle": 10}},
+    {"on": "beds", "place": "cabin", "mood": "lamp", "place_options": {"clock_stopped": true}, "cam": {"move": "push", "on": "bunk", "size": "full", "angle": 55}},
+    {"on": "clock", "place": "cabin", "mood": "lamp", "place_options": {"clock_stopped": true}, "cam": {"move": "push", "on": "clock", "size": "waist", "height": 0.1, "angle": 8}}]},
+  {"say": "Two men took their coats. The third left his *behind.*", "speed": 1.0, "pause": 0.45, "shots": [
+    {"place": "cabin", "mood": "cold", "place_options": {"door": 1}, "cam": {"move": "push", "on": "keeper", "size": "waist", "angle": 18}, "keeper": {"do": "point", "at": "centre", "target": "door"}}]},
+  {"say": "Outside, the iron railings are *twisted.*", "speed": 1.02, "pause": 0.25, "ambience": "sea", "shots": [
+    {"place": "cliff", "mood": "storm", "place_options": {"bent": true}, "cam": {"move": "right", "on": "edge", "size": "full", "angle": -10, "height": 0.3}}]},
+  {"say": "The official theory? One giant *wave.*", "speed": 0.98, "pause": 1.0, "hush": true, "shots": [
+    {"place": "cliff", "mood": "storm", "weather": "rain", "place_options": {"bent": true}, "cam": {"move": "push", "size": "full", "angle": 16}, "keeper": {"do": "raise", "at": "centre", "face": 150}}]},
+  {"say": "But no bodies were *ever* found.", "speed": 0.92, "pause": 0.6, "shots": [
+    {"place": "deck", "mood": "mist", "cam": {"move": "pull", "size": "waist", "angle": -20}, "keeper": {"at": "centre", "mood": "grave"}}]},
+  {"say": "So why did the third man step outside without his *coat?*", "speed": 0.96, "pause": 0.6, "hush": true, "ambience": "interior", "shots": [
+    {"place": "cabin", "mood": "dark", "cam": {"move": "push", "size": "waist", "angle": 6}, "keeper": {"do": "blowout", "at": "centre", "mood": "grave"}}]}
+ ]
+}

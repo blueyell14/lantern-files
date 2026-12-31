@@ -23,4 +23,6 @@ A higher percentage watched proves nothing by itself: a shorter video always sco
 - Length, opening, ending and story mix all change together, so a win says the package works, not which part did.
 - Six posts is a small sample, and a new account's reach moves around by itself. Posts under 20 views barely got shown: report them
   separately as well as in the medians. (Two of the 14 baseline posts were like that, with 4 and 5 views.)
-- If the look of the videos changes during the test, note which videos had it. Those can't be compared cleanly.
+- From 2026-12-31, test videos also have the 3D look (blue's choice, Dec 31), so the result judges short plus 3D together against the
+  old videos, not length alone.
+- If the look of the videos changes again during the test, note which videos had it. Those can't be compared cleanly.

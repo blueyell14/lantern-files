@@ -34,10 +34,13 @@ Count the scripts that have it and are not rejected: once there are 6, new scrip
 - Lean toward original scary stories and what-ifs: at least 4 of the 6.
 How it is judged: experiments/short-test.md.
 
-## Visual standard
-- Show what is being said. Each shot under 4.5 s; never the same scene+camera twice in a row.
-- The narrator (the Lantern Keeper) appears only for big questions and the ending.
-- If no scene fits, add one to reel/scenes.py in the same style, register it in SCENES, and preview it.
+## Visual standard (3D since 2026-12-31, the owner's choice)
+- Every new script has "look": "3d" and is written the way reel3d/README.md says. Read it before writing or checking a script.
+  The old flat scenes are only for videos already posted.
+- The Lantern Man guides the viewer: he is in 2 to 6 shots and closes the video. Stories set in the past open today and travel
+  back with him; skip the trip when a story doesn't need it.
+- Show what is being said, and keep something moving in every shot. Each shot under 4.7 s; never the same picture twice in a row.
+- Look at a preview of every shot before committing (reel3d/preview.sh).
 
 ## Sound standard (house style; render.py enforces the limits)
 - The narration carries the suspense. The voice is always clearly the loudest sound.
@@ -49,14 +52,14 @@ How it is judged: experiments/short-test.md.
   {"sound": "creak|rope|steps|drip|knock|bell", "at": "start" | "end" | a word from the line}
 - "hush": true after the 3-4 biggest lines, with "pause" 0.8-1.0: the music drops away for a beat of near-silence.
 - Never: whooshes, impacts, booms, heartbeats, stingers, thunder cracks, or a sound on every cut or caption.
-- "shake": true on a shot for a slight camera shake (storms only).
+- No camera shake.
 
 ## Script format
-Copy scripts/mary-celeste.json. *word* marks an accent word. Cameras: in out left right close rise.
-Scenes: sea fogship deck family vanish cabin pantry hold davits pump logbook chart lifeboat narrator theories forest house space.
+Copy reel3d/examples/flannan-3d.json. *word* marks an accent word. Places, people, props and cameras: reel3d/README.md.
 "youtube_title": under 70 characters, e.g. "The Ghost Ship With No One On Board | Mary Celeste".
 Caption: one or two short lines, 125 characters or fewer, ending in a question. 3-5 hashtags. Per-shot "sfx" lists are retired and fail the check.
 "pace" speeds or slows the whole narration (1.0 to 1.12).
 Voice: every video is narrated by Alan (ElevenLabs, the owner's choice, Dec 2026) with the free Kokoro voice only as a backup.
-Alan ignores "direction" tags, so shape the delivery with short sentences, "speed" and "pause" instead. He reads about as fast
+Alan ignores "direction" tags, so shape the delivery with short sentences, "speed" and "pause" instead.
+The owner asked for him slightly less deep and less raspy: reel3d/voice.py does that to the recording automatically, so never change it. He reads about as fast
 as the old voice: stay at or under 220 words.

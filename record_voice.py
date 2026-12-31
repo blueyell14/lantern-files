@@ -27,7 +27,7 @@ def main(path):
         data = json.loads(path.read_text()); R.check_script(path, data)
         low, top = R.length_limits(data); limit, aim = top - 1, top - 2.5      # seconds
         tts.used = set()
-        seconds = len(R.narrate(data, tts)[0]) / A.SR
+        voice, _, shots, _ = R.narrate(data, tts); seconds = len(voice) / A.SR
         if seconds <= limit: break
         pace = data.get("pace", 1.0); new = round(min(1.16, pace * seconds / aim), 3)
         if new <= pace or attempt == 2: raise SystemExit(f"narration is {seconds:.1f} s, over the {top} s limit: shorten the script")
@@ -35,6 +35,8 @@ def main(path):
         if not n: raise SystemExit('add "pace": 1.0 to the script, then run this again')
         path.write_text(text); print(f"narration is {seconds:.1f} s; pace {pace} -> {new} (saved in the script)")
     if seconds < low: raise SystemExit(f"narration is {seconds:.1f} s, under the {low} s minimum")
+    for i, s in enumerate(shots, 1):
+        if s["end"] - s["start"] > 4.75: raise SystemExit(f"shot {i} lasts {s['end'] - s['start']:.1f} s, over the 4.8 s limit: give that line one more shot (the recording is kept)")
     for f in tts.takes.glob("*.ogg"):
         if f.name not in tts.used: f.unlink()          # takes of lines that were rewritten
     print(f"recorded: {len(tts.used)} lines, {seconds:.1f} s, {tts.chars} characters used, in {tts.takes.relative_to(R.ROOT)}/")

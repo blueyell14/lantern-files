@@ -10,6 +10,7 @@ for f in scripts/*.json; do
   # a manual re-render (FORCE) may also redo an already-posted story; it is saved as a new version and never auto-posted
   if [[ "$status" != "checked" && ! ( -n "${FORCE:-}" && "$id" == "$FORCE" && "$status" == "posted" ) ]]; then
     echo "skip $id: status is $status (only fact-checked scripts are rendered)"; continue; fi
+  if [[ "$(jq -r '.look // ""' "$f")" == "3d" ]]; then continue; fi      # drawn by render3d.yml
   if [[ -n "${FORCE:-}" ]]; then
     [[ "$id" == "$FORCE" ]] || continue
     n=2; while gh release view "$id-v$n" >/dev/null 2>&1; do n=$((n+1)); done; tag="$id-v$n"

@@ -30,6 +30,7 @@ jobs:
           need=false
           for f in scripts/*.json; do
             id=$(basename "$f" .json)
+            [ "$(jq -r '.look // ""' "$f")" = 3d ] && continue      # drawn by render3d.yml
             if [ -n "$FORCE" ]; then [ "$id" = "$FORCE" ] && need=true; continue; fi
             [ "$(jq -r '.status // "checked"' "$f")" = checked ] || continue
             if ! gh release view "$id" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$id-package.zip"; then need=true; fi

@@ -1,0 +1,114 @@
+name: Render 3D Reels
+# Draws every approved ("checked") script that has "look": "3d", quality-checks it and schedules it on Buffer.
+# 18 machines share the frames, so a 40 s video takes about 45 minutes. Free: the repository is public.
+# Pushing reel3d/TEST (the path of a script) on a claude/ branch draws a test: saved as a draft release, never posted.
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["scripts/*.json", "reel3d/TEST"]
+  schedule:
+    - cron: "50 19 * * *"      # 11:50 am and 2:50 pm Pacific (winter): finishes anything an earlier run could not
+    - cron: "50 22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: render3d-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs: { script: "${{ steps.pick.outputs.script }}", id: "${{ steps.pick.outputs.id }}", test: "${{ steps.pick.outputs.test }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          script=; test=false
+          if [ "${{ github.ref_name }}" != main ]; then
+            [ -f reel3d/TEST ] && script=$(head -1 reel3d/TEST) && test=true
+          else
+            for f in scripts/*.json; do          # the oldest approved 3D script without a finished video
+              id=$(basename "$f" .json)
+              [ "$(jq -r '.look // ""' "$f")" = 3d ] && [ "$(jq -r '.status // ""' "$f")" = checked ] || continue
+              gh release view "$id" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$id-package.zip" && continue
+              script=$f; break
+            done
+          fi
+          echo "script=$script" >> "$GITHUB_OUTPUT"; echo "test=$test" >> "$GITHUB_OUTPUT"; echo "id=$(basename "$script" .json)" >> "$GITHUB_OUTPUT"
+          echo "to draw: ${script:-nothing} (test: $test)"
+      - uses: actions/setup-python@v5
+        if: steps.pick.outputs.script != ''
+        with: { python-version: "3.12", cache: pip }
+      - if: steps.pick.outputs.script != ''
+        run: |
+          pip install -q -r requirements.txt "setuptools<80" pyworld==0.3.5
+          python reel3d/prepare.py "${{ steps.pick.outputs.script }}"
+      - uses: actions/upload-artifact@v4
+        if: steps.pick.outputs.script != ''
+        with: { name: timing, path: work/, retention-days: 5 }
+  frames:
+    needs: plan
+    if: needs.plan.outputs.script != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: { part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          for i in 1 2 3; do sudo timeout 240 apt-get update -q && sudo timeout 240 apt-get install -yq libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libxfixes3 libxxf86vm1 libxrender1 && break; done
+          pip install -q bpy==5.3.1 numpy
+      - uses: actions/download-artifact@v4
+        with: { name: timing, path: work }
+      - name: Draw this part
+        run: |
+          draw() { python reel3d/director.py "${{ needs.plan.outputs.script }}" all --part ${{ matrix.part }} 18 --res 810 1440 --spp 12 --out frames | grep -v Saved; }
+          set -o pipefail; draw || draw          # a second try carries on from the finished frames
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.part }}", path: frames/, retention-days: 3, compression-level: 0 }
+  finish:
+    needs: [plan, frames]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency: { group: render, cancel-in-progress: false }      # shared with render.yml, so two runs never schedule the same video
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ID: ${{ needs.plan.outputs.id }}
+      TEST: ${{ needs.plan.outputs.test }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: |
+          for i in 1 2 3; do sudo timeout 240 apt-get update -q && sudo timeout 240 apt-get install -yq ffmpeg && break; done
+          pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { name: timing, path: work }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "frames-*" }
+      - name: Captions, sound and quality check
+        run: |
+          mkdir -p frames; mv parts/*/*.png frames/
+          python reel3d/finish.py "${{ needs.plan.outputs.script }}" frames
+      - name: Save as a draft release
+        run: |
+          tag=$ID; [ "$TEST" = true ] && tag=test-$ID
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --title "REVIEW: $tag" --notes-file "out/$ID/post.md"
+          # package.zip goes last: its presence marks the release as complete
+          gh release upload "$tag" out/$ID/{reel.mp4,cover.jpg,caption.txt,post.md,qc_report.md,sources_and_licenses.md,storyboard.md,captions.srt} --clobber
+          gh release upload "$tag" "out/$ID/$ID-package.zip" --clobber
+      - name: Schedule approved videos on Buffer
+        if: needs.plan.outputs.test != 'true' && github.ref_name == 'main'
+        env: { BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}" }
+        run: |
+          bash publish_pending.sh
+          gh workflow run render3d.yml --ref main || true          # another approved script may be waiting
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: qc, path: out/*/qc_report.md, retention-days: 7, if-no-files-found: ignore }

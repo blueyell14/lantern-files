@@ -214,7 +214,7 @@
    ]
   },
   {
-   "say": "One wobble takes about *twenty-one thousand* years.",
+   "say": "The cycle takes about *twenty-one thousand* years.",
    "speed": 0.98,
    "pause": 0.25,
    "shots": [
@@ -409,6 +409,6 @@
  ],
  "pace": 1.09,
  "ambience": "none",
- "status": "draft",
+ "status": "checked",
  "youtube_title": "What If the Sahara Turned Green Again? | It Has 230+ Times"
 }

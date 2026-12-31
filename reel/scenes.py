@@ -3504,7 +3504,7 @@ def sahara(a, rng):
         if green > .6:
             for k in range(9): y = 1130 + k * 27; x = (k * 173 + t * 26) % 760 + 60; d.line([(x, y), (x + 90 + 5 * k, y)], fill=(176, 212, 206), width=4)
         if a.get("animals"):
-            for kind, w, x, y, fl in (("giraffe", 520, 960, 1190, 0), ("elephant", 330, 760, 1010, 0)): put(c, _fit(_beast(kind, dark), w, fl), x + 14 * p, y + 3 * math.sin(t * 2 + x))
+            for kind, w, x, y, fl in (("giraffe", 520, 960, 1190, 0), ("elephant", 300, 440, 985, 0)): put(c, _fit(_beast(kind, dark), w, fl), x + 14 * p, y + 3 * math.sin(t * 2 + x))
             for x, y, w in ((270, 1200, 300), (560, 1290, 400)):         # only the back and head show
                 h = _fit(_beast("hippo", dark), w); h = h.crop((0, 0, h.width, int(h.height * .7))); yy = y + 5 * math.sin(t * 1.4 + x); put(c, h, x - 20 * p, yy)
                 d.line([(x - w * .6, yy + h.height / 2), (x + w * .6, yy + h.height / 2)], fill=(176, 212, 206), width=7)

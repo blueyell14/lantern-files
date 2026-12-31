@@ -6,6 +6,8 @@ Runs Sundays. Job: put 7 researched story briefs in queue/ for the week (one vid
    Otherwise add only enough to reach 7.
 3. Pick the stories in this mix: 3 historical mysteries, 2 original scary stories, 2 what-if scenarios
    (fewer when topping up, keeping roughly that mix).
+   While the short-video test in CLAUDE.md is running: 1 historical mystery, 3 original scary stories, 3 what-ifs instead.
+   If topping up, add the scary stories and what-ifs first.
    - Never a topic already in scripts/ or queue/. Prefer what playbook.md says works, only where it cites data.
    - History: a real, documented case with at least 2 reliable sources you open (museums, universities,
      national archives, Smithsonian, major encyclopedias). No living people, no recent tragedies, no gore.

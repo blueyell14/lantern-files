@@ -3,11 +3,11 @@ import csv
 from statistics import median
 rows = [r for r in csv.DictReader(open("analytics.csv")) if r.get("views")]
 out = [f"# Insights from {len(rows)} logged posts", ""]
-metrics = ["views", "retention_pct", "completion_pct", "shares", "saves", "follows"]
+metrics = ["views", "avg_watch_s", "retention_pct", "completion_pct", "shares", "saves", "follows"]
 for field in ("category", "hook_type", "length"):
     groups = {}
     for r in rows:
-        key = ("under 60s" if float(r["duration_s"]) < 60 else "60s+") if field == "length" and r["duration_s"] else r.get(field)
+        key = ("under 45s" if float(r["duration_s"]) < 45 else "45s+") if field == "length" and r["duration_s"] else r.get(field)
         if key: groups.setdefault(key, []).append(r)
     ready = {k: v for k, v in groups.items() if len(v) >= 3}
     if len(ready) < 2:

@@ -4,7 +4,11 @@ Runs every day, early morning. Job: turn the oldest brief into one script.
 1. Read CLAUDE.md (all of it: story, visual and sound standards), playbook.md if it exists,
    scripts/mary-celeste.json as the format example, and disney-principles.md (craft guide; CLAUDE.md wins on any conflict).
 2. Find the oldest file in queue/ with `status: new`. If there is none, stop: do nothing.
+   While the short-video test in CLAUDE.md is running, take the oldest original scary story or what-if first,
+   and a historical mystery only if there is none.
 3. Write scripts/YYYY-MM-DD-<slug>.json (today's date) with "status": "draft":
+   - While the short-video test in CLAUDE.md is running: add "format": "short" and follow that section's length,
+     opening, ending and hush rules. They replace the numbers below; everything else here still applies.
    - 160-220 spoken words, hook in the first 2 seconds, a new fact or turn every 1-2 lines, a question at the end.
    - Hook test (these are trial reels: each video tests one hook style so the Analyst can see which works).
      Pick the hook_type below used least often across scripts/ (ties: first in the list), unless playbook.md

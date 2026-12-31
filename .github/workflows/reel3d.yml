@@ -3,11 +3,25 @@ name: Render 3D frames
 on:
   push:
     branches: ["claude/**"]
-    paths: ["reel3d/RENDER"]
+    paths: ["reel3d/RENDER", "reel3d/COLLECT"]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { draw: "${{ steps.c.outputs.draw }}", run: "${{ steps.c.outputs.run }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: c
+        run: |
+          # pushing RENDER draws new frames; pushing only COLLECT packs the frames of an earlier run
+          if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -qx reel3d/RENDER; then echo "draw=true" >> $GITHUB_OUTPUT; echo "run=${{ github.run_id }}" >> $GITHUB_OUTPUT
+          else echo "draw=false" >> $GITHUB_OUTPUT; echo "run=$(cat reel3d/COLLECT)" >> $GITHUB_OUTPUT; fi
   frames:
+    needs: plan
+    if: needs.plan.outputs.draw == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -26,3 +40,21 @@ jobs:
           python reel3d/flannan.py $a-$b --res $w $h --spp $spp --out frames | grep -v Saved
       - uses: actions/upload-artifact@v4
         with: { name: "frames-${{ matrix.part }}", path: frames/, retention-days: 5, compression-level: 0 }
+  pack:
+    needs: [plan, frames]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "frames-*", run-id: "${{ needs.plan.outputs.run }}", github-token: "${{ github.token }}" }
+      - name: Pack each part as a near-lossless clip on this branch
+        run: |
+          rm -rf reel3d/clips; mkdir -p reel3d/clips
+          for d in parts/*/; do
+            first=$(ls "$d" | head -1 | cut -d. -f1); n=$(ls "$d" | wc -l); echo "$d first $first, $n frames"
+            ffmpeg -loglevel error -framerate 30 -start_number $((10#$first)) -i "$d%05d.png" -c:v libx264 -preset slow -crf 13 -pix_fmt yuv444p "reel3d/clips/$first-$n.mkv"
+          done
+          git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reel3d/clips; git commit -qm "3D sample: rendered clips [skip ci]"; git pull -q --rebase origin "${{ github.ref_name }}"; git push -q

@@ -1,6 +1,6 @@
 name: Render 3D Reels
 # Draws every approved ("checked") script that has "look": "3d", quality-checks it and schedules it on Buffer.
-# 18 machines share the frames, so a 40 s video takes about 45 minutes. Free: the repository is public.
+# 20 machines share the frames, so a 40 s video takes about 35 minutes. Free: the repository is public.
 # Pushing reel3d/TEST (the path of a script) on a claude/ branch draws a test: saved as a draft release, never posted.
 on:
   push:
@@ -56,7 +56,9 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      matrix: { part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] }
+      matrix:                                  # 20 big jobs, then 40 small ones for whichever machines finish first
+        # (share() in director.py); GitHub runs 20 at a time
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,7 +70,7 @@ jobs:
         with: { name: timing, path: work }
       - name: Draw this part
         run: |
-          draw() { python reel3d/director.py "${{ needs.plan.outputs.script }}" all --part ${{ matrix.part }} 18 --res 810 1440 --spp 12 --out frames | grep -v Saved; }
+          draw() { python reel3d/director.py "${{ needs.plan.outputs.script }}" all --job ${{ matrix.part }} --res 810 1440 --spp 12 --out frames | grep -v Saved; }
           set -o pipefail; draw || draw          # a second try carries on from the finished frames
       - uses: actions/upload-artifact@v4
         with: { name: "frames-${{ matrix.part }}", path: frames/, retention-days: 3, compression-level: 0 }

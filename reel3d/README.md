@@ -88,6 +88,6 @@ Look at `world.py` for how the others are made. A good new place or prop can mov
 Keep the style: rounded, simple, soft light, dark blue nights with warm lantern light. No gore.
 
 ## What happens after "checked"
-render3d.yml: `prepare.py` (Alan's recording, made slightly higher and smoother, plus timings) → `director.py` on 18 machines →
-`finish.py` (captions, years, sound, the same quality check as before) → draft release → Buffer. About 45 minutes for 40 s of video.
+render3d.yml: `prepare.py` (Alan's recording, made slightly higher and smoother, plus timings) → `director.py` on 20 machines →
+`finish.py` (captions, years, sound, the same quality check as before) → draft release → Buffer. About 35 minutes for 40 s of video.
 To test a script without posting: put its path in `reel3d/TEST`, push a `claude/` branch, and find the video in the draft release `test-<id>`.

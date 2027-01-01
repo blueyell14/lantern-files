@@ -45,7 +45,7 @@ Positions are a mark's name or [x, y] in metres: x to the right, y away from the
 | lighthouse | centre, near, far, door | lamp (true/false) |
 | deck (ship's deck) | centre, rail, mast, door | |
 | lifeboat (open sea) | bow, stern, seat1 to seat7 (use do: sit or row) | |
-| ghostship (seen from a rowing boat) | bow, seat1 to seat7; focus: ship | lamp, ship_turn |
+| ghostship (seen from a rowing boat) | bow, seat1 to seat7; focus: ship | lamp, ship_turn, torn (ragged sails; true at night, mist and storm, false at dusk and day) |
 | cabin (old room) | centre, table, door, bunk, clock; focus: the same | door 0-1, clock_stopped |
 | forest | centre, near, far, edge | ground: leaves, grass, snow, dirt; trees: bare, pine, mixed |
 | house (lonely farmhouse) | centre, near, porch, side, door, window; focus: door, window | ground: grass, snow; lit: list of lit windows 0-4; door 0-1 |

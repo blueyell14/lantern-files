@@ -198,22 +198,22 @@ def dry_boat(P, L=6.4, B=2.05, D=.72):         # no sea inside the boat: the wat
     half = op('MULTIPLY', op('MULTIPLY', op('MULTIPLY', bow, aft), rnd), B/2*.985); inside = op('MULTIPLY', op('LESS_THAN', op('ABSOLUTE', x), half), op('LESS_THAN', op('ABSOLUTE', u), .985))
     t = n.new('ShaderNodeBsdfTransparent'); mx = n.new('ShaderNodeMixShader'); l.new(inside, mx.inputs[0]); l.new(src, mx.inputs[1]); l.new(t.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], out.inputs[0])
 def place_lifeboat(P):
-    boat(P); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .06), foam=(.75, 1.3, (.50, .62, .68))); dry_boat(P); outdoors(P); rocking(P, S, 1.1)
+    boat(P); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .06), foam=(1.1, 1.8, (.50, .62, .68))); dry_boat(P); outdoors(P); rocking(P, S, 1.1)
 def place_ghostship(P):
     boat(P, 5.); a = rough(P); S = sea(56, 5, 8, a[0]*.7, a[1]*.8, a[2], loc=(-140, -120, .06), foam=(.75, 1.3, (.50, .62, .68))); dry_boat(P, 5.); P.moon = (12, 70, 33); outdoors(P); rocking(P, S, 1.)
     r = P.ship = empty('ghost', None, (1.5, 34, -1.2)); r['z'] = -1.2; w = wood('shipw', (.030, .024, .022), (.058, .046, .038)); hull(24, 6.4, 3.4, w, 1.3, r, 40, open_=False); wd = wood()
     box(5.6, 20, .1, wd, parent=r, loc=(0, -.8, 3.15)); st = box(5.0, 4.6, 1.7, w, parent=r, loc=(0, -9.4, 3.1)); lit = P.o.get('lamp', True)
     for x in (-1.5, 0, 1.5): box(.8, .1, .8, mat('winlit', (1, .58, .22), emit=3.2) if lit else black(), parent=r, loc=(x, -11.72, 3.5))
-    sail = mat('sail', (.27, .26, .235), .95, col2=(.17, .165, .155), scale=1.2, bump=.4); rng = np.random.default_rng(6)
+    sail = mat('sail', (.27, .26, .235), .95, col2=(.17, .165, .155), scale=1.2, bump=.4); rng = np.random.default_rng(6); torn = P.o.get('torn', P.mood not in ('dusk', 'day'))      # by daylight it is a working ship with whole sails
     for y, H in ((-6, 13), (.8, 15.5), (7, 13)):
         tube([(0, y, 2), (0, y, H+3)], [.24, .10], w, 10, parent=r)
         for z, hw, sh in ((5.2, 3.9, 3.4), (9.0, 3.1, 2.9), (12.2, 2.2, 2.2)):
             if z+sh > H+2.6: continue
             tube([(-hw-.3, y, z+sh), (hw+.3, y, z+sh)], .08, w, 6, parent=r); n = 70; X, Z = np.meshgrid(np.linspace(-1, 1, n), np.linspace(0, 1, n)); Yb = -.75*np.sin(Z*pi)**.8*(1-X**4)
-            F = [q for q in gridf(n, n) if noise2(q[0] % n*.17+z*3, q[0]//n*.13+y*2, 3) < .60 and not (q[0]//n < 9*abs(sin(q[0] % n*.55+z)+.4*sin(q[0] % n*1.7)))]; obj('sail', np.stack([X*hw*(1-.05*Z), y+Yb, z+sh*Z+.25*(X**2)*(1-Z)], -1).reshape(-1, 3), F, sail, parent=r, solid=.02)
+            F = [q for q in gridf(n, n) if not torn or noise2(q[0] % n*.17+z*3, q[0]//n*.13+y*2, 3) < .60 and not (q[0]//n < 9*abs(sin(q[0] % n*.55+z)+.4*sin(q[0] % n*1.7)))]; obj('sail', np.stack([X*hw*(1-.05*Z), y+Yb, z+sh*Z+.25*(X**2)*(1-Z)], -1).reshape(-1, 3), F, sail, parent=r, solid=.02)
         for s in (-1, 1): tube([(0, y, H+1.5), (s*3.1, y-.4, 3.4)], .03, w, 4, parent=r)
     tube([(0, 11.2, 4.4), (0, 16.5, 7)], [.16, .07], w, 8, parent=r); light('SUN', .9, (.42, .60, 1), size=.3, look=(-.35, .85, -.3)); P.focus = {'ship': (1.5, 31, 5.0)}; P.marks['ship'] = (1.5, 31)
-    if lit: light('POINT', 260, (1, .6, .25), (1.5, 21.2, 3.2), .4)
+    if lit: light('POINT', 260, (1, .6, .25), (1.5, 21.2, 3.2), .4).visible_glossy = False      # lights the stern; its mirror image in the water was a stray glare
     def tick(t): r.rotation_euler = (.012*sin(t*.8), .035*sin(t*.7), P.o.get('ship_turn', .38)); r.location = (1.5, 34, r['z']+.25*sin(t*.7+1))
     P.ticks.append(tick)
 def place_cabin(P):

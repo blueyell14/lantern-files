@@ -1,6 +1,7 @@
 """Draws a 3D script. Needs work/<id>/ from prepare.py (narration, timings).
-python director.py <scripts/id.json> <frames> [--part i n] [--res w h] [--spp n] [--out dir]
-frames: "all", "0-60,300", or "shots" for one picture in the middle of every shot, "strip" for three per shot."""
+python director.py <scripts/id.json> <frames> [--part i n | --pull i n] [--res w h] [--spp n] [--out dir]
+frames: "all", "0-60,300", or "shots" for one picture in the middle of every shot, "strip" for three per shot.
+--pull i n: this is machine i of n; it keeps taking the next few frames nobody has taken (share.py) until none are left."""
 import sys, os, json, time, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from world import *
@@ -40,6 +41,8 @@ class Shot:
         s.front = light('AREA', 0, (.80, .88, 1) if not P.indoor else (1, .85, .70), size=.7); s.front.rotation_mode = 'QUATERNION'; s.front.visible_glossy = False; s.camera_plan(); s.free = [o for o in P.now]
         if s.hook: s.after = s.hook(s)
         else: s.after = None
+        if k and k.get('do') == 'blowout':      # the lights he dims, as they are when the shot starts: the same on every machine
+            s.camera(s.t0); [tick(s.t0) for tick in P.ticks]; s.e0 = [(o, o.data.energy) for o in bpy.data.objects if o.type == 'LIGHT' and o.parent is None]
         return s
     # ---------- where things are at time t ----------
     def keeper_at(s, t):
@@ -129,7 +132,6 @@ class Shot:
         if s.Tr: x = sin(u*pi); dr = .6+1.2*x; fl = 1.6+1.8*x; hand = lerp(hand, (-.30, -.42, 1.86), ramp(u, 0, .3)); hd = [.35*sin(ramp(u, .05, .7)*pi)+toc*.4*(1-ramp(u, .1, .4)), .20*x, 0]; yaw = lerp(yaw, yaw+2.5, ramp(u, .15, .65)) if not k.get('to') else yaw
         s.L.pose(t, loc=at_, yaw=yaw, walk=walk*(1 if go else 0), gait=w*d/.62, vel=(0, -.30*walk), hand=hand, off=off, offcurl=curl, offrot=rot, head=hd, look=look, mouth=mouth, blink=blinks(t), brow=brow, smile=smile, wind=dr, flamek=fl)
     def dim(s, k):
-        if not hasattr(s, 'e0'): s.e0 = [(o, o.data.energy) for o in bpy.data.objects if o.type == 'LIGHT' and o.parent is None]
         for o, e in s.e0: o.data.energy = e*k
     def moonlit(s, k, pos, o):  # the flame is out: cold moonlight from the side keeps his outline readable (never a black screen)
         if not hasattr(s, 'ml'):
@@ -159,10 +161,14 @@ def main(A):
     fr = sorted(set(fr))
     if '--part' in A: i, n = opt('--part', 2, None); fr = fr[i::n]
     w, h = opt('--res', 2, [270, 480]); spp = opt('--spp', 1, [6])[0]; out = A[A.index('--out')+1] if '--out' in A else W+'/frames'; os.makedirs(out, exist_ok=True)
-    for i, s in enumerate(S):
-        q = [f for f in fr if round(s.t0*FPS) <= f < (round(s.t1*FPS) if i+1 < len(S) else N+1) and not os.path.exists(f'{out}/{f:05}.png')]
-        if not q: continue
-        t = time.time(); s.build(reset(w, h, spp)); print(f"shot {i+1} {s.q['place']} built", round(time.time()-t, 1), flush=True)
-        for f in q:
-            t = time.time(); s.draw(f/FPS, f, T['mouth'][min(f, len(T['mouth'])-1)]); C.scene.render.filepath = f'{out}/.{f:05}.png'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.{f:05}.png', f'{out}/{f:05}.png'); print('F', f, round(time.time()-t, 1), flush=True)
+    if '--pull' in A: from share import take; batches = take(fr, *opt('--pull', 2, None))
+    else: batches = [fr]
+    built = None
+    for batch in batches:
+        for i, s in enumerate(S):
+            q = [f for f in batch if round(s.t0*FPS) <= f < (round(s.t1*FPS) if i+1 < len(S) else N+1) and not os.path.exists(f'{out}/{f:05}.png')]
+            if not q: continue
+            if built != i: t = time.time(); s.build(reset(w, h, spp)); built = i; print(f"shot {i+1} {s.q['place']} built", round(time.time()-t, 1), flush=True)
+            for f in q:
+                t = time.time(); s.draw(f/FPS, f, T['mouth'][min(f, len(T['mouth'])-1)]); C.scene.render.filepath = f'{out}/.{f:05}.png'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.{f:05}.png', f'{out}/{f:05}.png'); print('F', f, round(time.time()-t, 1), flush=True)
 if __name__ == '__main__': main(sys.argv[1:])

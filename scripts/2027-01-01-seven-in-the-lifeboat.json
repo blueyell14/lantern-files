@@ -1,0 +1,763 @@
+{
+ "status": "draft",
+ "look": "3d",
+ "format": "short",
+ "topic": "Original scary story: six sailors climb into a lifeboat and every count after that comes to seven",
+ "category": "original scary story",
+ "hook_type": "impossible image",
+ "hook_text": "WHO IS\nTHE SEVENTH?",
+ "cover_title": "SEVEN IN\nTHE LIFEBOAT",
+ "cover": {
+  "shot": 1,
+  "moment": 0.7
+ },
+ "caption": "Original fiction: six men got in the lifeboat. Seven were counted. Would you say it out loud?",
+ "hashtags": [
+  "#scarystories",
+  "#horrorstory",
+  "#creepy",
+  "#seastories"
+ ],
+ "keywords": [
+  "original scary story",
+  "lifeboat horror story",
+  "one too many",
+  "short horror story",
+  "animated horror"
+ ],
+ "pinned_comment": "This one is original fiction. Who was the seventh man: someone new, or someone they'd always known?",
+ "cta": "Send this to the friend you'd count twice.",
+ "youtube_title": "Six Men Got In The Lifeboat. Then They Counted Seven. | Scary Story",
+ "sources": [
+  "original fiction"
+ ],
+ "ambience": "sea",
+ "pace": 1.0,
+ "lines": [
+  {
+   "say": "Six men got into this *lifeboat.* Now there are *seven.*",
+   "speed": 0.95,
+   "pause": 0.4,
+   "shots": [
+    {
+     "place": "lifeboat",
+     "mood": "night",
+     "people": [
+      {
+       "look": "sailor",
+       "at": "seat1",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      },
+      {
+       "look": "sailor2",
+       "at": "seat2",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      },
+      {
+       "look": "old man",
+       "at": "seat3",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      },
+      {
+       "look": "villager",
+       "at": "seat4",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      },
+      {
+       "look": "sailor2",
+       "at": "seat5",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      },
+      {
+       "look": "sailor",
+       "at": "seat6",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      },
+      {
+       "look": "man",
+       "at": "seat7",
+       "do": "sit",
+       "look_to": "camera",
+       "when": "Now"
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": [
+       0,
+       -0.3,
+       1.1
+      ],
+      "dist": 5.4,
+      "height": 2.3,
+      "aim": 0.22,
+      "angle": 8,
+      "lens": 26,
+      "fill": 2
+     }
+    }
+   ]
+  },
+  {
+   "say": "This story is made up. But count *with* me.",
+   "speed": 1.0,
+   "pause": 0.25,
+   "shots": [
+    {
+     "place": "deck",
+     "mood": "night",
+     "keeper": {
+      "do": "raise",
+      "at": "centre",
+      "when": "count"
+     },
+     "cam": {
+      "move": "push",
+      "size": "waist",
+      "angle": -14
+     }
+    }
+   ]
+  },
+  {
+   "say": "Every man knows the other six. Nobody is a *stranger.*",
+   "speed": 0.98,
+   "pause": 0.35,
+   "shots": [
+    {
+     "place": "lifeboat",
+     "mood": "mist",
+     "people": [
+      {
+       "look": "sailor",
+       "at": "seat1",
+       "do": "sit",
+       "look_to": "person4"
+      },
+      {
+       "look": "sailor2",
+       "at": "seat2",
+       "do": "sit",
+       "look_to": "person4"
+      },
+      {
+       "look": "old man",
+       "at": "seat3",
+       "do": "sit",
+       "look_to": "person4"
+      },
+      {
+       "look": "villager",
+       "at": "seat4",
+       "do": "sit",
+       "look_to": "person3"
+      },
+      {
+       "look": "sailor2",
+       "at": "seat5",
+       "do": "sit",
+       "look_to": "person4"
+      },
+      {
+       "look": "sailor",
+       "at": "seat6",
+       "do": "sit",
+       "look_to": "person4"
+      },
+      {
+       "look": "man",
+       "at": "seat7",
+       "do": "sit",
+       "look_to": "person4"
+      }
+     ],
+     "cam": {
+      "move": "right",
+      "on": [
+       0,
+       -0.9,
+       1.15
+      ],
+      "dist": 3.9,
+      "height": 1.0,
+      "aim": 0,
+      "angle": -30,
+      "fill": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "say": "They split the water *seven* ways.",
+   "speed": 1.0,
+   "pause": 0.3,
+   "shots": [
+    {
+     "place": "lifeboat",
+     "mood": "dusk",
+     "props": [
+      {
+       "prop": "cups",
+       "at": [
+        0,
+        -0.9
+       ],
+       "lift": 0.35
+      }
+     ],
+     "people": [
+      {
+       "look": "sailor2",
+       "at": "seat5",
+       "do": "sit",
+       "look_to": [
+        0,
+        -0.9,
+        0.5
+       ]
+      },
+      {
+       "look": "sailor",
+       "at": "seat6",
+       "do": "sit",
+       "look_to": [
+        0,
+        -0.9,
+        0.5
+       ]
+      }
+     ],
+     "cam": {
+      "move": "left",
+      "on": "cups",
+      "size": "waist",
+      "angle": 6,
+      "height": 0.8,
+      "dist": 2.3,
+      "fill": 1.5,
+      "amount": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "say": "The mate checks the crew list. *Six* names.",
+   "speed": 0.98,
+   "pause": 0.45,
+   "shots": [
+    {
+     "place": "lifeboat",
+     "mood": "dusk",
+     "people": [
+      {
+       "look": "captain",
+       "at": "seat3",
+       "do": "sit",
+       "look_to": [
+        -0.42,
+        -1.5,
+        0.9
+       ]
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "person1",
+      "size": "waist",
+      "angle": 24,
+      "fill": 1.4
+     }
+    },
+    {
+     "place": "lifeboat",
+     "mood": "dusk",
+     "on": "crew",
+     "props": [
+      {
+       "prop": "crewlist",
+       "at": [
+        0,
+        -0.9
+       ],
+       "lift": 0.35
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "crewlist",
+      "size": "face",
+      "angle": 4,
+      "height": 0.75,
+      "fill": 1.5,
+      "aim": -0.22
+     }
+    }
+   ]
+  },
+  {
+   "say": "Yet every man finds his *own* name on it.",
+   "speed": 0.93,
+   "pause": 1.0,
+   "hush": true,
+   "shots": [
+    {
+     "place": "lifeboat",
+     "mood": "night",
+     "people": [
+      {
+       "look": "sailor",
+       "at": "seat1",
+       "do": "sit scared"
+      },
+      {
+       "look": "sailor2",
+       "at": "seat2",
+       "do": "sit scared"
+      },
+      {
+       "look": "old man",
+       "at": "seat3",
+       "do": "sit scared"
+      },
+      {
+       "look": "villager",
+       "at": "seat4",
+       "do": "sit scared"
+      },
+      {
+       "look": "sailor2",
+       "at": "seat5",
+       "do": "sit scared"
+      },
+      {
+       "look": "sailor",
+       "at": "seat6",
+       "do": "sit scared"
+      },
+      {
+       "look": "man",
+       "at": "seat7",
+       "do": "sit scared"
+      }
+     ],
+     "cam": {
+      "move": "orbit",
+      "on": [
+       0,
+       -0.3,
+       1.1
+      ],
+      "dist": 5.3,
+      "height": 1.8,
+      "aim": 0,
+      "angle": -12,
+      "amount": 0.6,
+      "fill": 1.9
+     }
+    }
+   ]
+  },
+  {
+   "say": "A ship finds them. Its captain writes: six *rescued.*",
+   "speed": 1.0,
+   "pause": 0.45,
+   "shots": [
+    {
+     "place": "ghostship",
+     "mood": "dusk",
+     "people": [
+      {
+       "look": "sailor",
+       "at": "seat5",
+       "do": "wave",
+       "turn": 180
+      },
+      {
+       "look": "sailor2",
+       "at": "seat6",
+       "do": "sit",
+       "turn": 180
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "ship",
+      "size": "wide",
+      "angle": 0
+     }
+    },
+    {
+     "place": "cabin",
+     "mood": "lamp",
+     "on": "writes",
+     "ambience": "interior",
+     "people": [
+      {
+       "look": "captain",
+       "at": [
+        -0.75,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      }
+     ],
+     "props": [
+      {
+       "prop": "book",
+       "at": [
+        -0.75,
+        1.05
+       ],
+       "lift": 0.81
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "person1",
+      "size": "waist",
+      "angle": -14,
+      "fill": 1.3
+     }
+    }
+   ]
+  },
+  {
+   "say": "That night, his cook lays a bowl for every man.",
+   "speed": 0.98,
+   "pause": 0.3,
+   "ambience": "interior",
+   "shots": [
+    {
+     "place": "cabin",
+     "mood": "lamp",
+     "people": [
+      {
+       "look": "sailor",
+       "at": [
+        -1.5,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      },
+      {
+       "look": "sailor2",
+       "at": [
+        -1.0,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      },
+      {
+       "look": "villager",
+       "at": [
+        -0.5,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      },
+      {
+       "look": "man",
+       "at": [
+        0.0,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      }
+     ],
+     "props": [
+      {
+       "prop": "bowls",
+       "count": 1,
+       "at": [
+        -1.5,
+        1.12
+       ],
+       "lift": 0.81
+      },
+      {
+       "prop": "bowls",
+       "count": 1,
+       "at": [
+        -1.0,
+        1.12
+       ],
+       "lift": 0.81
+      },
+      {
+       "prop": "bowls",
+       "count": 1,
+       "at": [
+        -0.5,
+        1.12
+       ],
+       "lift": 0.81
+      }
+     ],
+     "cam": {
+      "move": "left",
+      "on": [
+       -0.75,
+       1.0,
+       1.0
+      ],
+      "dist": 3.3,
+      "height": 0.8,
+      "aim": 0,
+      "angle": 3,
+      "fill": 1.3,
+      "amount": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "say": "He's one *short.*",
+   "speed": 0.9,
+   "pause": 1.0,
+   "hush": true,
+   "shots": [
+    {
+     "place": "cabin",
+     "mood": "lamp",
+     "people": [
+      {
+       "look": "sailor",
+       "at": [
+        -1.5,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      },
+      {
+       "look": "sailor2",
+       "at": [
+        -1.0,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      },
+      {
+       "look": "villager",
+       "at": [
+        -0.5,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0
+      },
+      {
+       "look": "man",
+       "at": [
+        0.0,
+        1.75
+       ],
+       "do": "sit",
+       "face": 0,
+       "look_to": "camera"
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": [
+       -0.2,
+       1.75,
+       1.2
+      ],
+      "dist": 2.3,
+      "height": 0.5,
+      "aim": -0.1,
+      "angle": 10,
+      "fill": 1.4
+     },
+     "props": [
+      {
+       "prop": "bowls",
+       "count": 1,
+       "at": [
+        -1.5,
+        1.12
+       ],
+       "lift": 0.81
+      },
+      {
+       "prop": "bowls",
+       "count": 1,
+       "at": [
+        -1.0,
+        1.12
+       ],
+       "lift": 0.81
+      },
+      {
+       "prop": "bowls",
+       "count": 1,
+       "at": [
+        -0.5,
+        1.12
+       ],
+       "lift": 0.81
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Next time your friends are all together, *count* them.",
+   "speed": 0.98,
+   "pause": 0.35,
+   "ambience": "none",
+   "shots": [
+    {
+     "place": "street",
+     "mood": "night",
+     "era": "now",
+     "people": [
+      {
+       "look": "modern man",
+       "at": [
+        -0.9,
+        1.6
+       ],
+       "turn": 35
+      },
+      {
+       "look": "modern woman",
+       "at": [
+        -0.35,
+        2.1
+       ],
+       "turn": 10
+      },
+      {
+       "look": "hiker",
+       "at": [
+        0.4,
+        2.1
+       ],
+       "turn": -15
+      },
+      {
+       "look": "modern man",
+       "at": [
+        0.9450000000000001,
+        1.6
+       ],
+       "turn": -40
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "people",
+      "size": "wide",
+      "dist": 5.8,
+      "angle": 0,
+      "fill": 1.3
+     }
+    }
+   ]
+  },
+  {
+   "say": "If there's one too *many,* would you say it out loud?",
+   "speed": 0.94,
+   "pause": 0.5,
+   "shots": [
+    {
+     "place": "street",
+     "mood": "night",
+     "era": "now",
+     "people": [
+      {
+       "look": "modern man",
+       "at": [
+        -0.9,
+        1.6
+       ],
+       "turn": 35
+      },
+      {
+       "look": "modern woman",
+       "at": [
+        -0.5,
+        2.1
+       ],
+       "turn": 10
+      },
+      {
+       "look": "figure",
+       "at": [
+        0,
+        2.7
+       ],
+       "appear": true,
+       "when": "one"
+      },
+      {
+       "look": "hiker",
+       "at": [
+        0.5,
+        2.1
+       ],
+       "turn": -15
+      },
+      {
+       "look": "modern man",
+       "at": [
+        0.9450000000000001,
+        1.6
+       ],
+       "turn": -40
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": [
+       0,
+       2,
+       1.3
+      ],
+      "dist": 5.0,
+      "height": 0.3,
+      "aim": 0,
+      "angle": -8,
+      "fill": 1.3
+     }
+    },
+    {
+     "place": "street",
+     "mood": "night",
+     "era": "now",
+     "on": "say",
+     "keeper": {
+      "do": "blowout",
+      "at": "centre",
+      "mood": "grave"
+     },
+     "cam": {
+      "move": "push",
+      "size": "waist",
+      "angle": 8
+     }
+    }
+   ]
+  }
+ ]
+}

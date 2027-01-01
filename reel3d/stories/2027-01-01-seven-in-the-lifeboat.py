@@ -14,3 +14,4 @@ def crewlist(o):
         tube([(x, y+.011*sin(j*1.7+i)*(1+.5*sin(j*.6+i*2)), .0415) for j, x in enumerate(xs)], .0032, ink, 5, parent=r)
     return r
 PROPS['cups'] = cups; PROPS['crewlist'] = crewlist
+LOOKS['scientist'] = dict(coat=(.10, .11, .15), legs=(.020, .022, .030), hair=(.16, .085, .03))      # this video only: the fourth friend in a grey jacket, so no two look like twins

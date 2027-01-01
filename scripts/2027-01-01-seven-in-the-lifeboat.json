@@ -1,5 +1,5 @@
 {
- "status": "draft",
+ "status": "checked",
  "look": "3d",
  "format": "short",
  "topic": "Original scary story: six sailors climb into a lifeboat and every count after that comes to seven",
@@ -262,7 +262,7 @@
      "mood": "dusk",
      "people": [
       {
-       "look": "captain",
+       "look": "old man",
        "at": "seat3",
        "do": "sit",
        "look_to": [
@@ -377,20 +377,6 @@
     {
      "place": "ghostship",
      "mood": "dusk",
-     "people": [
-      {
-       "look": "sailor",
-       "at": "seat5",
-       "do": "wave",
-       "turn": 180
-      },
-      {
-       "look": "sailor2",
-       "at": "seat6",
-       "do": "sit",
-       "turn": 180
-      }
-     ],
      "cam": {
       "move": "push",
       "on": "ship",
@@ -656,7 +642,7 @@
        "turn": -15
       },
       {
-       "look": "modern man",
+       "look": "scientist",
        "at": [
         0.9450000000000001,
         1.6
@@ -669,7 +655,7 @@
       "on": "people",
       "size": "wide",
       "dist": 5.8,
-      "angle": 0,
+      "angle": 16,
       "fill": 1.3
      }
     }
@@ -719,7 +705,7 @@
        "turn": -15
       },
       {
-       "look": "modern man",
+       "look": "scientist",
        "at": [
         0.9450000000000001,
         1.6

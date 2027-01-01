@@ -1,16 +1,11 @@
 """Draws a 3D script. Needs work/<id>/ from prepare.py (narration, timings).
-python director.py <scripts/id.json> <frames> [--part i n | --job i] [--res w h] [--spp n] [--out dir]
-frames: "all", "0-60,300", or "shots" for one picture in the middle of every shot, "strip" for three per shot."""
+python director.py <scripts/id.json> <frames> [--part i n | --pull i n] [--res w h] [--spp n] [--out dir]
+frames: "all", "0-60,300", or "shots" for one picture in the middle of every shot, "strip" for three per shot.
+--pull i n: this is machine i of n; it keeps taking the next few frames nobody has taken (share.py) until none are left."""
 import sys, os, json, time, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from world import *
 import world
-BIG, SMALL, SIZE = 20, 40, 4        # jobs in render3d.yml: 20 big ones first, then 40 small ones a quarter of the size
-def share(i):
-    """The frames job i draws, as slices of every UNITS-th frame. GitHub's machines differ up to 2x in speed: each starts
-    on a big job, and the fast ones then pick up the small ones, so nobody waits long for the slowest machine."""
-    units = BIG*SIZE+SMALL; step = units//SIZE; big = [u for u in range(units) if u % step < BIG]; small = [u for u in range(units) if u % step >= BIG]
-    return units, [u for u in big if u % step == i] if i < BIG else [small[i-BIG]]
 FPS = 30; UP = np.array([0, 0, 1.])
 def facing(a, b): return math.atan2(b[0]-a[0], -(b[1]-a[1]))
 def near(a, ref): return ref+(a-ref+pi) % (2*pi)-pi
@@ -165,12 +160,15 @@ def main(A):
     else: fr = {'all': lambda: range(N), 'shots': lambda: [mid(s, .5) for s in S], 'strip': lambda: [mid(s, v) for s in S for v in (.12, .5, .92)]}.get(A[1], lambda: [f for x in A[1].split(',') if x for f in (range(int(x.split('-')[0]), int(x.split('-')[1])) if '-' in x else [int(x)])])()
     fr = sorted(set(fr))
     if '--part' in A: i, n = opt('--part', 2, None); fr = fr[i::n]
-    if '--job' in A: units, mine = share(opt('--job', 1, None)[0]); fr = sorted(f for u in mine for f in fr[u::units])
     w, h = opt('--res', 2, [270, 480]); spp = opt('--spp', 1, [6])[0]; out = A[A.index('--out')+1] if '--out' in A else W+'/frames'; os.makedirs(out, exist_ok=True)
-    for i, s in enumerate(S):
-        q = [f for f in fr if round(s.t0*FPS) <= f < (round(s.t1*FPS) if i+1 < len(S) else N+1) and not os.path.exists(f'{out}/{f:05}.png')]
-        if not q: continue
-        t = time.time(); s.build(reset(w, h, spp)); print(f"shot {i+1} {s.q['place']} built", round(time.time()-t, 1), flush=True)
-        for f in q:
-            t = time.time(); s.draw(f/FPS, f, T['mouth'][min(f, len(T['mouth'])-1)]); C.scene.render.filepath = f'{out}/.{f:05}.png'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.{f:05}.png', f'{out}/{f:05}.png'); print('F', f, round(time.time()-t, 1), flush=True)
+    if '--pull' in A: from share import take; batches = take(fr, *opt('--pull', 2, None))
+    else: batches = [fr]
+    built = None
+    for batch in batches:
+        for i, s in enumerate(S):
+            q = [f for f in batch if round(s.t0*FPS) <= f < (round(s.t1*FPS) if i+1 < len(S) else N+1) and not os.path.exists(f'{out}/{f:05}.png')]
+            if not q: continue
+            if built != i: t = time.time(); s.build(reset(w, h, spp)); built = i; print(f"shot {i+1} {s.q['place']} built", round(time.time()-t, 1), flush=True)
+            for f in q:
+                t = time.time(); s.draw(f/FPS, f, T['mouth'][min(f, len(T['mouth'])-1)]); C.scene.render.filepath = f'{out}/.{f:05}.png'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.{f:05}.png', f'{out}/{f:05}.png'); print('F', f, round(time.time()-t, 1), flush=True)
 if __name__ == '__main__': main(sys.argv[1:])

@@ -1,5 +1,5 @@
 {
- "status": "draft",
+ "status": "checked",
  "look": "3d",
  "format": "short",
  "topic": "The orphan tsunami of January 1700: waves struck Japan with no earthquake felt, and the answer was a dead forest across the Pacific",
@@ -217,7 +217,7 @@
       "move": "push",
       "on": "people",
       "size": "full",
-      "dist": 3.6,
+      "dist": 4.1,
       "angle": -6,
       "fill": 2.4
      }
@@ -335,7 +335,7 @@
       "height": 0.75,
       "angle": 6,
       "fill": 1.2,
-      "dist": 1.3,
+      "dist": 1.55,
       "aim": -0.18
      }
     },
@@ -414,7 +414,7 @@
    ]
   },
   {
-   "say": "That fault is *still* there.",
+   "say": "The fault that did it is *still* there.",
    "speed": 0.96,
    "pause": 0.8,
    "hush": true,

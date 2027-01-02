@@ -1,6 +1,7 @@
-- What-if stories hold viewers better than historical mysteries so far (median retention 21.1% vs 12.05%, median views 123 vs 54.5, 3 vs 4 posts). Early hint only: the best mystery (Flannan Isles, 24.6%) beat two of the three what-ifs, and the 4 mysteries include a different-looking Roanoke test with 5 views.
-- Not enough data yet on original scary stories (2 posts).
-- Not enough data yet on hook types (only "impossible image" has 3 posts).
-- Not enough data yet on length (1 post under 60 s).
-- Not enough data yet on posting times (4 posts at 6 PM, 1 at each other time).
-- Not enough data yet on the new art and voice (1 post).
+- What-ifs and original scary stories hold viewers better than historical mysteries (median retention 23.9% and 22.8% vs 12.2%, median views 125.5 and 132.5 vs 54.5, 4 and 4 vs 6 posts). Early hint: two of the mysteries were barely shown (4 and 5 views), but the other four still trail (median retention 18.6%). A mystery can work: Dark Day held 32.7% and Flannan Isles 24.4%.
+- Prefer "shocking number" and "broken rule" hooks to "impossible image" (median retention 25.3% and 22.2% vs 15.9%, median average watch 20.6 s and 15.3 s vs 13.4 s, 3 posts each). Early hint: story types are mixed differently in each group.
+- Not enough data yet on "you are there" hooks (3 posts, but 2 were barely shown; the third held 22.5%) or "ending first" hooks (2 posts).
+- Not enough data yet on length (no posts under 45 s logged). Follow the short-video test in CLAUDE.md; experiments/short-test.md decides it, not this file.
+- Not enough data yet on the 3D look (no posts logged) or the engraving look (1 post).
+- Not enough data yet on posting times. 6 PM has more views than 3 PM (median 141 vs 114.5, 6 vs 4 posts), but every 6 PM post was Friday to Sunday and every 3 PM post Monday or Wednesday, so it may be the day. Slots unchanged.
+- Not enough data yet on what earns shares or saves (0 shares on all 14 posts; 3 saves, all on The Echo That Came Early).

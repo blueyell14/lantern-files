@@ -1,0 +1,482 @@
+{
+ "status": "draft",
+ "look": "3d",
+ "format": "short",
+ "topic": "The orphan tsunami of January 1700: waves struck Japan with no earthquake felt, and the answer was a dead forest across the Pacific",
+ "category": "historical mystery",
+ "hook_type": "broken rule",
+ "hook_text": "NO QUAKE.\nNO WARNING.",
+ "cover_title": "THE WAVE\nFROM NOWHERE",
+ "cover": {
+  "shot": 1,
+  "moment": 0.75
+ },
+ "caption": "In 1700, waves hit Japan and nobody had felt an earthquake. Would you have run?",
+ "hashtags": [
+  "#history",
+  "#mystery",
+  "#tsunami",
+  "#japanhistory"
+ ],
+ "keywords": [
+  "orphan tsunami 1700",
+  "Cascadia earthquake",
+  "ghost forest",
+  "Japan history mystery",
+  "animated history"
+ ],
+ "pinned_comment": "True story. The village is drawn from imagination; the thirteen houses, the 1699 tree rings and the earthquake come from the sources. What would make you run: the sound, or the water?",
+ "cta": "Send this to the friend who lives by the sea.",
+ "youtube_title": "The Tsunami With No Earthquake | Japan, 1700",
+ "sources": [
+  "https://www.usgs.gov/publications/orphan-tsunami-1700-japanese-clues-a-parent-earthquake-north-america",
+  "https://www.noaa.gov/jetstream/tsunamis/tsunami-locations/jetstream-max-cascadia-subduction-zone",
+  "https://www.scientificamerican.com/blog/rosetta-stones/thunderbird-and-the-orphan-tsunami-cascadia-1700/",
+  "https://en.wikipedia.org/wiki/1700_Cascadia_earthquake"
+ ],
+ "ambience": "sea",
+ "pace": 1.03,
+ "lines": [
+  {
+   "say": "The *sea* climbed into this village. The ground *never* shook.",
+   "speed": 1.0,
+   "pause": 0.2,
+   "shots": [
+    {
+     "place": "fishing",
+     "mood": "night",
+     "place_options": {
+      "surge": [
+       9.5,
+       0.5
+      ]
+     },
+     "cam": {
+      "move": "push",
+      "on": [
+       0,
+       7,
+       1.4
+      ],
+      "dist": 11,
+      "height": 1.6,
+      "aim": 0.3,
+      "angle": 4,
+      "lens": 25,
+      "fill": 1.3
+     }
+    }
+   ]
+  },
+  {
+   "say": "Come. I'll take you *back.*",
+   "speed": 1.0,
+   "pause": 1.6,
+   "shots": [
+    {
+     "place": "bay",
+     "mood": "dusk",
+     "era": "now",
+     "phone": true,
+     "keeper": {
+      "do": "beckon",
+      "at": "centre",
+      "when": "Come"
+     },
+     "cam": {
+      "move": "push",
+      "size": "waist",
+      "angle": 12
+     }
+    },
+    {
+     "on": "back",
+     "place": "bay",
+     "travel": [
+      2027,
+      1700
+     ],
+     "keeper": {
+      "at": "centre"
+     },
+     "cam": {
+      "move": "pull",
+      "size": "full",
+      "angle": -8,
+      "aim": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "say": "Japan, *1700.* Around midnight, the water destroys thirteen *houses.*",
+   "speed": 1.03,
+   "pause": 0.2,
+   "shots": [
+    {
+     "place": "fishing",
+     "mood": "night",
+     "place_options": {
+      "surge": [
+       40,
+       40
+      ]
+     },
+     "people": [
+      {
+       "look": "villager",
+       "at": [
+        0.5,
+        2.5
+       ],
+       "turn": 170
+      }
+     ],
+     "cam": {
+      "move": "rise",
+      "on": [
+       0,
+       7,
+       1.2
+      ],
+      "dist": 12,
+      "height": 2.6,
+      "angle": -6,
+      "fill": 1.3
+     }
+    },
+    {
+     "on": "water",
+     "place": "fishing",
+     "mood": "night",
+     "place_options": {
+      "surge": [
+       8.5,
+       0
+      ],
+      "wreck": true
+     },
+     "cam": {
+      "move": "right",
+      "on": [
+       -3.2,
+       6,
+       1.7
+      ],
+      "dist": 10.5,
+      "height": 1.5,
+      "aim": 0.2,
+      "angle": 34,
+      "fill": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "say": "Nobody felt an *earthquake.*",
+   "speed": 0.97,
+   "pause": 0.8,
+   "hush": true,
+   "shots": [
+    {
+     "place": "forest",
+     "mood": "night",
+     "place_options": {
+      "ground": "dirt",
+      "trees": "pine"
+     },
+     "people": [
+      {
+       "look": "man",
+       "at": [
+        -0.55,
+        1.5
+       ],
+       "turn": 12,
+       "do": "stand",
+       "look_to": "camera"
+      },
+      {
+       "look": "woman",
+       "at": [
+        0.15,
+        1.9
+       ],
+       "do": "scared"
+      },
+      {
+       "look": "child",
+       "at": [
+        0.6,
+        1.2
+       ],
+       "turn": -15
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "people",
+      "size": "full",
+      "dist": 3.6,
+      "angle": -6,
+      "fill": 2.4
+     }
+    }
+   ]
+  },
+  {
+   "say": "For almost three *centuries,* no one knew why.",
+   "speed": 1.03,
+   "pause": 0.2,
+   "shots": [
+    {
+     "place": "bay",
+     "mood": "mist",
+     "keeper": {
+      "do": "raise",
+      "at": "centre",
+      "when": "centuries"
+     },
+     "cam": {
+      "move": "left",
+      "size": "full",
+      "angle": -20
+     }
+    }
+   ]
+  },
+  {
+   "say": "The clue? A *dead* forest across the Pacific.",
+   "speed": 1.03,
+   "pause": 0.2,
+   "shots": [
+    {
+     "place": "ghosttrees",
+     "mood": "day",
+     "era": "now",
+     "people": [
+      {
+       "look": "scientist",
+       "at": [
+        -1.4,
+        1.5
+       ],
+       "to": [
+        -0.2,
+        5
+       ]
+      },
+      {
+       "look": "hiker",
+       "at": [
+        0.2,
+        0.6
+       ],
+       "to": [
+        1.1,
+        4
+       ]
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": [
+       0,
+       5,
+       2.2
+      ],
+      "dist": 9.5,
+      "height": 0.6,
+      "aim": 0.4,
+      "angle": 6
+     }
+    },
+    {
+     "on": "across",
+     "place": "ghosttrees",
+     "mood": "dusk",
+     "era": "now",
+     "cam": {
+      "move": "rise",
+      "on": [
+       1.2,
+       7,
+       3.2
+      ],
+      "dist": 7,
+      "height": -1.4,
+      "aim": 1.0,
+      "angle": -28,
+      "fill": 1.3
+     }
+    }
+   ]
+  },
+  {
+   "say": "Its last rings grew in *1699.* Then salt water rushed *in.*",
+   "speed": 1.02,
+   "pause": 0.2,
+   "shots": [
+    {
+     "place": "cabin",
+     "mood": "lamp",
+     "ambience": "none",
+     "props": [
+      {
+       "prop": "slice",
+       "at": "table",
+       "lift": 0.81
+      }
+     ],
+     "cam": {
+      "move": "push",
+      "on": "slice",
+      "size": "face",
+      "height": 0.75,
+      "angle": 6,
+      "fill": 1.2,
+      "dist": 1.3,
+      "aim": -0.18
+     }
+    },
+    {
+     "on": "Then",
+     "place": "cedars",
+     "mood": "night",
+     "place_options": {
+      "surge": [
+       10,
+       1
+      ]
+     },
+     "cam": {
+      "move": "left",
+      "on": [
+       0,
+       6,
+       1.2
+      ],
+      "dist": 8,
+      "height": 0.7,
+      "angle": 20,
+      "fill": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "say": "That coast had *dropped* in a giant earthquake.",
+   "speed": 1.0,
+   "pause": 0.25,
+   "shots": [
+    {
+     "place": "cedars",
+     "mood": "night",
+     "place_options": {
+      "drop": 1.5
+     },
+     "cam": {
+      "move": "still",
+      "on": [
+       0,
+       8,
+       2.2
+      ],
+      "dist": 14,
+      "height": 1.2,
+      "angle": -8,
+      "fill": 3.2
+     }
+    }
+   ]
+  },
+  {
+   "say": "Its waves crossed the *ocean* to Japan.",
+   "speed": 1.03,
+   "pause": 0.2,
+   "shots": [
+    {
+     "place": "swell",
+     "mood": "dusk",
+     "cam": {
+      "move": "rise",
+      "on": [
+       0,
+       18,
+       0
+      ],
+      "dist": 22,
+      "height": 3.2,
+      "angle": 24,
+      "fill": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "say": "That fault is *still* there.",
+   "speed": 0.96,
+   "pause": 0.8,
+   "hush": true,
+   "shots": [
+    {
+     "place": "ghosttrees",
+     "mood": "mist",
+     "era": "now",
+     "keeper": {
+      "at": "centre",
+      "mood": "grave"
+     },
+     "cam": {
+      "move": "push",
+      "size": "full",
+      "angle": 16
+     }
+    }
+   ]
+  },
+  {
+   "say": "If the sea rose tonight, and nothing shook, would you *run?*",
+   "speed": 1.0,
+   "pause": 0.4,
+   "shots": [
+    {
+     "place": "bedroom",
+     "mood": "cold",
+     "ambience": "interior",
+     "place_options": {
+      "door": 0.8
+     },
+     "cam": {
+      "move": "push",
+      "on": [
+       -0.3,
+       1.2,
+       0.55
+      ],
+      "dist": 3.7,
+      "height": 1.15,
+      "angle": 10,
+      "fill": 2
+     }
+    },
+    {
+     "on": "would",
+     "place": "bay",
+     "mood": "night",
+     "era": "now",
+     "keeper": {
+      "do": "blowout",
+      "at": "centre",
+      "mood": "grave"
+     },
+     "cam": {
+      "move": "push",
+      "size": "waist",
+      "angle": 8
+     }
+    }
+   ]
+  }
+ ]
+}

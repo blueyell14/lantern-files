@@ -1,4 +1,5 @@
-status: new
+status: scripted
+script: scripts/2027-01-02-orphan-tsunami-1700.json
 category: historical mystery
 topic: The orphan tsunami of January 1700: waves struck Japan with no earthquake, and the answer stood in a dead forest across the ocean
 hook: The sea climbs into a Japanese village at night, and the ground has never shaken.
